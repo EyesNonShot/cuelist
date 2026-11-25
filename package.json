@@ -18,6 +18,8 @@
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshot.mjs",
     "icons": "python scripts/make-icons.py",
+    "og": "python scripts/make-og.py",
+    "rename": "node scripts/rename.mjs",
     "fix": "biome check --write ."
   },
   "license": "MIT",
