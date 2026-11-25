@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{NAME}} — плейбэки со сцены с телефона</title>
+    <meta
+      name="description"
+      content="Барабанщик запускает и переключает плейбэки в REAPER со своего телефона. Один HTML-файл, ничего не устанавливать, работает на iPhone, iPad и Android по Wi-Fi."
+    />
+    <meta name="theme-color" content="#111827" />
+    <link rel="stylesheet" href="style.css" />
+    <meta property="og:title" content="{{NAME}} — плейбэки со сцены с телефона" />
+    <meta
+      property="og:description"
+      content="Плейбэки REAPER управляются со сцены: треклист, play/pause/stop и остаток песни на телефоне барабанщика."
+    />
+    <meta property="og:image" content="img/setlist.png" />
+    <meta property="og:type" content="website" />
+    <!--if:SITE--><link rel="canonical" href="{{SITE}}" /><!--/if-->
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Для живых концертов</p>
+          <h1>Плейбэки управляются со сцены, а не с ноутбука</h1>
+          <p class="lead">
+            Барабанщик видит треклист и жмёт play со своего телефона. Ноутбук с REAPER остаётся у
+            звукорежиссёра. Один HTML-файл — устанавливать нечего ни на компьютер, ни на телефон.
+          </p>
+          <p class="cta">
+            <a class="btn" href="#download">Скачать</a>
+            <a class="btn btn-ghost" href="#install">Как поставить за 3 минуты</a>
+          </p>
+          <ul class="facts">
+            <li>iPhone, iPad и Android</li>
+            <li>По Wi-Fi, без Bluetooth и расширений</li>
+            <li>Порядок песен хранится в проекте</li>
+          </ul>
+        </div>
+        <div class="phone">
+          <img
+            src="img/playing.png"
+            width="412"
+            height="915"
+            alt="Экран приложения: кнопки транспорта, текущая песня с остатком времени и треклист"
+          />
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section>
+        <h2>Почему так удобнее</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Ничего не устанавливать</h3>
+            <p>
+              Файл кладётся в папку REAPER и открывается ссылкой с телефона. На домашний экран
+              добавляется за одно нажатие и выглядит как обычное приложение.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Любой телефон, включая iPhone</h3>
+            <p>
+              Это обычная страница в браузере, поэтому она работает и на iOS, где приложения для
+              управления REAPER обычно требуют Android и установки расширения.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Программа живёт в проекте</h3>
+            <p>
+              Порядок песен и выключенные песни хранятся в самом проекте REAPER. Их видят все
+              телефоны, и они сохраняются вместе с файлом проекта.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>Что умеет</h2>
+        <div class="two">
+          <ul class="ticks">
+            <li>Играть, пауза, стоп — крупными кнопками</li>
+            <li>Предыдущая и следующая часть песни по маркерам</li>
+            <li>Треклист из регионов проекта: тап — переход к песне</li>
+            <li>Название текущей песни и остаток времени</li>
+            <li>Поиск по названию или номеру песни</li>
+            <li>Сборка программы: порядок и выключенные песни</li>
+            <li>Экран не гаснет во время концерта</li>
+            <li>Видно, если связь с REAPER потерялась — и она восстанавливается сама</li>
+          </ul>
+          <div class="note">
+            <h3>Чего не делает</h3>
+            <ul class="crosses">
+              <li>Не микширует: уровни и маршрутизация остаются в REAPER или на пульте</li>
+              <li>Не требует расширений REAPER и установки приложений</li>
+              <li>Ничего не отправляет в интернет: только ваш компьютер и ваш телефон</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Как это выглядит</h2>
+        <div class="shots">
+          <figure>
+            <img src="img/setlist.png" alt="Треклист: песни из проекта, текущая подсвечена" />
+            <figcaption>Треклист на сцене</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="img/editor.png"
+              alt="Редактор треклиста с поиском и кнопками «Выбрать всё» и «Сбросить всё»"
+            />
+            <figcaption>Сборка программы с поиском</figcaption>
+          </figure>
+          <figure>
+            <img src="img/about.png" alt="Окно «О программе» с версией и контактами" />
+            <figcaption>Версия и контакты — внутри приложения</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>Как поставить</h2>
+        <ol class="steps">
+          <li>
+            <strong>Скачайте файл</strong> и положите его в web-корень REAPER: в REAPER
+            <em>Options → Show REAPER resource path</em> → папка <code>reaper_www_root</code>.
+          </li>
+          <li>
+            <strong>Включите web-интерфейс</strong>: <em>Preferences → Control/OSC/web → Add → Web
+            browser interface (HTTP)</em>, порт <code>8080</code>. В поле «Default HTML file» укажите
+            имя файла — тогда адрес будет коротким.
+          </li>
+          <li>
+            <strong>Откройте с телефона</strong>
+            <code>http://IP-ноутбука:8080/{{HTML_FILE}}</code> и добавьте страницу на домашний экран.
+            IP ноутбука показывает <code>ipconfig</code> (Windows) или <code>ifconfig</code> (macOS,
+            Linux).
+          </li>
+        </ol>
+        <p class="hint">
+          В REAPER стоит включить <em>Preferences → Audio → Playback → Stop playback at end of loop if
+          repeat is disabled</em> и держать Repeat выключенным: тогда песня останавливается сама в конце
+          региона.
+        </p>
+      </section>
+
+      <section>
+        <h2>Что нужно</h2>
+        <ul class="ticks">
+          <li>REAPER на ноутбуке, подключённом к пульту</li>
+          <li>Проект, в котором песни размечены регионами (как это сделать — в
+            <!--if:GITHUB-->инструкции на GitHub<!--/if--><!--ifnot:GITHUB-->инструкции<!--/ifnot-->)</li>
+          <li>Wi-Fi-сеть или хотспот с ноутбука</li>
+          <li>Телефон или планшет с браузером</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Частые вопросы</h2>
+        <details>
+          <summary>Нужно ли что-то устанавливать на компьютер?</summary>
+          <p>
+            Нет. Приложение — это один HTML-файл, который вы кладёте в папку REAPER. Никаких
+            расширений, служб и установщиков.
+          </p>
+        </details>
+        <details>
+          <summary>А на телефон?</summary>
+          <p>
+            Тоже нет. Страница открывается в браузере, а на домашний экран добавляется за одно нажатие:
+            дальше запускается как обычное приложение, без адресной строки.
+          </p>
+        </details>
+        <details>
+          <summary>Работает на iPhone и iPad?</summary>
+          <p>
+            Да, и это главное отличие от вариантов, которым нужен Android и установка расширения в
+            REAPER. Здесь достаточно браузера.
+          </p>
+        </details>
+        <details>
+          <summary>Нужен ли интернет или Bluetooth?</summary>
+          <p>
+            Ни то, ни другое. Телефон и ноутбук общаются по локальной сети: интернет может быть выключен
+            полностью.
+          </p>
+        </details>
+        <details>
+          <summary>Это безопасно?</summary>
+          <p>
+            У web-интерфейса REAPER нет пароля, поэтому сеть на концерте должна быть вашей: отдельный
+            роутер или хотспот без гостей. Приложение ничего не передаёт в интернет и не собирает
+            статистику.
+          </p>
+        </details>
+        <details>
+          <summary>Это микшер?</summary>
+          <p>
+            Нет. Приложение управляет воспроизведением и программой. Уровни, посылы и личные миксы
+            остаются в REAPER или на пульте.
+          </p>
+        </details>
+        <details>
+          <summary>Совместимо с BandControl?</summary>
+          <p>
+            Порядок песен и выключенные песни хранятся в проекте в одном и том же месте
+            (<code>BANDUI/regions</code>), поэтому программу, собранную здесь, видит и BandControl — и
+            наоборот.
+          </p>
+        </details>
+        <details>
+          <summary>Сколько это стоит?</summary>
+          <p>
+            Приложение бесплатное и открытое. Если оно экономит вам время на концертах — можно
+            поблагодарить автора.
+          </p>
+        </details>
+      </section>
+
+      <section id="download">
+        <h2>Скачать</h2>
+        <p class="lead-small">
+          Версия {{VERSION}} ({{BUILD}}). Один файл — приложение; архив — то же самое плюс инструкция,
+          шаблон проекта REAPER и лицензия.
+        </p>
+        <p class="cta">
+          <a class="btn" href="download/{{HTML_FILE}}" download>Скачать {{HTML_FILE}}</a>
+          <a class="btn btn-ghost" href="download/{{ZIP_FILE}}" download>Архив со всем</a>
+        </p>
+        <p class="hint">
+          Контрольные суммы: <a href="download/{{CHECKSUMS}}">{{CHECKSUMS}}</a>. Проверить:
+          <code>sha256sum -c {{CHECKSUMS}}</code>
+        </p>
+      </section>
+
+      <!--if:DONATE-->
+      <section>
+        <h2>Поддержать</h2>
+        <p>
+          Приложение делается между концертами. Если оно вам помогает — можно отблагодарить автора:
+          это лучший способ ускорить доработки.
+        </p>
+        <p class="cta"><a class="btn" href="{{DONATE}}">Поддержать проект</a></p>
+      </section>
+      <!--/if-->
+
+      <!--if:CONTACTS-->
+      <section>
+        <h2>Связаться</h2>
+        <p>
+          Что-то не работает, нужна доработка под вашу схему или хотите помочь с тестами — напишите.
+        </p>
+        <ul class="contacts">
+          <!--if:TELEGRAM--><li><a href="{{TELEGRAM}}">Telegram</a></li><!--/if-->
+          <!--if:EMAIL--><li><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li><!--/if-->
+          <!--if:GITHUB--><li><a href="{{GITHUB}}">Исходный код и пожелания</a></li><!--/if-->
+          <!--if:SITE--><li><a href="{{SITE}}">{{SITE}}</a></li><!--/if-->
+        </ul>
+      </section>
+      <!--/if-->
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          <strong>{{NAME}}</strong> {{VERSION}} — {{HTML_FILE}}. Лицензия MIT.
+        </p>
+        <p>
+          Основано на
+          <a href="https://github.com/nikarh/reaper-remote-bandui">reaper-remote-bandui</a>,
+          Copyright (c) 2023 Nikolay Arhipov, лицензия MIT.
+        </p>
+        <p>
+          REAPER — товарный знак Cockos Incorporated. Этот проект не связан с Cockos.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

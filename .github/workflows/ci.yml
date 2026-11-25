@@ -55,9 +55,13 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Against the mock REAPER (mock/reaper.ts), on a desktop and an emulated phone.
       - run: npm run test:e2e
-      # And what a phone needs before it will install the app, checked with Chrome itself.
+      # What a phone needs before it will install the app, checked with Chrome itself.
       - run: npm run build
       - run: npm run check:pwa
+      # And the landing page: it is generated from brand.json, so build it and check it as a visitor would.
+      - run: npm run release:pack
+      - run: npm run site
+      - run: npm run check:site
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,116 +1,121 @@
-# Playback Control — плейбэки для концерта с телефона
+# Playback Control — run REAPER's playback from a phone on stage
 
-> **English:** a single HTML file that gives a band's drummer a phone screen to run REAPER's playback:
-> play, pause, stop, previous and next part, a setlist built from the project's regions, search,
-> swapping songs out of the set, and the time left in the current song. It talks to REAPER's own web
-> interface over Wi-Fi — nothing to install on the computer, nothing to install on the phone, works on
-> iPhone and iPad as well as Android.
+[Русская версия](README.ru.md)
 
-Приложение для живых выступлений: барабанщик управляет плейбэками со своего телефона, ноутбук с REAPER
-стоит у звукорежиссёра и его никто не трогает. Один HTML-файл, который кладётся в web-корень REAPER,
-открывается в браузере телефона и общается со встроенным web-интерфейсом REAPER по Wi-Fi.
+A single HTML file that gives a band's drummer a phone screen to run REAPER's playback: play, pause, stop, previous
+and next part, a setlist built from the project's regions, search, songs switched out of the set, and the time left
+in the current song. It talks to REAPER's own web interface over Wi-Fi — nothing to install on the computer, nothing
+to install on the phone, and it works on iPhone and iPad as well as Android.
 
-## Что умеет
+The laptop with REAPER stays next to the sound engineer; the drummer runs the show from the stage.
 
-- **Транспорт**: играть, пауза, стоп, предыдущая и следующая часть песни (маркеры внутри региона), прыжок
-  на любую песню одним касанием.
-- **Треклист из проекта**: все именованные регионы — песни; текущая подсвечивается и заполняется прогрессом,
-  список сам доезжает до неё, когда играет следующая.
-- **Остаток времени** текущей песни — крупно, рядом с названием.
-- **Сетлист**: порядок песен и выключенные песни хранятся в самом проекте REAPER
-  (`PROJEXTSTATE → BANDUI/regions`), поэтому их видят все телефоны и они сохраняются вместе с проектом.
-  Порядок меняется стрелками, песню можно выключить (тогда она уезжает вниз списка и не мешает на сцене).
-- **Поиск** по названию или номеру песни с подсветкой найденного, «Выбрать всё» и «Сбросить всё» — чтобы
-  быстро собрать программу на вечер.
-- **Живучесть на сцене**: экран не гаснет, потеря связи с REAPER видна красным индикатором, нажатия не
-  теряются — команда, не дошедшая до REAPER, повторяется сама, когда связь вернётся.
-- **Установка на домашний экран** телефона: работает как отдельное приложение, без адресной строки.
+## What it does
 
-## Что нужно
+- **Transport**: play, pause, stop, previous and next part of the song (markers inside the region), jump to any song
+  with one tap.
+- **Setlist from the project**: every named region is a song. The current one is highlighted and fills up as it
+  plays, and the list scrolls to it by itself when the next song starts.
+- **Time left** in the current song, next to its name.
+- **Setlist order and skipped songs** are stored in the REAPER project itself (`PROJEXTSTATE → BANDUI/regions`), so
+  every phone sees the same programme and it is saved with the project. Songs are reordered with arrows, and a song
+  can be switched off so it drops to the bottom of the list.
+- **Search** by song name or number with the match highlighted, plus "select all" and "reset all" for building the
+  programme quickly.
+- **Survives a show**: the screen stays awake, a lost connection to REAPER is shown in red, and taps are not lost — a
+  command that did not get through is sent again as soon as the connection is back.
+- **Installs on a phone home screen** and then runs without the browser chrome.
+
+## Requirements
 
 | | |
 |---|---|
-| REAPER | любой актуальный (проверено на 7.x), включён web-интерфейс |
-| Ноутбук | Windows, macOS или Linux, подключён к пульту |
-| Телефон | iPhone/iPad или Android с любым современным браузером, в той же Wi-Fi сети |
-| Проект | песни размечены регионами (см. ниже) |
+| REAPER | any current version (checked on 7.x), with its web interface enabled |
+| Laptop | Windows, macOS or Linux, connected to the desk |
+| Phone | iPhone/iPad or Android with any current browser, on the same Wi-Fi network |
+| Project | songs marked as regions (see below) |
 
-## Установка
+## Install
 
-1. Взять `playback-control.html` из [последнего релиза](../../releases/latest) (или собрать самому).
-2. Положить файл в web-корень REAPER: в REAPER **Options → Show REAPER resource path** → папка
+1. Take `playback-control.html` from the [latest release](../../releases/latest) (or build it yourself).
+2. Put the file into REAPER's web root: in REAPER **Options → Show REAPER resource path**, folder
    `reaper_www_root`.
-3. Включить web-интерфейс: **Preferences → Control/OSC/web → Add → Web browser interface (HTTP)**, порт
-   `8080`. В поле «Default HTML file» можно указать `playback-control.html`, тогда адрес будет коротким.
-4. На телефоне открыть `http://<IP-ноутбука>:8080/playback-control.html` и добавить страницу на домашний
-   экран («Поделиться» → «На экран „Домой“» на iOS, меню ⋮ → «Добавить на главный экран» в Chrome).
+3. Enable the web interface: **Preferences → Control/OSC/web → Add → Web browser interface (HTTP)**, port `8080`.
+   Setting "Default HTML file" to `playback-control.html` gives a shorter address.
+4. On the phone open `http://<laptop IP>:8080/playback-control.html` and add the page to the home screen
+   (iOS: Share → Add to Home Screen; Chrome: menu ⋮ → Add to Home screen).
 
-IP ноутбука: `ipconfig` в Windows или `ifconfig`/`ip addr` в macOS и Linux.
+The laptop IP is in `ipconfig` (Windows) or `ifconfig`/`ip addr` (macOS, Linux).
 
-Рядом в релизе лежат `playback-control.webmanifest` и папка `icons/` — они нужны только тем, кто раздаёт
-всю папку целиком и хочет полноценную установку как приложения в Chrome.
+The release also contains `playback-control.webmanifest` and an `icons/` folder for deployments that serve the whole
+folder and want a full install with Chrome.
 
-## Как готовить проект в REAPER
+## REAPER project layout
 
-1. **Песня = регион.** Каждая песня — регион от начала до конца, с именем (оно и станет названием в
-   треклисте). Регионы не должны пересекаться.
-2. **Части песни = маркеры** внутри региона (Intro, Verse, Chorus…). По ним работают кнопки «предыдущая
-   часть» и «следующая часть»; маркеры не обязательны.
-3. **Клик и плейбэки — обычные дорожки.** Приложение только управляет транспортом, микширование остаётся
-   в REAPER: никаких специальных дорожек, посылов и выходов от вас не требуется.
-4. **Остановка в конце песни**: включите *Preferences → Audio → Playback → Stop playback at end of loop if
-   repeat is disabled* и держите Repeat выключенным. Если Repeat окажется включён, приложение покажет
-   предупреждение и предложит выключить его одним нажатием.
-5. **Сетлист сохраняется в проект** — после сборки программы нажмите Ctrl+S в REAPER (или сохраните проект
-   привычным способом), чтобы порядок и выключенные песни остались в файле.
+1. **A song is a region.** Every song is a region from its start to its end, with a name — the name becomes the song
+   title in the setlist. Regions must not overlap.
+2. **Parts of a song are markers** inside the region (Intro, Verse, Chorus…). The previous and next buttons walk
+   through them. Markers are optional.
+3. **Click and playback tracks are ordinary tracks.** The app only drives the transport; mixing stays in REAPER, and
+   no special tracks, sends or hardware outputs are needed.
+4. **Stopping at the end of a song**: turn on *Preferences → Audio → Playback → Stop playback at end of loop if
+   repeat is disabled* and keep Repeat off. If Repeat is on, the app says so and offers to switch it off with one tap.
+5. **The setlist lives in the project** — save the project (Ctrl+S) once the programme is built, and the order and
+   the skipped songs stay in the file.
 
-## Совместимость
+`templates/Playback-Template.RPP` is an example project laid out this way.
 
-Порядок и выключенные песни лежат в `BANDUI/regions` — том же месте проекта, что использует
-[BandControl](https://github.com/nikarh/reaper-bandcontrol). Сетлист, собранный здесь, читается там, и
-наоборот. В отличие от BandControl, этому приложению не нужны ни расширение REAPER, ни приложение на
-телефоне, ни Bluetooth: только браузер и Wi-Fi, поэтому оно работает и на iPhone, и на iPad.
+## Compatibility
 
-## Безопасность
+The order and the skipped songs live in `BANDUI/regions` — the same place
+[BandControl](https://github.com/nikarh/reaper-bandcontrol) uses, so a setlist built in one app is read by the other.
+Unlike BandControl, this app needs no REAPER extension, no phone app and no Bluetooth: only a browser and Wi-Fi,
+which is why it also works on iPhone and iPad.
 
-**Web-интерфейс REAPER не требует пароля.** Любой, кто окажется в вашей сети, сможет управлять
-воспроизведением и читать состояние проекта. Поэтому:
+## Security
 
-- держите для концерта отдельную Wi-Fi-сеть или телефон-хотспот без гостей;
-- не подключайте ноутбук с включённым web-интерфейсом к открытым сетям площадки;
-- на репетиции и после концерта web-интерфейс лучше выключать.
+**REAPER's web interface has no password.** Anyone on your network can control playback and read the project state.
+So:
 
-Приложение при этом ничего никуда не отправляет: все запросы идут к REAPER на вашем компьютере, никакой
-аналитики и внешних сервисов в нём нет.
+- use a separate Wi-Fi network or a phone hotspot on stage, with no guests;
+- do not connect the laptop with the web interface enabled to open networks;
+- switch the web interface off during rehearsals and after the show.
 
-## Разработка
+The app itself sends nothing anywhere: every request goes to REAPER on your computer. No analytics, no external
+services.
+
+## Development
 
 ```sh
-npm ci                # зависимости
-npm run dev           # разработка против живого REAPER на 127.0.0.1:8080
-npm run dev:mock      # разработка против встроенного mock-REAPER (никакого REAPER не нужно)
-npm run tsc           # проверка типов
-npm run check         # линтер и форматирование (biome)
-npm run test:e2e      # 30 end-to-end тестов в браузере: транспорт, сетлист, поиск, потеря связи
-npm run build         # сборка: dist/playback-control.html — один файл, плюс манифест и иконки
-npm run check:pwa     # проверка, что собранный файл ставится на домашний экран (проверки Chrome)
-npm run icons         # перерисовать иконки (нужен Python с Pillow)
-npm run screenshots   # снять скриншоты для документации
+npm ci                # dependencies
+npm run dev           # against a live REAPER on 127.0.0.1:8080
+npm run dev:mock      # against the built-in mock REAPER, no REAPER needed
+npm run tsc           # types
+npm run check         # lint and formatting (biome)
+npm run test:e2e      # 36 end-to-end tests in a browser: transport, setlist, search, connection loss
+npm run build         # dist/playback-control.html — one file, plus manifest and icons
+npm run check:pwa     # asks Chrome whether the built file can be installed
+npm run release:pack  # zip with everything and SHA256SUMS for a release
+npm run site          # builds the landing page from brand.json into site/
+npm run site:serve    # serves it on http://localhost:4300 for a look
+npm run check:site    # serves the landing page and checks its links, images and layout
+npm run icons         # redraws the icons (needs Python with Pillow)
+npm run screenshots   # takes the screenshots used in the docs
 ```
 
-Как это устроено: SolidJS + Vite, сборка в один HTML (`vite-plugin-singlefile`). Данные берутся из
-`/_/`-запросов встроенного web-интерфейса REAPER: `TRANSPORT` — десять раз в секунду, `REGION;MARKER` и
-`GET/PROJEXTSTATE` — раз в четыре секунды; команды ставятся в очередь, схлопываются и повторяются при
-обрыве связи. Тексты живут в `src/i18n.ts` (русский и английский по языку системы), имя продукта, автор и
-контакты — в `brand.json` (из него же собирается комментарий внутри готового файла).
+How it is put together: SolidJS and Vite, built into a single HTML file (`vite-plugin-singlefile`). Data comes from
+`/_/` requests to REAPER's built-in web interface: `TRANSPORT` ten times a second while the app is on screen,
+`REGION;MARKER` and `GET/PROJEXTSTATE` every four seconds; commands are queued, collapsed and retried after a broken
+connection. Text lives in `src/i18n.ts` (Russian and English, chosen by the system language), and the product name,
+author and contacts live in `brand.json` — the same file the built HTML, the About dialog and the landing page are
+generated from.
 
-## Лицензия и авторство
+## Licence and attribution
 
-MIT. Приложение — форк [reaper-remote-bandui](https://github.com/nikarh/reaper-remote-bandui):
-Copyright (c) 2023 Nikolay Arhipov, MIT. Уведомление об авторстве обязано оставаться в коде и в сборке —
-оно впечатывается в готовый HTML при сборке.
+MIT. This app is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote-bandui):
+Copyright (c) 2023 Nikolay Arhipov, MIT. That notice has to stay in the code and in the builds — it is stamped into
+the delivered HTML at build time.
 
-## Контакты
+## Contacts
 
-Заполняется в `brand.json`: сайт с инструкцией, Telegram, почта, ссылка на исходники и на «поблагодарить
-автора». После заполнения контакты появляются в приложении в разделе «О программе» и в самом файле.
+Filled in `brand.json`: website and manual, Telegram, email, source code, and a link to support the author. Once
+filled in, the contacts appear in the app under "About" and inside the delivered file.

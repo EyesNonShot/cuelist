@@ -40,6 +40,7 @@ const files = [
   ["docs/MANUAL.ru.md", "MANUAL.ru.md"],
   ["templates/Playback-Template.RPP", "Playback-Template.RPP"],
   ["README.md", "README.md"],
+  ["README.ru.md", "README.ru.md"],
   ["LICENSE", "LICENSE"],
 ];
 

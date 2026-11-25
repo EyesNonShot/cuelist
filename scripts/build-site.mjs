@@ -1,0 +1,122 @@
+// Builds the landing page from the template and the same brand.json the app uses, and puts the release files where
+// the page links to them.
+//
+//   npm run build && npm run release:pack && npm run site
+//
+// Fill brand.json (name, links, author) and both the app and the site follow; nothing to keep in sync by hand.
+
+import {
+  copyFileSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const root = new URL("../", import.meta.url);
+const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
+const brand = JSON.parse(readFileSync(new URL("brand.json", root), "utf8"));
+
+const site = fileURLToPath(new URL("site/", root));
+const html = brand.fileName ?? "playback-control.html";
+const zip = `playback-control-${pkg.version}.zip`;
+const checksums = "SHA256SUMS";
+
+const values = {
+  NAME: brand.name,
+  VERSION: pkg.version,
+  BUILD: new Date().toISOString().slice(0, 10),
+  HTML_FILE: html,
+  ZIP_FILE: zip,
+  CHECKSUMS: checksums,
+  SITE: brand.links.site ?? "",
+  TELEGRAM: brand.links.telegram ?? "",
+  EMAIL: brand.author?.email ?? "",
+  GITHUB: brand.links.github ?? "",
+  DONATE: brand.links.donate ?? "",
+};
+
+values.CONTACTS = [
+  values.TELEGRAM,
+  values.EMAIL,
+  values.GITHUB,
+  values.SITE,
+].some((value) => value !== "")
+  ? "yes"
+  : "";
+
+/** Fills `{{PLACEHOLDER}}` and keeps or drops `<!--if:KEY-->…<!--/if-->` blocks, innermost first. */
+function render(template, values) {
+  let out = template;
+
+  // The closing tag may repeat the key or not; both are accepted so the template stays easy to read.
+  const block = /<!--if:(\w+)-->((?:(?!<!--if:)[\s\S])*?)<!--\/if(?::\w+)?-->/;
+  const blockNot =
+    /<!--ifnot:(\w+)-->((?:(?!<!--if:)[\s\S])*?)<!--\/ifnot(?::\w+)?-->/;
+
+  for (let i = 0; i < 50; i++) {
+    let changed = false;
+    out = out.replace(block, (_match, key, body) => {
+      changed = true;
+      return values[key] ? body : "";
+    });
+    out = out.replace(blockNot, (_match, key, body) => {
+      changed = true;
+      return values[key] ? "" : body;
+    });
+    if (!changed) break;
+  }
+
+  return out.replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] ?? "");
+}
+
+const template = readFileSync(`${site}index.template.html`, "utf8");
+const page = render(template, values);
+
+const leftovers = page.match(/\{\{\w+\}\}|<!--\/?if/);
+if (leftovers != null) {
+  throw new Error(
+    `the template still has ${leftovers[0]} in it: check the placeholder and block names`,
+  );
+}
+
+writeFileSync(`${site}index.html`, page, "utf8");
+
+mkdirSync(`${site}img`, { recursive: true });
+mkdirSync(`${site}download`, { recursive: true });
+
+const images = ["setlist", "playing", "editor", "about"];
+for (const name of images) {
+  copyFileSync(`docs/screenshots/${name}.png`, `${site}img/${name}.png`);
+}
+
+const downloads = [
+  [`dist/${html}`, `${site}download/${html}`],
+  [`dist/${zip}`, `${site}download/${zip}`],
+  [`dist/${checksums}`, `${site}download/${checksums}`],
+];
+for (const [from, to] of downloads) {
+  copyFileSync(fileURLToPath(new URL(from, root)), to);
+}
+
+const missing = ["SITE", "TELEGRAM", "EMAIL", "GITHUB", "DONATE"].filter(
+  (key) => values[key] === "",
+);
+
+console.log(
+  `site/index.html  ${(statSync(`${site}index.html`).size / 1024).toFixed(0)} KB`,
+);
+for (const name of images) {
+  console.log(`site/img/${name}.png`);
+}
+for (const [from, to] of downloads) {
+  console.log(
+    `${to.replace(site, "site/").replace(/\\/g, "/")}  (from ${from})`,
+  );
+}
+if (missing.length > 0) {
+  console.log(
+    `\nstill empty in brand.json: ${missing.join(", ")} — those blocks are left out of the page`,
+  );
+}

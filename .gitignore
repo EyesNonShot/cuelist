@@ -7,3 +7,8 @@ test-results
 playwright-report
 templates/build-report.txt
 templates/Backups
+
+# The landing page is generated from site/index.template.html and brand.json: `npm run site`.
+site/index.html
+site/img
+site/download
