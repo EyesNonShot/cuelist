@@ -31,6 +31,13 @@ const candidates = [
 ];
 const executablePath = candidates.find((p) => p != null && p !== "");
 
+/** Width and height out of a PNG header, to prove a picture is the size the page claims. */
+function pngSize(buffer) {
+  if (buffer.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a")
+    return undefined;
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
 function serve() {
   const server = createServer((req, res) => {
     const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
@@ -132,6 +139,35 @@ try {
   }
   if (text.includes("{{"))
     problems.push("an unfilled placeholder is visible on the page");
+
+  // The picture messengers show when the link is shared: it has to exist and be the size they ask for.
+  const ogImage = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+  if (ogImage == null || ogImage === "") {
+    problems.push("no og:image, so a shared link has no preview picture");
+  } else {
+    const response = await page.request.get(
+      new URL(ogImage, page.url()).toString(),
+    );
+    if (!response.ok()) {
+      problems.push(
+        `og:image does not resolve: ${ogImage} (${response.status()})`,
+      );
+    } else {
+      const body = await response.body();
+      const size = pngSize(body);
+      if (size?.width !== 1200 || size?.height !== 630) {
+        problems.push(
+          `og:image is ${size?.width ?? "?"}x${size?.height ?? "?"}, expected 1200x630`,
+        );
+      } else {
+        console.log(
+          `og:image ok (${size.width}x${size.height}, ${(body.length / 1024).toFixed(0)} KB)`,
+        );
+      }
+    }
+  }
 
   const sections = await page.evaluate(
     () => Array.from(document.querySelectorAll("section")).length,

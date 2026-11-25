@@ -38,6 +38,7 @@ const files = [
   ["public/icons/icon-180.png", "icons/icon-180.png"],
   ["public/icons/icon-32.png", "icons/icon-32.png"],
   ["docs/MANUAL.ru.md", "MANUAL.ru.md"],
+  ["docs/MANUAL.md", "MANUAL.md"],
   ["templates/Playback-Template.RPP", "Playback-Template.RPP"],
   ["README.md", "README.md"],
   ["README.ru.md", "README.ru.md"],

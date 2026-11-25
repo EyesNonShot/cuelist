@@ -1,0 +1,90 @@
+# Manual for the sound engineer
+
+How to put playback on stage so the drummer runs it from the stage and you keep it from the desk.
+Step by step, with what to do when something goes wrong.
+
+## 1. What the REAPER project has to look like
+
+- **Every song is a region** from its start to its end, with a name. The region name is the song title in the app.
+  Regions must not overlap.
+- **Parts of a song are markers** inside the region (Intro, Verse, Chorus). The previous and next buttons walk
+  through them and through the starts of the songs; without markers only the songs work.
+- **Click and playback tracks** are ordinary project tracks. The app does not mix: levels, sends and routing stay
+  yours.
+- **Stopping at the end of a song**: turn on *Preferences → Audio → Playback → Stop playback at end of loop if
+  repeat is disabled*. Only with that setting does REAPER stop by itself at the region boundary. Keep Repeat off
+  (if it is on, the app says so in red and offers to switch it off with one tap).
+- **The setlist** (the order and the skipped songs) is written into the project as `PROJEXTSTATE → BANDUI/regions`.
+  Save the project (Ctrl+S) once the programme for the evening is built so it stays in the file.
+
+`templates/Playback-Template.RPP` is an example project laid out this way.
+
+## 2. Once on the laptop
+
+1. **Enable the web interface**: *Preferences → Control/OSC/web → Add → Web browser interface (HTTP)*, port `8080`.
+   Clear the ticks from other control surfaces you do not use.
+2. **Put the file** `playback-control.html` into REAPER's web root: *Options → Show REAPER resource path*, folder
+   `reaper_www_root`.
+3. **Make it the default page**: set "Default HTML file" to `playback-control.html` in the web interface settings.
+   The address then becomes short: `http://192.168.x.x:8080/`.
+4. **Find the laptop's IP**: `ipconfig` (Windows), `ifconfig` or `ip addr` (macOS, Linux). For stability, reserve it
+   in the router or set up a hotspot with a fixed address.
+5. **Check from the phone**: open the address and you should see the song title, the list and the buttons.
+
+## 3. The network on site
+
+- A separate Wi-Fi network or a hotspot from the laptop — **no guests and no internet**, only the laptop and the
+  drummer's phone. This is not a precaution for its own sake: REAPER's web interface has no password, so anybody on
+  that network could control your project.
+- Turn off mobile data and "smart" switching to it on the phone (iOS: *Settings → Cellular → Wi-Fi Assist*;
+  Android: "Switch to mobile data"), otherwise the phone may leave for the internet and lose REAPER.
+- Turn off the phone's screen timeout if it gets in the way, although the app keeps the screen awake while it is
+  open.
+- 2.4 GHz reaches further through walls, 5 GHz is faster and less crowded. On stage either is enough: the app's
+  traffic is a few kilobytes per second.
+
+## 4. Five minutes before the show
+
+1. Open `http://<IP>:8080/` on the drummer's phone and add the page to the home screen:
+   iOS — Share → Add to Home Screen; Android — menu ⋮ → Add to Home screen. After that it starts like a normal app,
+   without the address bar.
+2. Tap **Edit** in the app and build the setlist: put the songs in tonight's order with the arrows, switch off the
+   ones you are not playing (they drop to the bottom of the list). Songs can be found by name or number.
+3. Save the project in REAPER (Ctrl+S): the order and the skipped songs are in the project now.
+4. Run the first song: press play on the phone, check that sound comes out and that REAPER stops at the end of the
+   song.
+5. Look at the connection indicator in the top left corner — it should be green.
+
+## 5. On stage
+
+- **Play / pause** is the big button in the middle. **Stop** is to its right, **previous** and **next part** are on
+  the edges.
+- Tapping a song in the setlist jumps to its start at once. Playing after that is optional: you can set the cursor
+  in advance.
+- The current song and the time left are above the list, visible without scrolling.
+- Everything pressed on the phone is visible in REAPER and on another phone too: REAPER itself is the source of
+  truth.
+
+## 6. When something goes wrong
+
+| Symptom | What to do |
+|---|---|
+| Red "no connection to REAPER" | Check the phone's Wi-Fi and that REAPER is running. The app reconnects by itself; no need to reload the page. |
+| Buttons respond but nothing plays | Check that a song is selected (its name is above the list) and that the cursor is inside the song: tap the song in the setlist. |
+| The song finished and did not stop | Turn on *Stop playback at end of loop if repeat is disabled* and switch Repeat off. |
+| No songs in the app | The project has no named regions: songs have to be regions with names. |
+| The order broke, songs disappeared from the list | Someone switched them off in the editor. Tap Edit → Select all. |
+| The list does not follow edits made in REAPER | The app re-reads the regions every four seconds; wait a moment or reload the page. |
+| The phone shows an old version of the app | Reload the page with a cache refresh (or close and open the installed app again). |
+
+## 7. Updating the app
+
+Replace `playback-control.html` in REAPER's web root with the new file — nothing else to do. Projects and setlists are
+untouched. To go back to an earlier version, keep the old file under another name: REAPER serves both.
+
+## 8. What the app does not do
+
+- It does not mix: it is not a desk and not personal in-ear mixes. Mixing stays in REAPER or on the console.
+- It does not record and does not delete: the only thing it changes in the project is the order and the skipped
+  songs in `BANDUI/regions`, plus the cursor position and the transport.
+- It does not keep anything on the internet: the phone and REAPER talk to each other inside your network.

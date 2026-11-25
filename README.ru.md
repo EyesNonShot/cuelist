@@ -62,7 +62,8 @@ IP ноутбука: `ipconfig` в Windows или `ifconfig`/`ip addr` в macOS 
 5. **Сетлист сохраняется в проект** — после сборки программы сохраните проект (Ctrl+S), чтобы порядок и выключенные
    песни остались в файле.
 
-`templates/Playback-Template.RPP` — пример проекта, размеченного по этим правилам.
+`templates/Playback-Template.RPP` — пример проекта, размеченного по этим правилам. Пошаговая инструкция — в
+[docs/MANUAL.ru.md](docs/MANUAL.ru.md) (русский) и [docs/MANUAL.md](docs/MANUAL.md) (английский).
 
 ## Совместимость
 

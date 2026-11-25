@@ -15,8 +15,11 @@
       property="og:description"
       content="Плейбэки REAPER управляются со сцены: треклист, play/pause/stop и остаток песни на телефоне барабанщика."
     />
-    <meta property="og:image" content="img/setlist.png" />
+    <meta property="og:image" content="{{OG_IMAGE}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!--if:SITE--><link rel="canonical" href="{{SITE}}" /><!--/if-->
   </head>
   <body>
@@ -235,6 +238,8 @@
         <p class="hint">
           Контрольные суммы: <a href="download/{{CHECKSUMS}}">{{CHECKSUMS}}</a>. Проверить:
           <code>sha256sum -c {{CHECKSUMS}}</code>
+          <!--if:GITHUB--><br />Инструкция для звукорежиссёра:
+          <a href="{{GITHUB}}/blob/main/docs/MANUAL.ru.md">руководство</a>.<!--/if-->
         </p>
       </section>
 

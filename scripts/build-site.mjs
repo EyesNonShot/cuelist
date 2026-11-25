@@ -46,6 +46,10 @@ values.CONTACTS = [
   ? "yes"
   : "";
 
+// Crawlers want an absolute picture address; without a domain the relative one still works in most of them.
+values.OG_IMAGE =
+  values.SITE === "" ? "og.png" : `${values.SITE.replace(/\/+$/, "")}/og.png`;
+
 /** Fills `{{PLACEHOLDER}}` and keeps or drops `<!--if:KEY-->…<!--/if-->` blocks, innermost first. */
 function render(template, values) {
   let out = template;
@@ -90,6 +94,8 @@ const images = ["setlist", "playing", "editor", "about"];
 for (const name of images) {
   copyFileSync(`docs/screenshots/${name}.png`, `${site}img/${name}.png`);
 }
+
+copyFileSync("public/og.png", `${site}og.png`);
 
 const downloads = [
   [`dist/${html}`, `${site}download/${html}`],
