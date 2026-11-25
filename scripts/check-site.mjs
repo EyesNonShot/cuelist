@@ -3,7 +3,7 @@
 //
 //   npm run site && npm run check:site
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -146,6 +146,26 @@ try {
     .getAttribute("content");
   if (ogImage == null || ogImage === "") {
     problems.push("no og:image, so a shared link has no preview picture");
+  } else if (/^https?:\/\//i.test(ogImage)) {
+    // With a domain filled in, the page points at it, and that host is not this machine: check the file that gets
+    // deployed there instead of going out to the network.
+    const local = join(site, "og.png");
+    if (!existsSync(local)) {
+      problems.push(
+        `og:image is ${ogImage}, but there is no site/og.png to deploy`,
+      );
+    } else {
+      const size = pngSize(readFileSync(local));
+      if (size?.width !== 1200 || size?.height !== 630) {
+        problems.push(
+          `site/og.png is ${size?.width ?? "?"}x${size?.height ?? "?"}, expected 1200x630`,
+        );
+      } else {
+        console.log(
+          `og:image points at ${ogImage}; site/og.png is ${size.width}x${size.height}`,
+        );
+      }
+    }
   } else {
     const response = await page.request.get(
       new URL(ogImage, page.url()).toString(),
@@ -173,6 +193,39 @@ try {
     () => Array.from(document.querySelectorAll("section")).length,
   );
   console.log(`${sections} sections, ${text.length} characters of text`);
+
+  // Whatever brand.json declares has to be on the page: filling it in must be enough, with no template to edit.
+  const declared = [
+    ["website", brand.links?.site],
+    ["Telegram", brand.links?.telegram],
+    ["email", brand.author?.email],
+    ["source code", brand.links?.github],
+    ["donations", brand.links?.donate],
+  ].filter(([, value]) => typeof value === "string" && value !== "");
+
+  if (declared.length === 0) {
+    console.log(
+      "brand.json has no links yet: the contacts blocks are left out, as expected",
+    );
+  }
+
+  const hrefs = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("a")).map(
+      (a) => a.getAttribute("href") ?? "",
+    ),
+  );
+  for (const [what, value] of declared) {
+    const found = hrefs.some((href) => href.includes(value));
+    if (!found)
+      problems.push(`${what} (${value}) is in brand.json but not on the page`);
+    else console.log(`${what} link is on the page: ${value}`);
+  }
+
+  if (declared.length > 0 && !text.includes("под ключ")) {
+    problems.push(
+      "brand.json has contacts, but the page does not offer the build-it-for-you work",
+    );
+  }
 
   // A landing page that scrolls sideways on a phone is the classic give-away that nobody looked at it.
   for (const viewport of [

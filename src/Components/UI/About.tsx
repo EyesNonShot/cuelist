@@ -98,6 +98,12 @@ export function About(p: { onClose: () => void }) {
           </div>
         </Show>
 
+        <Show when={links().length > 0}>
+          <p class="mb-4 rounded-lg border border-gray-600 bg-gray-700/50 px-3 py-2 text-sm text-gray-200">
+            {t("customWork")}
+          </p>
+        </Show>
+
         <p class="mt-4 mb-4 text-xs text-gray-500">{t("privacy")}</p>
 
         <div class="border-t border-gray-700 pt-3 text-xs text-gray-500">

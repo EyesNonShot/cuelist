@@ -58,6 +58,8 @@ const ru = {
   donate: "Поблагодарить автора",
   aboutHint:
     "Напишите, если что-то не работает или нужна доработка — отвечу и учту в следующих версиях.",
+  customWork:
+    "Нужна настройка под вашу группу, брендирование или обучение — тоже напишите.",
   privacy:
     "Программа работает только в вашей локальной сети: она обращается к REAPER на вашем компьютере и ничего никуда не отправляет.",
   basedOn: "Основано на",
@@ -113,6 +115,8 @@ const en: typeof ru = {
   donate: "Support the author",
   aboutHint:
     "Tell me if something is broken or you need a change — I answer and take it into the next releases.",
+  customWork:
+    "Need this set up for your band, branded, or taught to your crew — write to me as well.",
   privacy:
     "The app works inside your local network only: it talks to REAPER on your computer and sends nothing anywhere.",
   basedOn: "Based on",
