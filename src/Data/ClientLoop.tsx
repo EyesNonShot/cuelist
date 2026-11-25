@@ -4,6 +4,9 @@ import { type Action, actionsToCommands, reduceActions } from "./Actions";
 const COMMAND_TIMEOUT_MS = 4000;
 // Polling gives up sooner: a missed round is harmless, the next one is 50 ms away.
 const POLL_TIMEOUT_MS = 2000;
+// While the screen is locked or another app is in front there is nothing to show, so the phone stops asking
+// REAPER about the transport: the radio stays quiet and the battery lasts the whole show.
+const HIDDEN_INTERVAL_MS = 1000;
 
 interface Subscription {
   subscribe(request: string, interval: number): () => void;
@@ -60,6 +63,8 @@ export function initializeClient(
   const subscriptions: [string, number, number][] = [];
   const actionQueue: Action[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** True while a round is either in flight or waiting for its timer, so rounds never overlap or multiply. */
+  let scheduled = false;
   let promises = Promise.resolve();
 
   function report(online: boolean) {
@@ -67,6 +72,39 @@ export function initializeClient(
       callbacks.onStatus(online);
     }
   }
+
+  function visible() {
+    return (
+      typeof document === "undefined" || document.visibilityState === "visible"
+    );
+  }
+
+  function schedule(delay: number) {
+    if (unmount || scheduled) {
+      return;
+    }
+
+    scheduled = true;
+    timer = setTimeout(() => {
+      scheduled = false;
+      promises = promises.then(() => round());
+    }, delay);
+  }
+
+  /** Coming back to the app refreshes it at once instead of waiting for the next round. */
+  function onVisibilityChange() {
+    if (!visible()) {
+      return;
+    }
+
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+    scheduled = false;
+    schedule(0);
+  }
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
 
   async function flushActions() {
     if (actionQueue.length === 0) {
@@ -125,16 +163,16 @@ export function initializeClient(
 
   async function round() {
     try {
+      // A command is sent even while the page is hidden: it may be a tap that is being retried. Only the polling
+      // stops, because nobody is looking at the screen.
       await flushActions();
-      await pollSubscriptions();
+      if (visible()) {
+        await pollSubscriptions();
+      }
     } catch {
       report(false);
     } finally {
-      if (!unmount) {
-        timer = setTimeout(() => {
-          promises = promises.then(() => round());
-        }, interval);
-      }
+      schedule(visible() ? interval : HIDDEN_INTERVAL_MS);
     }
   }
 
@@ -173,6 +211,8 @@ export function initializeClient(
       if (timer !== undefined) {
         clearTimeout(timer);
       }
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      scheduled = true;
       ignoreResults = true;
       unmount = true;
     },

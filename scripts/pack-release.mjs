@@ -6,9 +6,16 @@
 //
 // Takes the version from package.json, or from the first argument (`npm run release:pack -- 3.1.0`).
 
-import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
@@ -19,7 +26,9 @@ const version = process.argv[2] ?? pkg.version;
 const dist = fileURLToPath(new URL("dist/", root));
 const target = fileURLToPath(new URL("dist/release/", root));
 const html = brand.fileName ?? "playback-control.html";
-const zip = fileURLToPath(new URL(`dist/playback-control-${version}.zip`, root));
+const zip = fileURLToPath(
+  new URL(`dist/playback-control-${version}.zip`, root),
+);
 
 const files = [
   [`dist/${html}`, html],
@@ -71,7 +80,9 @@ const list = execFileSync("tar", ["-t", "-f", zip], { encoding: "utf8" })
   .filter((line) => line !== "")
   .sort();
 
-console.log(`dist/playback-control-${version}.zip  ${(statSync(zip).size / 1024).toFixed(0)} KB`);
+console.log(
+  `dist/playback-control-${version}.zip  ${(statSync(zip).size / 1024).toFixed(0)} KB`,
+);
 for (const name of list) {
   console.log(`  ${name}`);
 }
