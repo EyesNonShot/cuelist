@@ -21,9 +21,10 @@ not tracked here.
 - The transport keys are glass blocks again — 96 and 128 px, with a visible edge, a highlight along the top, a
   shadow underneath and a press that sinks them — instead of flat icons with a label.
 - The current song sits on a small LCD: a recessed dark panel with a pixel grid over it and green glowing text,
-  centred, 25 px. While playing its second line shows the time left behind a minus; stopped, the length of the
-  song, so the panel does not jump when the transport starts. The song's own colour is no longer painted behind
-  its name — on a display everything is the same green.
+  centred, 25 px. The grid is a real black matrix — dark gaps every three pixels, over the text as well, which
+  carves the name into a dot matrix instead of leaving it smooth. While playing its second line shows the time left
+  behind a minus; stopped, the length of the song, so the panel does not jump when the transport starts. The song's
+  own colour is no longer painted behind its name — on a display everything is the same green.
 
 ### Removed
 

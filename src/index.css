@@ -185,32 +185,30 @@
     justify-content: center;
     border-radius: 0.5rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(3, 7, 18, 0.78);
+    background: rgba(8, 16, 28, 0.85);
     box-shadow:
       inset 0 2px 8px rgba(0, 0, 0, 0.7),
       inset 0 1px 0 rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(10px) saturate(140%);
   }
 
-  /* The pixel grid: thin lines one way round and wider ones the other, laid over the text as well — that is what
-     makes it read as a screen rather than as a dark rectangle. */
+  /*
+   * The pixel grid, laid over the text as well: the dark lines are the black matrix of a real display, the gaps
+   * between its pixels. They only show where the screen is lit and on the panel itself, which is what carves the
+   * song name into pixels instead of leaving it as smooth text on a rectangle.
+   *
+   * `mix-blend-mode: overlay` was in the hand-patched build and did almost nothing here: on a near-black panel the
+   * overlay blend keeps it near-black, so the grid measured two units of brightness out of 255 and could not be
+   * seen at all. Plain lines over the top are predictable, which is what a texture wants to be.
+   */
   .lcd::after {
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.06) 0 1px,
-        transparent 1px 4px
-      ),
-      repeating-linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0.03) 0 1px,
-        transparent 1px 6px
-      );
-    opacity: 0.35;
-    mix-blend-mode: overlay;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.5) 1px, transparent 1px);
+    background-size: 3px 3px;
     pointer-events: none;
   }
 
