@@ -1,11 +1,48 @@
+@import "tailwindcss";
+
 /*
- * The layers, in the order they must win in: base (Tailwind's preflight) first, then our component classes,
- * then the utilities. The authoritative statement is in index.html, because it has to precede every stylesheet:
- * the file that declares a layer first fixes the order for the whole page. The copy here is a reminder.
+ * The layers, in the order they must win in: base (Tailwind's preflight) first, then our component classes, then
+ * the utilities. The authoritative statement is in index.html, because it has to precede every stylesheet: the file
+ * that declares a layer first fixes the order for the whole page. The copy here is a reminder.
  */
 @layer theme, base, components, utilities;
 
-@import "tailwindcss";
+/*
+ * The display font of the little LCD: Press Start 2P (Copyright 2012 The Press Start 2P Project Authors), a dot
+ * matrix face with Cyrillic. At 16 px one dot of the face is exactly two pixels — the same pitch as the black matrix
+ * on the panel, and a whole number of device pixels on a 2x and on a 3x screen — so the letters are built from whole
+ * dots instead of the half-lit smeared edges a smooth font gives under a grid this coarse.
+ *
+ * It was picked by measuring, not by eye. Of the dot matrix faces with Cyrillic, this is the only one whose strokes
+ * come out as exact multiples of its dot on both screen scales, and twenty-three Cyrillic characters fit the display:
+ * the drummer's names are Russian and the longest of them is twenty-three characters.
+ *
+ * Only these two subsets are carried. Latin Extended would add thirteen kilobytes for letters a setlist does not use;
+ * a name that does contain one falls back to the system face for that letter alone.
+ *
+ * The font travels inside the built file as a data URI (see `assetsInlineLimit` in vite.config.ts), because the app
+ * must still ask nobody but REAPER for anything. Licensed under the SIL Open Font License 1.1; the licence text
+ * ships with the release as licenses/PressStart2P-OFL.txt.
+ */
+@font-face {
+  font-family: "LCD Dot";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./assets/lcd-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "LCD Dot";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./assets/lcd-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @layer base {
   html,
@@ -61,8 +98,8 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    width: clamp(4.75rem, 23.5vw, 6rem);
-    height: clamp(4.75rem, 23.5vw, 6rem);
+    width: 5.5rem;
+    height: 5.5rem;
     border-radius: 0.875rem;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: linear-gradient(
@@ -104,11 +141,37 @@
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
   }
 
-  /* Play and stop are the middle key and the biggest one: they are pressed ten times more often than the others. */
+  /* Play and stop are the middle key and the biggest one: they are pressed ten times more often than the others.
+     The three steps are whole pixels on purpose: the display under them is drawn on a two pixel grid, and a
+     fractional key size would push it half a pixel off, which smears the dots of the font along every edge. */
   .btn-transport[data-action="playstop"] {
-    width: clamp(6.25rem, 31vw, 8rem);
-    height: clamp(6.25rem, 31vw, 8rem);
+    width: 7.5rem;
+    height: 7.5rem;
     border-radius: 1.125rem;
+  }
+
+  @media (min-width: 400px) {
+    .btn-transport {
+      width: 6rem;
+      height: 6rem;
+    }
+
+    .btn-transport[data-action="playstop"] {
+      width: 8rem;
+      height: 8rem;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .btn-transport {
+      width: 5rem;
+      height: 5rem;
+    }
+
+    .btn-transport[data-action="playstop"] {
+      width: 7rem;
+      height: 7rem;
+    }
   }
 
   .btn-transport:not(:disabled):hover {
@@ -193,52 +256,50 @@
   }
 
   /*
-   * The pixel grid, laid over the text as well: the dark lines are the black matrix of a real display, the gaps
-   * between its pixels. They only show where the screen is lit and on the panel itself, which is what carves the
-   * song name into pixels instead of leaving it as smooth text on a rectangle.
+   * The pixel grid of the display, painted *under* the text. Dark lines are the black matrix of a real display, the
+   * gaps between its pixels; they sit on the same two pixel pitch as one dot of the face, so the screen and the
+   * letters are built on one grid.
    *
-   * `mix-blend-mode: overlay` was in the hand-patched build and did almost nothing here: on a near-black panel the
-   * overlay blend keeps it near-black, so the grid measured two units of brightness out of 255 and could not be
-   * seen at all. Plain lines over the top are predictable, which is what a texture wants to be.
+   * `z-index: -1` is the whole trick: an absolutely positioned pseudo element paints over in-flow content by default,
+   * so without it the grid lies on top of the letters and cuts their dots into runs of every length — measured, three
+   * times as many strokes as the letters have. A negative index puts it above the panel's background and below the
+   * text, which is where a matrix belongs.
    */
-  .lcd::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0, 0, 0, 0.5) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 0, 0, 0.5) 1px, transparent 1px);
-    background-size: 3px 3px;
-    pointer-events: none;
-  }
-
-  /* A gloss across the glass, as on the keys. */
   .lcd::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0.02) 40%,
-      rgba(255, 255, 255, 0) 60%
-    );
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.5) 0.5px, transparent 0.5px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0.5px, transparent 0.5px),
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.1) 0%,
+        rgba(255, 255, 255, 0.02) 40%,
+        rgba(255, 255, 255, 0) 60%
+      );
+    background-size:
+      2px 2px,
+      2px 2px,
+      100% 100%;
     pointer-events: none;
   }
 
+  /* At 16 px one dot of the face is two pixels and the line is twenty, a whole number of dots. No letter spacing and
+     no synthetic bold: either would push the dots off the grid and smear their edges again. The padding is four
+     pixels a side so that the longest name in the setlist — twenty-three Cyrillic characters — still fits. */
   .lcd-name {
     max-width: 100%;
-    padding: 0 0.5rem;
+    padding: 0 0.25rem;
     overflow: hidden;
-    font-size: 1.5625rem;
-    line-height: 1.15;
-    font-weight: 700;
-    letter-spacing: 0.4px;
+    font-family: "LCD Dot", ui-monospace, monospace;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.25rem;
     color: rgba(134, 239, 172, 0.95);
     text-overflow: ellipsis;
-    text-shadow:
-      0 0 8px rgba(34, 197, 94, 0.2),
-      0 0 2px rgba(34, 197, 94, 0.25);
+    text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
     white-space: nowrap;
   }
 
@@ -249,17 +310,15 @@
   /* While playing: the time left, with a minus. While stopped: the length of the song. The line keeps its height
      either way, so the display does not jump when the transport starts. */
   .lcd-time {
-    min-height: 1.15em;
+    min-height: 1.25rem;
     margin-top: 2px;
-    font-size: 1.5625rem;
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: 0.4px;
+    font-family: "LCD Dot", ui-monospace, monospace;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.25rem;
     color: rgba(134, 239, 172, 0.8);
     font-variant-numeric: tabular-nums;
-    text-shadow:
-      0 0 8px rgba(34, 197, 94, 0.18),
-      0 0 2px rgba(34, 197, 94, 0.22);
+    text-shadow: 0 0 8px rgba(34, 197, 94, 0.22);
   }
 
   .chip {

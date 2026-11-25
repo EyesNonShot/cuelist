@@ -127,6 +127,21 @@ test("stopping leaves the cursor at the start of the song", async ({
     .toBe(Math.round(song.start));
 });
 
+test("the display is drawn in the pixel font carried by the file", async ({
+  page,
+}) => {
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return Array.from(document.fonts).map(
+      (face) => `${face.family}/${face.status}`,
+    );
+  });
+
+  // A font that failed to load would leave the system face in place and the display would stop looking like a screen.
+  expect(fonts).toContain("LCD Dot/loaded");
+  await expect(page.locator(".lcd-name")).toHaveCSS("font-family", /LCD Dot/);
+});
+
 test("the display shows the song, then the time left while it plays", async ({
   page,
   request,

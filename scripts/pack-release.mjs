@@ -43,6 +43,7 @@ const files = [
   ["README.md", "README.md"],
   ["README.ru.md", "README.ru.md"],
   ["LICENSE", "LICENSE"],
+  ["licenses/PressStart2P-OFL.txt", "licenses/PressStart2P-OFL.txt"],
 ];
 
 rmSync(target, { recursive: true, force: true });

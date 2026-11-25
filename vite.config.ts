@@ -34,5 +34,8 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     target: "esnext",
+    // The display font has to be carried inside the built file: it is inlined as a data URI, so copying one HTML file
+    // to REAPER's web root is still enough and the app asks nobody but REAPER for anything.
+    assetsInlineLimit: 102_400,
   },
 }));

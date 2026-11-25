@@ -20,11 +20,15 @@ not tracked here.
   started, which can be the middle of a song.
 - The transport keys are glass blocks again — 96 and 128 px, with a visible edge, a highlight along the top, a
   shadow underneath and a press that sinks them — instead of flat icons with a label.
-- The current song sits on a small LCD: a recessed dark panel with a pixel grid over it and green glowing text,
-  centred, 25 px. The grid is a real black matrix — dark gaps every three pixels, over the text as well, which
-  carves the name into a dot matrix instead of leaving it smooth. While playing its second line shows the time left
-  behind a minus; stopped, the length of the song, so the panel does not jump when the transport starts. The song's
-  own colour is no longer painted behind its name — on a display everything is the same green.
+- The current song sits on a small LCD: a recessed dark panel with a black matrix of dark gaps on a two pixel grid,
+  and green glowing text, centred. The name and the time are set in Press Start 2P, a dot matrix face with Cyrillic
+  that is carried inside the built file as a `data:` URI — at 16 px one dot of the face is exactly two pixels, a whole
+  number of device pixels on a 2x and a 3x screen alike, and twenty-three Cyrillic characters fit the display, so the
+  letters are whole dots and a Russian song name still fits. While playing the second line shows the time left behind
+  a minus; stopped, the length of the song, so the panel does not jump when the transport starts. The song's own
+  colour is no longer painted behind its name — on a display everything is the same green.
+- The transport keys are whole numbers of pixels now (88 and 120 px, 96 and 128 px from 400 px wide, 80 and 112 px on
+  a narrow phone). A key height of 127.7 px put the display half a pixel off its grid and smeared the font.
 
 ### Removed
 

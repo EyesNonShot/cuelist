@@ -46,6 +46,8 @@ const banner = [
   "",
   `  Основано на ${brand.upstream.name} — ${brand.upstream.url}`,
   `  ${brand.upstream.copyright}, ${brand.upstream.licence} licence.`,
+  "  Экран набран шрифтом Press Start 2P, (c) 2012 The Press Start 2P Project Authors,",
+  "  SIL Open Font License 1.1 — текст лицензии: licenses/PressStart2P-OFL.txt в архиве релиза.",
   "  Этот файл можно свободно копировать и передавать вместе с уведомлением выше.",
 ].join("\n");
 
