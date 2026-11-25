@@ -5,7 +5,9 @@ const playStop = 'nav [data-action="playstop"]';
 
 /** That a song is fully on screen and not behind the playback controls, once scrolling has settled. */
 async function expectVisible(page: Page, song: Locator) {
-  await expect(song).toBeInViewport({ ratio: 1 });
+  // The keys are sized from the viewport width, so the layout works in fractions of a pixel and a row can end up a
+  // sliver outside the fold. What matters is that the row is not hidden behind the transport, which is checked next.
+  await expect(song).toBeInViewport({ ratio: 0.98 });
   await expect
     .poll(async () => {
       const nav = await page.locator("nav").boundingBox();
@@ -125,15 +127,23 @@ test("stopping leaves the cursor at the start of the song", async ({
     .toBe(Math.round(song.start));
 });
 
-test("the current song and the time left are shown while playing", async ({
+test("the display shows the song, then the time left while it plays", async ({
   page,
   request,
 }) => {
   await reaper(request, "SET/POS/1");
+
+  const name = page.locator(".lcd-name");
+  const time = page.locator(".lcd-time");
+
+  await expect(name).toHaveText("Summer");
+  // Stopped: how long the song runs.
+  await expect(time).toHaveText("2:30");
+
   await page.locator(playStop).click();
 
-  await expect(page.locator("nav")).toContainText("Summer");
-  await expect(page.locator("nav")).toContainText(/-\d+:\d{2}/);
+  // Playing: what is left, behind a minus.
+  await expect(time).toHaveText(/^-2:\d{2}$/);
 });
 
 test("tapping a song moves the playback position to it", async ({

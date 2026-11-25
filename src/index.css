@@ -171,6 +171,99 @@
       inset 0 -3px 8px rgba(0, 0, 0, 0.35);
   }
 
+  /*
+   * The current song on a small LCD: a recessed dark panel with a pixel grid over it and green glowing text, the
+   * way the hand-patched build had it. This is the one thing read from across the stage, so it is centred and
+   * nothing else competes with it.
+   */
+  .lcd {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(3, 7, 18, 0.78);
+    box-shadow:
+      inset 0 2px 8px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px) saturate(140%);
+  }
+
+  /* The pixel grid: thin lines one way round and wider ones the other, laid over the text as well — that is what
+     makes it read as a screen rather than as a dark rectangle. */
+  .lcd::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.06) 0 1px,
+        transparent 1px 4px
+      ),
+      repeating-linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.03) 0 1px,
+        transparent 1px 6px
+      );
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  /* A gloss across the glass, as on the keys. */
+  .lcd::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(255, 255, 255, 0) 60%
+    );
+    pointer-events: none;
+  }
+
+  .lcd-name {
+    max-width: 100%;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    font-size: 1.5625rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: rgba(134, 239, 172, 0.95);
+    text-overflow: ellipsis;
+    text-shadow:
+      0 0 8px rgba(34, 197, 94, 0.2),
+      0 0 2px rgba(34, 197, 94, 0.25);
+    white-space: nowrap;
+  }
+
+  .lcd-name.is-empty {
+    color: rgba(134, 239, 172, 0.45);
+  }
+
+  /* While playing: the time left, with a minus. While stopped: the length of the song. The line keeps its height
+     either way, so the display does not jump when the transport starts. */
+  .lcd-time {
+    min-height: 1.15em;
+    margin-top: 2px;
+    font-size: 1.5625rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.4px;
+    color: rgba(134, 239, 172, 0.8);
+    font-variant-numeric: tabular-nums;
+    text-shadow:
+      0 0 8px rgba(34, 197, 94, 0.18),
+      0 0 2px rgba(34, 197, 94, 0.22);
+  }
+
   .chip {
     @apply inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5;
   }

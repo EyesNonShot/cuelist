@@ -2,14 +2,13 @@ import { createSignal, type JSX, Show } from "solid-js";
 import { BRAND } from "../../brand";
 import { useReaper } from "../../Data/Context";
 import {
-  textColor,
   useCurrentRegion,
   useNextSong,
   usePreviousSong,
   useRemainingTime,
 } from "../../Data/Selectors";
 import { PlayState } from "../../Data/State";
-import { formatRemaining } from "../../format";
+import { formatRemaining, formatTime } from "../../format";
 import { t } from "../../i18n";
 import { About } from "../UI/About";
 import { Icons } from "../UI/Icons";
@@ -61,6 +60,19 @@ export function Playback() {
 
   const playing = () => playState() === PlayState.Playing;
   const online = () => connected();
+
+  /** What the display shows on its second line: the time left while playing, the length of the song while stopped. */
+  const displayTime = () => {
+    const current = region();
+    if (current == null) {
+      return "";
+    }
+
+    const left = remaining();
+    return left != null
+      ? formatRemaining(left)
+      : formatTime(current.endTime - current.startTime);
+  };
 
   return (
     <nav class="z-20 w-full shrink-0 border-b border-gray-700 bg-gray-800">
@@ -139,32 +151,11 @@ export function Playback() {
 
         {!online() && <p class="text-xs text-red-300">{t("offlineHint")}</p>}
 
-        <div class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/25 px-2 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div class="min-w-0">
-            <Show
-              when={region()}
-              fallback={<span class="text-gray-500">{t("noSong")}</span>}
-            >
-              {(current) => (
-                <span
-                  class={`inline-block max-w-full truncate rounded-md px-1.5 py-0.5 text-xl leading-tight font-semibold ${textColor(
-                    current().color,
-                  )}`}
-                  style={
-                    current().color != null
-                      ? { "background-color": current().color }
-                      : {}
-                  }
-                >
-                  {current().name}
-                </span>
-              )}
-            </Show>
-          </div>
-
-          <span class="shrink-0 font-mono text-lg text-gray-300">
-            {remaining() != null ? formatRemaining(remaining() ?? 0) : ""}
+        <div class="lcd px-2 py-1.5">
+          <span class="lcd-name" classList={{ "is-empty": region() == null }}>
+            {region()?.name ?? t("noSong")}
           </span>
+          <span class="lcd-time">{displayTime()}</span>
         </div>
 
         <div class="flex items-center justify-end gap-1.5 text-xs">
