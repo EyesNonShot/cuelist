@@ -1,19 +1,21 @@
 {
-  "name": "reaper-remote-bandui",
-  "version": "0.0.0",
-  "description": "Web UI for REAPER's remote control interface, to mix and control playback from phones in a band (deprecated, see reaper-bandcontrol)",
+  "name": "playback-control",
+  "version": "3.0.0",
+  "description": "Control REAPER playback and the setlist from a phone browser",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "dev:mock": "vite --mode mock",
     "check": "biome check .",
     "tsc": "tsc --noEmit",
-    "build": "vite build",
+    "build": "vite build && node scripts/stamp-build.mjs",
     "serve": "vite preview",
     "test:e2e": "playwright test",
+    "screenshots": "node scripts/screenshot.mjs",
     "fix": "biome check --write ."
   },
   "license": "MIT",
+  "private": true,
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
     "@playwright/test": "^1.65.1",

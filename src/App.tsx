@@ -1,38 +1,26 @@
-import { createSignal } from "solid-js";
-import { Section } from "./Components/BottomNav";
-import { Control } from "./Components/Control/Control";
-import { Mix } from "./Components/Mix/Mix";
-import { BottomNavigation } from "./Components/UI/BottomNavigation";
-import { Icons } from "./Components/UI/Icons";
+import { Playback } from "./Components/Control/Playback";
+import { Regions } from "./Components/Control/Regions";
 import { ReaperProvider } from "./Data/Context";
 
+// The transport is asked about ten times a second so the progress bar and the time left move smoothly; the songs
+// and the setlist change rarely, so once every four seconds is enough.
 const SUBSCRIPTIONS = [
   { request: "TRANSPORT", interval: 100 },
-  // Query every 100ms for peak levels
-  { request: "TRACK", interval: 100 },
   { request: "REGION;MARKER", interval: 4000 },
   { request: "GET/PROJEXTSTATE/BANDUI/regions", interval: 4000 },
 ];
 
 function App() {
-  const [section, setSection] = createSignal<Section>(Section.Mix);
-
   return (
     <ReaperProvider interval={50} subscriptions={SUBSCRIPTIONS}>
-      <div class="flex h-full flex-col justify-between">
-        <div class="grow overflow-y-scroll">
-          {section() === Section.Control && <Control />}
-          {section() === Section.Mix && <Mix />}
-        </div>
+      <div class="flex h-full flex-col bg-gray-900 text-gray-100">
+        <Playback />
 
-        <BottomNavigation
-          items={[
-            [Section.Mix, <Icons.Mix />, "Mix"],
-            [Section.Control, <Icons.Control />, "Control"],
-          ]}
-          selected={section()}
-          onSelect={setSection}
-        />
+        <main class="grow overflow-y-scroll overscroll-contain">
+          <div class="mx-auto w-full max-w-md p-2">
+            <Regions />
+          </div>
+        </main>
       </div>
     </ReaperProvider>
   );

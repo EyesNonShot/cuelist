@@ -1,8 +1,13 @@
+import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import solidPlugin from "vite-plugin-solid";
-import { mockReaper } from "./mock/reaper";
+import { mockReaper } from "./mock/reaper.ts";
+
+const pkg = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+) as { version: string };
 
 // `vite --mode mock` answers REAPER's requests itself (see mock/reaper.ts) instead of proxying them to a running REAPER.
 export default defineConfig(({ mode }) => ({
@@ -12,6 +17,10 @@ export default defineConfig(({ mode }) => ({
     viteSingleFile(),
     mode === "mock" && mockReaper(),
   ],
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   server: {
     host: "0.0.0.0",
     port: 3000,

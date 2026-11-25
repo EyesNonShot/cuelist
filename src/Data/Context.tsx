@@ -9,7 +9,6 @@ import {
   onCleanup,
   useContext,
 } from "solid-js";
-import { createStore, produce, reconcile, type Store } from "solid-js/store";
 
 import { initializeClient } from "./ClientLoop";
 import { onReply } from "./ResponseParser";
@@ -20,8 +19,6 @@ import {
   type Region,
   type RegionsMarkers,
   type RegionsMeta,
-  type Send,
-  type Track,
 } from "./State";
 
 interface Reaper {
@@ -33,22 +30,16 @@ interface Reaper {
     regions: Accessor<Region[]>;
     regionMeta: Accessor<RegionsMeta>;
     regionMarkers: Accessor<RegionsMarkers>;
-    tracks: Store<Track[]>;
-    sends: Store<Send[]>;
   };
   actions: {
     subscribe(request: string, interval: number): () => void;
     moveToRegion(region: Region): void;
     moveToMarker(marker?: [Marker, Region]): void;
-    toggleSendMute(send: Send): void;
     toggleRepeat(): void;
-    setSendVolume(send: Send, volume: number): void;
-    setOutputVolume(id: number, volume: number): void;
     updateRegionMeta(meta: RegionsMeta): void;
     play(): void;
     pause(): void;
     stop(): void;
-    record(): void;
   };
 }
 
@@ -61,22 +52,16 @@ const ReaperContext = createContext<Reaper>({
     regions: () => [],
     regionMeta: () => ({}),
     regionMarkers: () => ({}),
-    tracks: [],
-    sends: [],
   },
   actions: {
     subscribe: () => () => {},
     moveToRegion: () => {},
     moveToMarker: () => {},
-    toggleSendMute: () => {},
     toggleRepeat: () => {},
-    setSendVolume: () => {},
-    setOutputVolume: () => {},
     updateRegionMeta: () => {},
     play: () => {},
     pause: () => {},
     stop: () => {},
-    record: () => {},
   },
 });
 
@@ -89,19 +74,21 @@ export interface ReaperProps {
   children: JSX.Element;
 }
 
+/** `BANDUI/regions` holds the setlist order and the skipped songs, as `<1|0><region id>` pairs, comma separated. */
 function parseRegionMeta(meta: string): RegionsMeta {
-  const parsed = meta.split(",").map((item, index) => {
-    const disabled = item.length > 0 && item[0] === "0";
-    const id = Number.parseInt(item.slice(1), 10);
-
-    return {
-      id,
+  const parsed = meta
+    .split(",")
+    .filter((item) => item !== "")
+    .map((item, index) => ({
+      id: Number.parseInt(item.slice(1), 10),
       index,
-      disabled,
-    };
-  });
+      disabled: item[0] === "0",
+    }));
 
   return parsed.reduce((acc: RegionsMeta, next) => {
+    if (!Number.isFinite(next.id)) {
+      return acc;
+    }
     acc[next.id] = next;
     return acc;
   }, {});
@@ -134,8 +121,6 @@ export function ReaperProvider(p: ReaperProps) {
   const [markers, setMarkers] = createSignal<Marker[]>([], {
     equals: deepEqual,
   });
-  const [tracks, setTracks] = createStore<Track[]>([]);
-  const [sends, setSends] = createStore<Send[]>([]);
 
   const [regionRawMeta, setRawRegionMeta] = createSignal<string>("");
   const [regionMeta, setRegionMeta] = createSignal<RegionsMeta>({});
@@ -165,12 +150,6 @@ export function ReaperProvider(p: ReaperProps) {
       setCurrentTime,
       setRegions,
       setMarkers,
-      setTracks: (tracks) => {
-        setTracks(reconcile(tracks));
-      },
-      setSends: (sends) => {
-        setSends(reconcile(sends));
-      },
       setRawRegionMeta,
     }),
   );
@@ -189,8 +168,6 @@ export function ReaperProvider(p: ReaperProps) {
       regions,
       regionMeta,
       regionMarkers,
-      tracks,
-      sends,
     },
     actions: {
       subscribe: client.subscribe,
@@ -204,9 +181,6 @@ export function ReaperProvider(p: ReaperProps) {
       },
       stop() {
         client.run({ type: "Stop" }, false);
-      },
-      record() {
-        client.run({ type: "Record" }, false);
       },
       moveToRegion(region) {
         client.run(
@@ -225,54 +199,6 @@ export function ReaperProvider(p: ReaperProps) {
             end: region.endTime,
           },
           false,
-        );
-      },
-      setOutputVolume(id, volume) {
-        client.run({ type: "SetTrackVolume", track: id, volume }, true);
-        setTracks(
-          (track) => track.id === id,
-          produce((state) => {
-            state.volume = volume;
-          }),
-        );
-      },
-      setSendVolume(send, volume) {
-        client.run(
-          {
-            type: "SetSendVolume",
-            track: send.trackTo,
-            send: send.index,
-            volume,
-          },
-          true,
-        );
-        setSends(
-          (s) =>
-            s.index === send.index &&
-            s.trackFrom === send.trackFrom &&
-            s.trackTo === send.trackTo,
-          produce((state) => {
-            state.volume = volume;
-          }),
-        );
-      },
-      toggleSendMute(send) {
-        client.run(
-          {
-            type: "ToggleSendMute",
-            track: send.trackTo,
-            send: send.index,
-          },
-          true,
-        );
-        setSends(
-          (s) =>
-            s.index === send.index &&
-            s.trackFrom === send.trackFrom &&
-            s.trackTo === send.trackTo,
-          produce((state) => {
-            state.mute = !state.mute;
-          }),
         );
       },
       toggleRepeat() {

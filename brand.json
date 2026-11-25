@@ -1,0 +1,22 @@
+{
+  "name": "Playback Control",
+  "fileName": "playback-control.html",
+  "description": "Control REAPER playback and the setlist from a phone browser",
+  "author": {
+    "name": "ALEX",
+    "role": "",
+    "email": ""
+  },
+  "links": {
+    "site": "",
+    "telegram": "",
+    "github": "",
+    "donate": ""
+  },
+  "upstream": {
+    "name": "reaper-remote-bandui",
+    "url": "https://github.com/nikarh/reaper-remote-bandui",
+    "copyright": "Copyright (c) 2023 Nikolay Arhipov",
+    "licence": "MIT"
+  }
+}

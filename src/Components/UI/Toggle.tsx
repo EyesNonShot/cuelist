@@ -1,12 +1,14 @@
 interface ToggleProps {
   label: string;
   value: boolean;
+  /** Stable hook for tests and for future keyboard bindings, kept out of the visible text. */
+  name?: string;
   onChange(value: boolean): void;
 }
 
 export function Toggle(p: ToggleProps) {
   return (
-    <label class="inline-flex cursor-pointer items-center">
+    <label class="inline-flex cursor-pointer items-center" data-action={p.name}>
       <input
         type="checkbox"
         checked={p.value}

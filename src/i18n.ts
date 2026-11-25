@@ -1,0 +1,124 @@
+// All user-visible text lives here, in one place and in both languages, so the UI never mixes languages and adding
+// a translation does not mean touching components.
+
+export type Lang = "ru" | "en";
+
+const ru = {
+  // Transport
+  prev: "Предыдущая часть",
+  play: "Играть",
+  pause: "Пауза",
+  stop: "Стоп",
+  next: "Следующая часть",
+  noSong: "Песня не выбрана",
+  remaining: "осталось",
+
+  // Warnings
+  repeatOn: "В REAPER включён повтор — песня зациклится",
+  recording: "В REAPER идёт запись",
+
+  // Setlist
+  setlist: "Треклист",
+  setlistEditor: "Редактор треклиста",
+  edit: "Редактировать",
+  moveUp: "Выше",
+  moveDown: "Ниже",
+  enableSong: "Включить или выключить песню в треклисте",
+  songs: "Песен",
+  noSongs: "В проекте нет ни одного региона с песней",
+  allSkipped: "Все песни выключены — включите нужные в редакторе треклиста",
+
+  // Search
+  searchPlaceholder: "Поиск песни…",
+  searchClear: "Очистить поиск",
+  nothingFound: "Ничего не найдено",
+
+  // Bulk actions
+  selectAll: "Выбрать всё",
+  resetAll: "Сбросить всё",
+  saveHint: "Порядок и выключенные песни сохраняются в проекте REAPER",
+
+  // About
+  about: "О программе",
+  close: "Закрыть",
+  version: "Версия",
+  buildDate: "Сборка",
+  author: "Автор",
+  contacts: "Связаться",
+  site: "Сайт и инструкция",
+  telegram: "Telegram",
+  email: "Почта",
+  github: "Исходный код и пожелания",
+  donate: "Поблагодарить автора",
+  aboutHint:
+    "Напишите, если что-то не работает или нужна доработка — отвечу и учту в следующих версиях.",
+  privacy:
+    "Программа работает только в вашей локальной сети: она обращается к REAPER на вашем компьютере и ничего никуда не отправляет.",
+  basedOn: "Основано на",
+  licence: "Лицензия",
+};
+
+const en: typeof ru = {
+  prev: "Previous part",
+  play: "Play",
+  pause: "Pause",
+  stop: "Stop",
+  next: "Next part",
+  noSong: "No song selected",
+  remaining: "left",
+
+  repeatOn: "Repeat is on in REAPER — the song will loop",
+  recording: "REAPER is recording",
+
+  setlist: "Setlist",
+  setlistEditor: "Setlist editor",
+  edit: "Edit",
+  moveUp: "Move up",
+  moveDown: "Move down",
+  enableSong: "Include or skip the song in the setlist",
+  songs: "Songs",
+  noSongs: "The project has no named regions",
+  allSkipped:
+    "Every song is switched off — turn on the ones you play in the setlist editor",
+
+  searchPlaceholder: "Search songs…",
+  searchClear: "Clear the search",
+  nothingFound: "Nothing found",
+
+  selectAll: "Select all",
+  resetAll: "Reset all",
+  saveHint: "The order and the skipped songs are saved in the REAPER project",
+
+  about: "About",
+  close: "Close",
+  version: "Version",
+  buildDate: "Built",
+  author: "Author",
+  contacts: "Get in touch",
+  site: "Website and manual",
+  telegram: "Telegram",
+  email: "Email",
+  github: "Source code and feature requests",
+  donate: "Support the author",
+  aboutHint:
+    "Tell me if something is broken or you need a change — I answer and take it into the next releases.",
+  privacy:
+    "The app works inside your local network only: it talks to REAPER on your computer and sends nothing anywhere.",
+  basedOn: "Based on",
+  licence: "Licence",
+};
+
+export type MessageKey = keyof typeof ru;
+
+const MESSAGES: Record<Lang, typeof ru> = { ru, en };
+
+function detectLang(): Lang {
+  const languages = [navigator.language, ...(navigator.languages ?? [])];
+  return languages.some((l) => l?.toLowerCase().startsWith("ru")) ? "ru" : "en";
+}
+
+export const lang: Lang = detectLang();
+
+export function t(key: MessageKey): string {
+  return MESSAGES[lang][key] ?? MESSAGES.ru[key] ?? key;
+}

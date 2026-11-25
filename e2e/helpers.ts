@@ -1,13 +1,21 @@
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
+
+export interface MockRegion {
+  id: number;
+  name: string;
+  start: number;
+  end: number;
+  color: number;
+}
 
 export interface MockState {
   playState: number;
   position: number;
-  tracks: {
-    name: string;
-    volume: number;
-    receives: { from: number; volume: number; mute: boolean }[];
-  }[];
+  editCursor: number;
+  repeat: boolean;
+  regions: MockRegion[];
+  /** Project state written by the UI, keyed `section/key`, e.g. `BANDUI/regions`. */
+  extState: Record<string, string>;
   commands: string[];
 }
 
@@ -26,37 +34,7 @@ export async function reaper(request: APIRequestContext, commands: string) {
   await request.get(`/_/${commands}`);
 }
 
-type Point = { x: number; y: number };
-
-/** A one-finger touch gesture through the browser's input pipeline, so touch-action and scrolling apply. */
-export async function touchGesture(page: Page, from: Point, to: Point) {
-  const cdp = await page.context().newCDPSession(page);
-  const steps = 12;
-  const point = (t: number) => [
-    {
-      x: from.x + (to.x - from.x) * t,
-      y: from.y + (to.y - from.y) * t,
-      id: 1,
-    },
-  ];
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: point(0),
-  });
-  for (let i = 1; i <= steps; i++) {
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: point(i / steps),
-    });
-    await page.waitForTimeout(16);
-  }
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
-  });
-  await cdp.detach();
-}
-
-export function dbToGain(db: number) {
-  return 10 ** (db / 20);
+/** The setlist as it is stored in the project: `1<id>` for a song that is played, `0<id>` for a skipped one. */
+export async function setlist(request: APIRequestContext): Promise<string> {
+  return (await mockState(request)).extState["BANDUI/regions"] ?? "";
 }

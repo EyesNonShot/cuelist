@@ -1,11 +1,12 @@
 import { createMemo } from "solid-js";
 import { useReaper } from "./Context";
-import type {
-  NavigationMarker,
-  Region,
-  RegionMeta,
-  RegionsMarkers,
-  RegionsMeta,
+import {
+  type NavigationMarker,
+  PlayState,
+  type Region,
+  type RegionMeta,
+  type RegionsMarkers,
+  type RegionsMeta,
 } from "./State";
 
 export interface RegionWithMeta extends Region {
@@ -54,6 +55,24 @@ export function useCurrentRegion() {
         Math.max(t, 0) >= Math.floor(r.startTime) &&
         Math.max(t, 0) <= Math.ceil(r.endTime),
     );
+  });
+}
+
+/** Seconds left in the current song, or undefined when the transport is stopped outside a song. */
+export function useRemainingTime() {
+  const region = useCurrentRegion();
+  const {
+    data: { currentTime, playState },
+  } = useReaper();
+
+  return createMemo<number | undefined>(() => {
+    const current = region();
+    if (current == null || playState() === PlayState.Stopped) {
+      return undefined;
+    }
+
+    const left = current.endTime - currentTime().seconds;
+    return Number.isFinite(left) ? Math.max(0, left) : undefined;
   });
 }
 

@@ -1,4 +1,12 @@
-import { createEffect, createSelector, createSignal, For, on } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSelector,
+  createSignal,
+  For,
+  on,
+  Show,
+} from "solid-js";
 import { useReaper } from "../../Data/Context";
 import {
   type RegionWithMeta,
@@ -14,38 +22,52 @@ import {
   type Region,
   type RegionsMeta,
 } from "../../Data/State";
+import { formatTime, progressPercent, splitMatches } from "../../format";
+import { t } from "../../i18n";
 import { Icons } from "../UI/Icons";
+import { SearchInput } from "../UI/SearchInput";
 import { Toggle } from "../UI/Toggle";
 
 import "./Regions.css";
 
-function progress(region: Region, currentTime: number): number {
-  return Math.max(
-    0,
-    Math.min(
-      100,
-      ((currentTime - region.startTime) / (region.endTime - region.startTime)) *
-        100,
-    ),
+/** A song matches the search box by name, or by its number, with or without the leading `#`. */
+function matches(region: RegionWithMeta, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (needle === "") {
+    return true;
+  }
+
+  return (
+    region.name.toLowerCase().includes(needle) ||
+    String(region.id) === needle.replace(/^#/, "")
   );
 }
 
-function time(totalSeconds: number): string {
-  if (totalSeconds < 1) {
-    return "0:00";
-  }
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = Math.floor(totalSeconds % 60);
-
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+/** The song name with the searched part marked, without putting any of it through innerHTML. */
+function SongName(p: { name: string; query: string }) {
+  return (
+    <For each={splitMatches(p.name, p.query)}>
+      {(part) =>
+        part.hit ? (
+          <mark class="rounded bg-yellow-500 px-0.5 text-black">
+            {part.text}
+          </mark>
+        ) : (
+          part.text
+        )
+      }
+    </For>
+  );
 }
 
-function Progress(p: { region: Region; currentTime: CurrentTime }) {
+function SongProgress(p: { region: Region; currentTime: CurrentTime }) {
+  const elapsed = () => Math.max(0, p.currentTime.seconds - p.region.startTime);
+
   return (
     <div class="absolute top-0 right-0 bottom-0 flex items-center px-1 opacity-90">
       <p class="rounded-lg bg-neutral-900/40 p-1 font-mono text-gray-300 text-xs">
-        {time(p.currentTime.seconds - p.region.startTime)} /{" "}
-        {time(p.region.endTime - p.region.startTime)}
+        {formatTime(elapsed())} /{" "}
+        {formatTime(p.region.endTime - p.region.startTime)}
       </p>
     </div>
   );
@@ -63,61 +85,62 @@ function playStateClass(playState: PlayState): string {
 }
 
 function markerPosition(region: Region, marker: Marker): number {
-  return (
-    ((marker.startTime - region.startTime) /
-      (region.endTime - region.startTime)) *
-    100
-  );
+  return progressPercent(region.startTime, region.endTime, marker.startTime);
 }
 
-function RegionList() {
+/** The setlist as it is played: tap a song to jump to it, the current one fills up as it plays. */
+function RegionList(p: { regions: RegionWithMeta[]; query: string }) {
   const {
     actions: { moveToRegion },
     data: { playState, currentTime, regionMarkers },
   } = useReaper();
 
   const currentRegion = useCurrentRegion();
-  const processedRegions = useFilteredSortedRegions();
 
-  const isPlaying = createSelector(
+  const isCurrent = createSelector(
     currentRegion,
-    (region: Region, r?: Region) => r?.id === region.id,
+    (region: Region, current?: Region) => current?.id === region.id,
   );
 
   let list: HTMLDivElement | undefined;
 
-  // Keep the current song in view when it changes, e.g. when playback moves on to the next one.
+  // Keep the current song in view when playback moves on to it.
   createEffect(
     on(
       () => currentRegion()?.id,
       (id) => {
         if (id == null) return;
-        const element = list?.querySelector(`[data-region-id="${id}"]`);
-        element?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        list
+          ?.querySelector(`[data-region-id="${id}"]`)
+          ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       },
     ),
   );
 
   return (
     <div class="flex flex-col" ref={list}>
-      <For each={processedRegions()}>
+      <For each={p.regions}>
         {(region) => (
           <button
             type="button"
             data-region-id={region.id}
-            class={`btn-region relative my-1 flex h-10 grow scroll-mt-40 scroll-mb-4 overflow-clip px-3 ${
-              isPlaying(region) && `selected ${playStateClass(playState())}`
+            class={`btn-region relative my-1 flex h-12 grow overflow-clip px-3 ${
+              isCurrent(region) && `selected ${playStateClass(playState())}`
             }`}
             style={
               region.color != null ? { "background-color": region.color } : {}
             }
             onClick={() => moveToRegion(region)}
           >
-            {isPlaying(region) && (
+            {isCurrent(region) && (
               <div
                 class="absolute top-0 right-0 bottom-0 left-0 bg-black opacity-40"
                 style={{
-                  width: `${progress(region, currentTime().seconds)}%`,
+                  width: `${progressPercent(
+                    region.startTime,
+                    region.endTime,
+                    currentTime().seconds,
+                  )}%`,
                 }}
               />
             )}
@@ -125,14 +148,14 @@ function RegionList() {
             <For each={regionMarkers()[region.id] ?? []}>
               {(marker) => (
                 <div
-                  class="absolute top-0 bottom-0 border-l border-solid border-red-600 opacity-50"
+                  class="absolute top-0 bottom-0 border-l border-solid opacity-50"
                   style={{
                     left: `${markerPosition(region, marker)}%`,
                     "border-color": marker.color,
                   }}
                 >
                   <div
-                    class={`absolute top-[-3px] text-xs bg-red-600 px-1 rounded-br-md ${textColor(
+                    class={`absolute top-[-3px] rounded-br-md bg-red-600 px-1 text-xs ${textColor(
                       marker.color,
                     )}`}
                     style={{ background: marker.color }}
@@ -142,12 +165,13 @@ function RegionList() {
                 </div>
               )}
             </For>
-            {isPlaying(region) && (
-              <Progress region={region} currentTime={currentTime()} />
+
+            {isCurrent(region) && (
+              <SongProgress region={region} currentTime={currentTime()} />
             )}
-            <div class="absolute top-0 bottom-0 left-0.5 opacity-90 flex justify-center items-center">
+            <div class="absolute top-0 bottom-0 left-0.5 flex items-center justify-center opacity-90">
               <div class="rounded-lg bg-neutral-900/40 p-1 font-normal text-base text-gray-200">
-                {region.id}. {region.name}
+                {region.id}. <SongName name={region.name} query={p.query} />
               </div>
             </div>
           </button>
@@ -157,111 +181,139 @@ function RegionList() {
   );
 }
 
-function moveUp(regions: RegionWithMeta[], index: number): RegionsMeta {
-  const newRegions = [...regions];
-
-  const temp = newRegions[index];
-  newRegions[index] = newRegions[index - 1];
-  newRegions[index - 1] = temp;
-
-  return newRegions.reduce((acc, r, i) => {
-    acc[r.id] = {
-      id: r.id,
-      index: i,
-      disabled: r.meta?.disabled ?? false,
+function toMeta(regions: RegionWithMeta[]): RegionsMeta {
+  const meta: RegionsMeta = {};
+  regions.forEach((region, index) => {
+    meta[region.id] = {
+      id: region.id,
+      index,
+      disabled: region.meta?.disabled ?? false,
     };
-
-    return acc;
-  }, {} as RegionsMeta);
+  });
+  return meta;
 }
 
-function moveDown(regions: RegionWithMeta[], index: number): RegionsMeta {
-  const newRegions = [...regions];
+/** Songs that are played stay on top, the skipped ones go below them, each group in its own order. */
+function withSkippedLast(meta: RegionsMeta): RegionsMeta {
+  const entries = Object.values(meta);
+  const enabled = entries.filter((entry) => !entry.disabled);
+  const skipped = entries.filter((entry) => entry.disabled);
 
-  const temp = newRegions[index];
-  newRegions[index] = newRegions[index + 1];
-  newRegions[index + 1] = temp;
-
-  return newRegions.reduce((acc, r, i) => {
-    acc[r.id] = {
-      id: r.id,
-      index: i,
-      disabled: r.meta?.disabled ?? false,
-    };
-
-    return acc;
-  }, {} as RegionsMeta);
+  const result: RegionsMeta = {};
+  [...enabled, ...skipped].forEach((entry, index) => {
+    result[entry.id] = { id: entry.id, index, disabled: entry.disabled };
+  });
+  return result;
 }
 
-function toggleEnabled(regions: RegionWithMeta[], index: number): RegionsMeta {
-  const parsedMeta = regions.reduce((acc, r, i) => {
-    acc[r.id] = {
-      id: r.id,
-      index: i,
-      disabled: r.meta?.disabled ?? false,
-    };
+/** Moves one song up or down in the full list, so a search filter cannot lose the order of the others. */
+function reorder(
+  regions: RegionWithMeta[],
+  id: number,
+  delta: number,
+): RegionsMeta {
+  const list = [...regions];
+  const from = list.findIndex((region) => region.id === id);
+  const to = from + delta;
 
-    return acc;
-  }, {} as RegionsMeta);
+  if (from < 0 || to < 0 || to >= list.length) {
+    return toMeta(regions);
+  }
 
-  parsedMeta[regions[index].id].disabled = !(
-    regions[index].meta?.disabled ?? false
-  );
+  const moved = list[from];
+  list[from] = list[to];
+  list[to] = moved;
 
-  return parsedMeta;
+  return toMeta(list);
 }
 
-function RegionEditor() {
+/** Includes or skips the given songs, always rewriting the metadata from the full list. */
+function setEnabled(
+  regions: RegionWithMeta[],
+  ids: number[],
+  enabled: boolean,
+): RegionsMeta {
+  const meta = toMeta(regions);
+  for (const id of ids) {
+    if (meta[id] != null) {
+      meta[id] = { ...meta[id], disabled: !enabled };
+    }
+  }
+
+  return withSkippedLast(meta);
+}
+
+function RegionEditor(p: {
+  regions: RegionWithMeta[];
+  shown: RegionWithMeta[];
+  query: string;
+}) {
   const {
     actions: { updateRegionMeta },
   } = useReaper();
 
-  const processedRegions = useSortedRegions();
-
   return (
     <div class="flex flex-col">
-      <For each={processedRegions()}>
-        {(region, i) => (
-          <div class="flex flex-row items-center transition-transform">
-            <button
-              type="button"
-              class="btn-round mr-1"
-              disabled={i() === 0}
-              onclick={() => updateRegionMeta(moveUp(processedRegions(), i()))}
-            >
-              <Icons.Up />
-            </button>
-            <button
-              type="button"
-              class="btn-round mr-1"
-              disabled={i() === processedRegions().length - 1}
-              onclick={() =>
-                updateRegionMeta(moveDown(processedRegions(), i()))
-              }
-            >
-              <Icons.Down />
-            </button>
-            <button
-              type="button"
-              class={`btn-region bg-gray-600 hover:text-gray-200 relative my-1 flex h-10 grow overflow-clip px-3 ${
-                !region.meta?.disabled && "selected"
-              }`}
-              onclick={() =>
-                updateRegionMeta(toggleEnabled(processedRegions(), i()))
-              }
-            >
-              <span class="relative">
-                {region.id}. {region.name}
-              </span>
+      <For each={p.shown}>
+        {(region) => {
+          const position = () =>
+            p.regions.findIndex((item) => item.id === region.id);
 
-              {!region.meta?.disabled && (
-                <div class="absolute top-0 right-0 bottom-0 flex content-center items-center px-3 opacity-70">
-                  <Icons.Checked class="mr-1 h-6 w-6" />
-                </div>
-              )}
-            </button>
-          </div>
-        )}
+          return (
+            <div class="flex flex-row items-center" data-region-id={region.id}>
+              <button
+                type="button"
+                data-action="move-up"
+                class="btn-round mr-1"
+                aria-label={t("moveUp")}
+                title={t("moveUp")}
+                disabled={position() <= 0}
+                onClick={() =>
+                  updateRegionMeta(reorder(p.regions, region.id, -1))
+                }
+              >
+                <Icons.Up />
+              </button>
+              <button
+                type="button"
+                data-action="move-down"
+                class="btn-round mr-1"
+                aria-label={t("moveDown")}
+                title={t("moveDown")}
+                disabled={position() >= p.regions.length - 1}
+                onClick={() =>
+                  updateRegionMeta(reorder(p.regions, region.id, 1))
+                }
+              >
+                <Icons.Down />
+              </button>
+              <button
+                type="button"
+                data-action="toggle-song"
+                aria-label={t("enableSong")}
+                title={t("enableSong")}
+                class={`btn-region relative my-1 flex h-11 grow overflow-clip bg-gray-600 px-3 hover:text-gray-200 ${
+                  !region.meta?.disabled && "selected"
+                }`}
+                onClick={() =>
+                  updateRegionMeta(
+                    setEnabled(p.regions, [region.id], !!region.meta?.disabled),
+                  )
+                }
+              >
+                <span class="relative truncate text-left">
+                  {region.id}. <SongName name={region.name} query={p.query} />
+                </span>
+
+                {!region.meta?.disabled && (
+                  <div class="absolute top-0 right-0 bottom-0 flex items-center px-3 opacity-70">
+                    <Icons.Checked class="mr-1 h-6 w-6" />
+                  </div>
+                )}
+              </button>
+            </div>
+          );
+        }}
       </For>
     </div>
   );
@@ -269,19 +321,111 @@ function RegionEditor() {
 
 export function Regions() {
   const [isEditing, setEditing] = createSignal(false);
+  const [query, setQuery] = createSignal("");
+
+  const {
+    actions: { updateRegionMeta },
+  } = useReaper();
+
+  const all = useSortedRegions();
+  const playable = useFilteredSortedRegions();
+
+  const shownAll = createMemo(() =>
+    all().filter((region) => matches(region, query())),
+  );
+  const shownPlayable = createMemo(() =>
+    playable().filter((region) => matches(region, query())),
+  );
+
+  const shown = () => (isEditing() ? shownAll() : shownPlayable());
+  const nothingMatched = () => shown().length === 0;
+  const emptyProject = () => all().length === 0;
+
+  const emptyMessage = () => {
+    if (emptyProject()) return t("noSongs");
+    if (query().trim() !== "") return t("nothingFound");
+    if (!isEditing() && playable().length === 0) return t("allSkipped");
+    return t("nothingFound");
+  };
 
   return (
     <div>
-      <h2 class="mb-2 flex items-center font-extrabold text-m text-white leading-none tracking-tight">
-        <span class="grow">
-          {isEditing() && "Regions"}
-          {!isEditing() && "Move to Region"}
-        </span>
-        <Toggle label="Edit" value={isEditing()} onChange={setEditing} />
-      </h2>
+      <div class="mb-2 flex items-center gap-2">
+        <h2 class="grow truncate font-extrabold text-m text-white leading-none tracking-tight">
+          {isEditing() ? t("setlistEditor") : t("setlist")}
+          <span class="ml-2 font-normal text-xs text-gray-500">
+            {t("songs")}: {shown().length}
+          </span>
+        </h2>
+        <Toggle
+          label={t("edit")}
+          name="edit"
+          value={isEditing()}
+          onChange={setEditing}
+        />
+      </div>
 
-      {isEditing() && <RegionEditor />}
-      {!isEditing() && <RegionList />}
+      <div class="mb-2">
+        <SearchInput
+          value={query()}
+          placeholder={t("searchPlaceholder")}
+          onInput={setQuery}
+        />
+      </div>
+
+      <Show when={isEditing()}>
+        <div class="mb-2 flex gap-2">
+          <button
+            type="button"
+            data-action="select-all"
+            class="btn-primary grow rounded-lg disabled:opacity-40"
+            disabled={shownAll().length === 0}
+            onClick={() =>
+              updateRegionMeta(
+                setEnabled(
+                  all(),
+                  shownAll().map((region) => region.id),
+                  true,
+                ),
+              )
+            }
+          >
+            ✓ {t("selectAll")}
+          </button>
+          <button
+            type="button"
+            data-action="reset-all"
+            class="btn-primary grow rounded-lg disabled:opacity-40"
+            disabled={shownAll().length === 0}
+            onClick={() =>
+              updateRegionMeta(
+                setEnabled(
+                  all(),
+                  shownAll().map((region) => region.id),
+                  false,
+                ),
+              )
+            }
+          >
+            ✕ {t("resetAll")}
+          </button>
+        </div>
+        <p class="mb-2 text-xs text-gray-500">{t("saveHint")}</p>
+      </Show>
+
+      <Show
+        when={!nothingMatched()}
+        fallback={
+          <p class="py-6 text-center text-gray-500">{emptyMessage()}</p>
+        }
+      >
+        <Show
+          when={isEditing()}
+          fallback={<RegionList regions={shownPlayable()} query={query()} />}
+        >
+          <RegionEditor regions={all()} shown={shownAll()} query={query()} />
+        </Show>
+      </Show>
     </div>
   );
 }

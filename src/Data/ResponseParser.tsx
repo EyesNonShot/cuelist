@@ -1,11 +1,4 @@
-import {
-  type CurrentTime,
-  type Marker,
-  PlayState,
-  type Region,
-  type Send,
-  type Track,
-} from "./State";
+import { type CurrentTime, type Marker, PlayState, type Region } from "./State";
 
 interface Setters {
   setPlayState(state: PlayState): void;
@@ -14,8 +7,6 @@ interface Setters {
   setCurrentTime(time: CurrentTime): void;
   setRegions(regions: Region[]): void;
   setMarkers(markers: Marker[]): void;
-  setTracks(tracks: Track[]): void;
-  setSends(sends: Send[]): void;
   setRawRegionMeta(meta: string): void;
 }
 
@@ -24,6 +15,10 @@ function colorToRgba(color: string): string {
   return `#${parsed.substring(parsed.length - 6)}`;
 }
 
+/**
+ * Parses the tab separated lines REAPER answers a `/_/` request with. The lines of one answer can cover several
+ * requests, so the parser keeps the state it is building across the whole reply.
+ */
 export function onReply(
   result: string,
   {
@@ -33,19 +28,11 @@ export function onReply(
     setCurrentTime,
     setRegions,
     setMarkers,
-    setTracks,
-    setSends,
     setRawRegionMeta,
   }: Setters,
 ) {
   let regionStrings: string[][] = [];
   let markerStrings: string[][] = [];
-
-  const tracks: Track[] = [];
-  let hasTracks = false;
-
-  const sends: Send[] = [];
-  let hasSends = false;
 
   const lines = result.split("\n");
   for (const line of lines) {
@@ -122,50 +109,6 @@ export function onReply(
         setMarkers(newMarkers);
         break;
       }
-      case "TRACK": {
-        hasTracks = true;
-        const [
-          _,
-          id,
-          name,
-          _flags,
-          volume,
-          _pan,
-          last_meter_peak,
-          _last_meter_pos,
-          _width,
-          _panmode,
-          _sendCount,
-          receiveCount,
-          hwOutCount,
-          color,
-        ] = tokens;
-
-        tracks.push({
-          id: Number.parseInt(id, 10),
-          name,
-          volume: Number.parseFloat(volume),
-          peakVolume: Number.parseFloat(last_meter_peak),
-          color: colorToRgba(color),
-          receiveCount: Number.parseInt(receiveCount, 10),
-          isOutput: hwOutCount !== "0" && receiveCount !== "0",
-        });
-
-        break;
-      }
-      case "SEND": {
-        hasSends = true;
-        const [_, trackTo, index, flags, volume, _pan, trackFrom] = tokens;
-
-        sends.push({
-          index,
-          trackFrom: Number.parseInt(trackFrom, 10),
-          trackTo: Number.parseInt(trackTo, 10),
-          volume: Number.parseFloat(volume),
-          mute: (Number.parseInt(flags, 10) & 8) !== 0,
-        });
-        break;
-      }
       case "PROJEXTSTATE": {
         if (tokens[1] === "BANDUI" && tokens[2] === "regions") {
           setRawRegionMeta(tokens[3]);
@@ -173,13 +116,5 @@ export function onReply(
         break;
       }
     }
-  }
-
-  if (hasTracks) {
-    setTracks(tracks);
-  }
-
-  if (hasSends) {
-    setSends(sends);
   }
 }
