@@ -1,7 +1,15 @@
-import { type Action, actionsToCommands, reduceActions } from "./Actions";
+import {
+  type Action,
+  actionsToCommands,
+  isPerishable,
+  reduceActions,
+} from "./Actions";
 
 // A command may not hang the queue for long: the drummer has to see whether the tap landed.
 const COMMAND_TIMEOUT_MS = 4000;
+// How long a transport command stays worth sending. Past this it is thrown away and the drummer is told to press
+// again: a song that starts twenty seconds after the tap is worse on stage than a song that does not start.
+const COMMAND_TTL_MS = 2000;
 // Polling gives up sooner: a missed round is harmless, the next one is 50 ms away.
 const POLL_TIMEOUT_MS = 2000;
 // While the screen is locked or another app is in front there is nothing to show, so the phone stops asking
@@ -17,6 +25,8 @@ export interface ClientCallbacks {
   onReply(data: string): void;
   /** Called on every request: false on a failure, true once REAPER answers again. */
   onStatus(online: boolean): void;
+  /** Called when transport commands were thrown away because they had waited too long to be worth sending. */
+  onExpired(count: number): void;
 }
 
 /**
@@ -49,8 +59,9 @@ async function request(
  * their own intervals.
  *
  * The loop is written never to stop: a failed request, a phone that went to sleep or a REAPER that was restarted all
- * end in the next round being scheduled anyway, and a command that did not get through stays in the queue and is
- * sent again, so a tap on stage is not lost to a network hiccup.
+ * end in the next round being scheduled anyway, and a command that did not get through stays in the queue and is sent
+ * again, so a tap on stage is not lost to a network hiccup. Transport commands, though, have a shelf life: what the
+ * drummer pressed has to happen now or not at all, and the app says so.
  */
 export function initializeClient(
   interval: number,
@@ -61,7 +72,8 @@ export function initializeClient(
   let delaySubscriptions: number | undefined;
 
   const subscriptions: [string, number, number][] = [];
-  const actionQueue: Action[] = [];
+  /** Queued actions with the moment they were queued, so the perishable ones can be let go of. */
+  const actionQueue: { action: Action; queuedAt: number }[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** True while a round is either in flight or waiting for its timer, so rounds never overlap or multiply. */
   let scheduled = false;
@@ -111,8 +123,26 @@ export function initializeClient(
       return;
     }
 
+    const now = Date.now();
     const batch = actionQueue.splice(0, actionQueue.length);
-    const command = actionsToCommands(reduceActions(batch));
+    // Transport commands that waited too long are let go of here, before they are sent, and the drummer is told.
+    const worthSending = batch.filter(
+      (item) =>
+        !isPerishable(item.action) || now - item.queuedAt <= COMMAND_TTL_MS,
+    );
+    const expired = batch.length - worthSending.length;
+    if (expired > 0) {
+      callbacks.onExpired(expired);
+    }
+
+    if (worthSending.length === 0) {
+      ignoreResults = false;
+      return;
+    }
+
+    const command = actionsToCommands(
+      reduceActions(worthSending.map((item) => item.action)),
+    );
 
     if (command === "") {
       ignoreResults = false;
@@ -121,8 +151,9 @@ export function initializeClient(
 
     const text = await request(command, COMMAND_TIMEOUT_MS);
     if (text == null) {
-      // Put the batch back in front of anything newer, so the next round sends it again.
-      actionQueue.unshift(...batch);
+      // Put the batch back in front of anything newer, so the next round sends it again — the perishable ones only
+      // until their shelf life runs out, which the next round checks.
+      actionQueue.unshift(...worthSending);
       throw new Error("The command did not reach REAPER");
     }
 
@@ -197,7 +228,7 @@ export function initializeClient(
       ignoreResults = true;
     }
 
-    actionQueue.push(action);
+    actionQueue.push({ action, queuedAt: Date.now() });
   }
 
   promises = round();

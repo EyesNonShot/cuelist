@@ -20,6 +20,7 @@ const ru = {
   offline: "Нет связи с REAPER",
   offlineHint:
     "Проверьте Wi-Fi и что REAPER запущен — приложение переподключится само",
+  commandLost: "Команда не ушла, нажмите ещё раз",
 
   // Setlist
   setlist: "Треклист",
@@ -77,6 +78,7 @@ const en: typeof ru = {
   offline: "No connection to REAPER",
   offlineHint:
     "Check the Wi-Fi and that REAPER is running — the app reconnects by itself",
+  commandLost: "The command did not get through, press again",
 
   setlist: "Setlist",
   setlistEditor: "Setlist editor",

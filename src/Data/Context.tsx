@@ -27,6 +27,8 @@ interface Reaper {
     repeat: Accessor<boolean>;
     /** False once REAPER has not answered a couple of requests in a row. */
     connected: Accessor<boolean>;
+    /** True for a few seconds after transport commands were thrown away for waiting too long. */
+    commandLost: Accessor<boolean>;
     regions: Accessor<Region[]>;
     regionMeta: Accessor<RegionsMeta>;
   };
@@ -50,6 +52,7 @@ const ReaperContext = createContext<Reaper>({
     recording: () => false,
     repeat: () => false,
     connected: () => true,
+    commandLost: () => false,
     regions: () => [],
     regionMeta: () => ({}),
   },
@@ -136,6 +139,22 @@ export function ReaperProvider(p: ReaperProps) {
   const [regionRawMeta, setRawRegionMeta] = createSignal<string>("");
   const [regionMeta, setRegionMeta] = createSignal<RegionsMeta>({});
 
+  // A command that was thrown away is worth one clear sentence, not a permanent light on the panel.
+  const [commandLost, setCommandLost] = createSignal(false);
+  let lostTimer: ReturnType<typeof setTimeout> | undefined;
+  const onExpired = () => {
+    setCommandLost(true);
+    if (lostTimer !== undefined) {
+      clearTimeout(lostTimer);
+    }
+    lostTimer = setTimeout(() => setCommandLost(false), 4000);
+  };
+  onCleanup(() => {
+    if (lostTimer !== undefined) {
+      clearTimeout(lostTimer);
+    }
+  });
+
   createComputed(() => setRegionMeta(parseRegionMeta(regionRawMeta())));
 
   const [client, destroyClient] = initializeClient(p.interval, {
@@ -149,6 +168,7 @@ export function ReaperProvider(p: ReaperProps) {
         setRawRegionMeta,
       }),
     onStatus,
+    onExpired,
   });
   onCleanup(destroyClient);
 
@@ -166,6 +186,7 @@ export function ReaperProvider(p: ReaperProps) {
       recording,
       repeat,
       connected,
+      commandLost,
       regions,
       regionMeta,
     },

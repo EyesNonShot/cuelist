@@ -47,7 +47,7 @@ function TransportButton(p: {
  */
 export function Playback() {
   const {
-    data: { playState, repeat, recording, connected },
+    data: { playState, repeat, recording, connected, commandLost },
     actions: { play, stop, moveToRegion, toggleRepeat },
   } = useReaper();
 
@@ -150,6 +150,15 @@ export function Playback() {
         </div>
 
         {!online() && <p class="text-xs text-red-300">{t("offlineHint")}</p>}
+
+        <Show when={commandLost()}>
+          <p
+            data-command-lost
+            class="rounded-md border border-amber-500/50 bg-amber-500/15 px-2 py-1 text-center text-xs text-amber-200"
+          >
+            {t("commandLost")}
+          </p>
+        </Show>
 
         <div class="lcd px-2 py-1.5">
           <span class="lcd-name" classList={{ "is-empty": region() == null }}>

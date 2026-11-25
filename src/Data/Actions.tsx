@@ -36,6 +36,20 @@ export type Action =
   | SetRegionsMetaAction;
 
 /**
+ * Actions that set the state of the transport rather than describe a position, so sending one late is worse than not
+ * sending it at all: a song starting twenty seconds after the drummer pressed play, in the middle of the next song,
+ * is a mistake on stage. Choosing a song or storing the setlist can wait as long as it takes, because repeating them
+ * ends in the same state.
+ */
+export function isPerishable(action: Action): boolean {
+  return (
+    action.type === "Play" ||
+    action.type === "Stop" ||
+    action.type === "ToggleRepeat"
+  );
+}
+
+/**
  * Collapses the actions queued between two flushes: a quick series of taps on the transport must send one command,
  * not a burst, and only the last jump matters. Play and stop are different kinds and both survive, in the order they
  * were pressed, so the last thing the drummer asked for is the state the transport ends up in.
