@@ -1,88 +1,116 @@
-# reaper-remote-bandui
+# Playback Control — плейбэки для концерта с телефона
 
-[![License](https://img.shields.io/github/license/nikarh/reaper-remote-bandui.svg)](https://github.com/nikarh/reaper-remote-bandui)
-[![CI](https://github.com/nikarh/reaper-remote-bandui/actions/workflows/ci.yml/badge.svg)](https://github.com/nikarh/reaper-remote-bandui/actions/workflows/ci.yml)
-[![Current Release](https://img.shields.io/github/release/nikarh/reaper-remote-bandui.svg)](https://github.com/nikarh/reaper-remote-bandui/releases)
-[![Release RSS Feed](https://img.shields.io/badge/rss-releases-ffa500?logo=rss)](https://github.com/nikarh/reaper-remote-bandui/releases.atom)
-[![Main Commits RSS Feed](https://img.shields.io/badge/rss-commits-ffa500?logo=rss)](https://github.com/nikarh/reaper-remote-bandui/commits/main.atom)
+> **English:** a single HTML file that gives a band's drummer a phone screen to run REAPER's playback:
+> play, pause, stop, previous and next part, a setlist built from the project's regions, search,
+> swapping songs out of the set, and the time left in the current song. It talks to REAPER's own web
+> interface over Wi-Fi — nothing to install on the computer, nothing to install on the phone, works on
+> iPhone and iPad as well as Android.
 
-> [!IMPORTANT]
-> **This project is deprecated.** I'm not planning to maintain it anymore: no new features, and issues and pull
-> requests are unlikely to get attention. It keeps working as it is, and the latest release stays available.
->
-> Its successor is **[BandControl for REAPER](https://github.com/nikarh/reaper-bandcontrol)**, which I use, support
-> and keep improving. It does what this UI does (playback, setlist, a personal in-ear mix for every band member) and
-> more, with a REAPER extension and a phone app (Android for now) that talk over Bluetooth, so no Wi-Fi network or web
-> server is needed.
+Приложение для живых выступлений: барабанщик управляет плейбэками со своего телефона, ноутбук с REAPER
+стоит у звукорежиссёра и его никто не трогает. Один HTML-файл, который кладётся в web-корень REAPER,
+открывается в браузере телефона и общается со встроенным web-интерфейсом REAPER по Wi-Fi.
 
-My musical band uses an IEM setup for rehearsals and live shows.
-This setup is based on a [USB audio interface](https://www.behringer.com/product.html?modelCode=P0B2J) and software mixing in [REAPER](https://www.reaper.fm/).
+## Что умеет
 
-In REAPER we use named regions for songs and simple sends from input channels to personal channels with a hardware output for each band member.
+- **Транспорт**: играть, пауза, стоп, предыдущая и следующая часть песни (маркеры внутри региона), прыжок
+  на любую песню одним касанием.
+- **Треклист из проекта**: все именованные регионы — песни; текущая подсвечивается и заполняется прогрессом,
+  список сам доезжает до неё, когда играет следующая.
+- **Остаток времени** текущей песни — крупно, рядом с названием.
+- **Сетлист**: порядок песен и выключенные песни хранятся в самом проекте REAPER
+  (`PROJEXTSTATE → BANDUI/regions`), поэтому их видят все телефоны и они сохраняются вместе с проектом.
+  Порядок меняется стрелками, песню можно выключить (тогда она уезжает вниз списка и не мешает на сцене).
+- **Поиск** по названию или номеру песни с подсветкой найденного, «Выбрать всё» и «Сбросить всё» — чтобы
+  быстро собрать программу на вечер.
+- **Живучесть на сцене**: экран не гаснет, потеря связи с REAPER видна красным индикатором, нажатия не
+  теряются — команда, не дошедшая до REAPER, повторяется сама, когда связь вернётся.
+- **Установка на домашний экран** телефона: работает как отдельное приложение, без адресной строки.
 
-To simplify mixing we use a web control feature of REAPER and each band member does mixing of their output from a phone. Fortunately, REAPER already includes an interface that allows doing just that - `more_me.html`. Unfortunately, though, this interface doesn't allow switching tracks or starting or stopping playback.
+## Что нужно
 
-This project aims to fix that by providing a mobile-first web UI that provides a way to:
+| | |
+|---|---|
+| REAPER | любой актуальный (проверено на 7.x), включён web-интерфейс |
+| Ноутбук | Windows, macOS или Linux, подключён к пульту |
+| Телефон | iPhone/iPad или Android с любым современным браузером, в той же Wi-Fi сети |
+| Проект | песни размечены регионами (см. ниже) |
 
-- Control playback
-- Switch between songs (regions) and their parts (markers)
-- Do an individual mix for each band member
+## Установка
 
-## Repository contents
+1. Взять `playback-control.html` из [последнего релиза](../../releases/latest) (или собрать самому).
+2. Положить файл в web-корень REAPER: в REAPER **Options → Show REAPER resource path** → папка
+   `reaper_www_root`.
+3. Включить web-интерфейс: **Preferences → Control/OSC/web → Add → Web browser interface (HTTP)**, порт
+   `8080`. В поле «Default HTML file» можно указать `playback-control.html`, тогда адрес будет коротким.
+4. На телефоне открыть `http://<IP-ноутбука>:8080/playback-control.html` и добавить страницу на домашний
+   экран («Поделиться» → «На экран „Домой“» на iOS, меню ⋮ → «Добавить на главный экран» в Chrome).
 
-This repository contains
+IP ноутбука: `ipconfig` в Windows или `ifconfig`/`ip addr` в macOS и Linux.
 
-- Source code for REAPER remote control web UI
-  | Control | Mix |
-  | --- | --- |
-  | ![Screenshot of a Control tab](./screenshots/Web%20-%20Control.png) | ![Screenshot of a Mix tab](./screenshots/Web%20-%20Mix.png) |
-- `Mother Project.RPP` - A sample reaper project that can be used with this UI
+Рядом в релизе лежат `playback-control.webmanifest` и папка `icons/` — они нужны только тем, кто раздаёт
+всю папку целиком и хочет полноценную установку как приложения в Chrome.
 
-  ![Screenshot of a REAPER project](./screenshots/Reaper%20Project.png)
+## Как готовить проект в REAPER
 
-## Remote UI
+1. **Песня = регион.** Каждая песня — регион от начала до конца, с именем (оно и станет названием в
+   треклисте). Регионы не должны пересекаться.
+2. **Части песни = маркеры** внутри региона (Intro, Verse, Chorus…). По ним работают кнопки «предыдущая
+   часть» и «следующая часть»; маркеры не обязательны.
+3. **Клик и плейбэки — обычные дорожки.** Приложение только управляет транспортом, микширование остаётся
+   в REAPER: никаких специальных дорожек, посылов и выходов от вас не требуется.
+4. **Остановка в конце песни**: включите *Preferences → Audio → Playback → Stop playback at end of loop if
+   repeat is disabled* и держите Repeat выключенным. Если Repeat окажется включён, приложение покажет
+   предупреждение и предложит выключить его одним нажатием.
+5. **Сетлист сохраняется в проект** — после сборки программы нажмите Ctrl+S в REAPER (или сохраните проект
+   привычным способом), чтобы порядок и выключенные песни остались в файле.
 
-### Building
+## Совместимость
 
-Clone the project, install the dependencies, and build it with an npm command.
+Порядок и выключенные песни лежат в `BANDUI/regions` — том же месте проекта, что использует
+[BandControl](https://github.com/nikarh/reaper-bandcontrol). Сетлист, собранный здесь, читается там, и
+наоборот. В отличие от BandControl, этому приложению не нужны ни расширение REAPER, ни приложение на
+телефоне, ни Bluetooth: только браузер и Wi-Fi, поэтому оно работает и на iPhone, и на iPad.
 
+## Безопасность
+
+**Web-интерфейс REAPER не требует пароля.** Любой, кто окажется в вашей сети, сможет управлять
+воспроизведением и читать состояние проекта. Поэтому:
+
+- держите для концерта отдельную Wi-Fi-сеть или телефон-хотспот без гостей;
+- не подключайте ноутбук с включённым web-интерфейсом к открытым сетям площадки;
+- на репетиции и после концерта web-интерфейс лучше выключать.
+
+Приложение при этом ничего никуда не отправляет: все запросы идут к REAPER на вашем компьютере, никакой
+аналитики и внешних сервисов в нём нет.
+
+## Разработка
+
+```sh
+npm ci                # зависимости
+npm run dev           # разработка против живого REAPER на 127.0.0.1:8080
+npm run dev:mock      # разработка против встроенного mock-REAPER (никакого REAPER не нужно)
+npm run tsc           # проверка типов
+npm run check         # линтер и форматирование (biome)
+npm run test:e2e      # 30 end-to-end тестов в браузере: транспорт, сетлист, поиск, потеря связи
+npm run build         # сборка: dist/playback-control.html — один файл, плюс манифест и иконки
+npm run check:pwa     # проверка, что собранный файл ставится на домашний экран (проверки Chrome)
+npm run icons         # перерисовать иконки (нужен Python с Pillow)
+npm run screenshots   # снять скриншоты для документации
 ```
-git clone https://github.com/nikarh/reaper-remote-bandui.git
-npm i
-npm run build
-```
 
-The built HTML file will be in `./dist/index.html`.
+Как это устроено: SolidJS + Vite, сборка в один HTML (`vite-plugin-singlefile`). Данные берутся из
+`/_/`-запросов встроенного web-интерфейса REAPER: `TRANSPORT` — десять раз в секунду, `REGION;MARKER` и
+`GET/PROJEXTSTATE` — раз в четыре секунды; команды ставятся в очередь, схлопываются и повторяются при
+обрыве связи. Тексты живут в `src/i18n.ts` (русский и английский по языку системы), имя продукта, автор и
+контакты — в `brand.json` (из него же собирается комментарий внутри готового файла).
 
-### Development
+## Лицензия и авторство
 
-`npm run dev` proxies REAPER's web interface from `127.0.0.1:8080`, so run REAPER with the provided `Mother Project`
-and a web interface on that port.
+MIT. Приложение — форк [reaper-remote-bandui](https://github.com/nikarh/reaper-remote-bandui):
+Copyright (c) 2023 Nikolay Arhipov, MIT. Уведомление об авторстве обязано оставаться в коде и в сборке —
+оно впечатывается в готовый HTML при сборке.
 
-`npm run dev:mock` answers the requests itself with a fake REAPER (`mock/reaper.ts`) instead, and so do the end-to-end
-tests: `npx playwright install chromium`, then `npm run test:e2e` (or point `PLAYWRIGHT_CHROMIUM` at an installed
-Chromium instead of downloading one).
+## Контакты
 
-## REAPER project layout
-
-For this UI to work, your REAPER project must follow some rules.
-
-1. All songs are marked as regions from the beginning to the end. The region must have a name (song name). Regions should not overlap.
-2. Tracks for which mixing is possible must have both
-
-   - A hardware output
-   - At least one send
-
-   The mixing process is implemented by changing the gain of individual sends.
-
-The example project has more tracks than just inputs and outputs so here is a brief explanation of their purpose.
-
-- A MIDI track is used for song markers (like chorus and verse). In my experience using REAPER markers for that would cause too much of a mess (though markers are also supported by this UI).
-- Click track is used for `Click source` items or simply put metronome. The global metronome usually doesn't cut it, because each band member usually prefers a different loudness for it (e.g. it's very important for a drummer but not so much for a vocalist).
-- The `Audio` group is for tracks where you would put pre-recorded WAV files, like backtracks and vocal backtracks.
-- The `Inputs` group is for tracks having a physical input source, like a guitar or a microphone. If any additional processing is needed (compression, eq, reverb), it should be put on these tracks.
-- The `Outputs` group is for tracks with physical outputs. All of these tracks have plugins for basic hearing safety - a `-10 dB` gain and a brick-wall limiter at `0 dB`. These tracks have "Receives" from input group tracks and audio group tracks.
-
-## Notes
-
-When a specific song (region) is selected from the UI, it selects the region and sets the cursor to the beginning of the region. Selecting the region allows stopping the playback automatically when the region ends. For REAPER to stop the playback automatically you need to check `Preferences` -> `Audio` -> `Playback` -> `[x] Stop playback at end of loop if repeat is disabled.` and disable repeat in your project.
+Заполняется в `brand.json`: сайт с инструкцией, Telegram, почта, ссылка на исходники и на «поблагодарить
+автора». После заполнения контакты появляются в приложении в разделе «О программе» и в самом файле.

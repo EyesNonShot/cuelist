@@ -5,3 +5,4 @@ Mother Project.RPP-bak
 .vscode
 test-results
 playwright-report
+templates/build-report.txt
