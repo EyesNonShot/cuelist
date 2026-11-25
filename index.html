@@ -7,6 +7,16 @@
     <meta name="theme-color" content="#111827" />
     <meta name="description" content="Control REAPER playback and the setlist from a phone browser" />
 
+    <!--
+      The order of the CSS layers has to be set before any stylesheet is loaded. Whichever file declares a layer
+      first fixes the order for the whole page, and a component stylesheet can easily be bundled before the entry
+      one — after which Tailwind's preflight, which lives in `base`, would win over every class of ours and reset
+      borders, corners and button backgrounds to nothing.
+    -->
+    <style>
+      @layer theme, base, components, utilities;
+    </style>
+
     <!-- Adding the app to the home screen: the manifest and the icons are inlined into the built file. -->
     <link rel="icon" href="/icons/icon-32.png" />
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
