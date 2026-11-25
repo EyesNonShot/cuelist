@@ -94,8 +94,13 @@ test("a search filter does not lose the songs it hides", async ({
   await page.locator(search).fill("");
   await expect(page.locator("[data-region-id]")).toHaveCount(18);
 
+  // Every song is still there, including the one the filter was hiding.
+  await expect
+    .poll(async () => (await setlist(request)).split(",").length, {
+      timeout: 10_000,
+    })
+    .toBe(18);
   const stored = await setlist(request);
-  expect(stored.split(",")).toHaveLength(18);
   expect(stored).toContain("09");
   expect(await mockState(request)).toBeTruthy();
 });

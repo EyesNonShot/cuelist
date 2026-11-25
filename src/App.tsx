@@ -1,6 +1,8 @@
+import { onMount } from "solid-js";
 import { Playback } from "./Components/Control/Playback";
 import { Regions } from "./Components/Control/Regions";
 import { ReaperProvider } from "./Data/Context";
+import { keepScreenAwake } from "./wakelock";
 
 // The transport is asked about ten times a second so the progress bar and the time left move smoothly; the songs
 // and the setlist change rarely, so once every four seconds is enough.
@@ -11,12 +13,15 @@ const SUBSCRIPTIONS = [
 ];
 
 function App() {
+  // On stage the screen must not go dark between songs; the lock is given back when the app closes.
+  onMount(() => keepScreenAwake());
+
   return (
     <ReaperProvider interval={50} subscriptions={SUBSCRIPTIONS}>
       <div class="flex h-full flex-col bg-gray-900 text-gray-100">
         <Playback />
 
-        <main class="grow overflow-y-scroll overscroll-contain">
+        <main class="safe-bottom grow overflow-y-scroll overscroll-contain">
           <div class="mx-auto w-full max-w-md p-2">
             <Regions />
           </div>

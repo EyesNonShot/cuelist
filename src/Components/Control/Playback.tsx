@@ -46,7 +46,7 @@ function TransportButton(p: {
 /** What is playing now, how much is left in it, and the transport itself: the part that must never scroll away. */
 export function Playback() {
   const {
-    data: { playState, repeat, recording },
+    data: { playState, repeat, recording, connected },
     actions: { play, pause, stop, moveToMarker, toggleRepeat },
   } = useReaper();
 
@@ -59,13 +59,33 @@ export function Playback() {
   const [aboutOpen, setAboutOpen] = createSignal(false);
 
   const playing = () => playState() === PlayState.Playing;
+  const online = () => connected();
 
   return (
     <nav class="z-20 w-full shrink-0 border-b border-gray-700 bg-gray-800">
       <div class="mx-auto flex w-full max-w-md flex-col gap-1.5 p-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="truncate text-xs font-semibold tracking-wide text-gray-400 uppercase">
-            {BRAND.name}
+          <span class="flex min-w-0 items-center gap-1.5">
+            <span
+              data-status={online() ? "online" : "offline"}
+              title={online() ? t("online") : t("offline")}
+              class="chip shrink-0 border-transparent px-1"
+              classList={{
+                "border-red-500/60 bg-red-500/15 text-red-300": !online(),
+              }}
+            >
+              <span
+                class="h-2 w-2 rounded-full"
+                classList={{
+                  "bg-emerald-400": online(),
+                  "bg-red-500": !online(),
+                }}
+              />
+              {!online() && <span>{t("offline")}</span>}
+            </span>
+            <span class="truncate text-xs font-semibold tracking-wide text-gray-400 uppercase">
+              {BRAND.name}
+            </span>
           </span>
           <button
             type="button"
@@ -119,6 +139,8 @@ export function Playback() {
             <Icons.Right class="h-8 w-8" />
           </TransportButton>
         </div>
+
+        {!online() && <p class="text-xs text-red-300">{t("offlineHint")}</p>}
 
         <div class="flex items-baseline justify-between gap-2">
           <div class="min-w-0">

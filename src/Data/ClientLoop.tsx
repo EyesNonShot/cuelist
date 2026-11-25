@@ -1,40 +1,100 @@
 import { type Action, actionsToCommands, reduceActions } from "./Actions";
 
+// A command may not hang the queue for long: the drummer has to see whether the tap landed.
+const COMMAND_TIMEOUT_MS = 4000;
+// Polling gives up sooner: a missed round is harmless, the next one is 50 ms away.
+const POLL_TIMEOUT_MS = 2000;
+
 interface Subscription {
   subscribe(request: string, interval: number): () => void;
   run(action: Action, optimistic: boolean): void;
 }
 
+export interface ClientCallbacks {
+  onReply(data: string): void;
+  /** Called on every request: false on a failure, true once REAPER answers again. */
+  onStatus(online: boolean): void;
+}
+
+/**
+ * One `/_/` request, aborted if REAPER does not answer in time, and `undefined` whenever it did not go through —
+ * a phone that lost the Wi-Fi, a closed port and a timeout all reach the caller the same way. Never cached: the
+ * reply is live state.
+ */
+async function request(
+  command: string,
+  timeoutMs: number,
+): Promise<string | undefined> {
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(`/_/${command}`, {
+      signal: abort.signal,
+      cache: "no-store",
+    });
+    return response.ok ? await response.text() : undefined;
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Talks to REAPER's web interface: sends the actions that piled up and asks about the transport and the setlist on
+ * their own intervals.
+ *
+ * The loop is written never to stop: a failed request, a phone that went to sleep or a REAPER that was restarted all
+ * end in the next round being scheduled anyway, and a command that did not get through stays in the queue and is
+ * sent again, so a tap on stage is not lost to a network hiccup.
+ */
 export function initializeClient(
   interval: number,
-  onReply: (data: string) => void,
+  callbacks: ClientCallbacks,
 ): [Subscription, () => void] {
   let unmount = false;
   let ignoreResults = false;
   let delaySubscriptions: number | undefined;
 
   const subscriptions: [string, number, number][] = [];
-  let actionQueue: Action[] = [];
+  const actionQueue: Action[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
-
   let promises = Promise.resolve();
 
-  async function runQueue() {
-    const command = actionsToCommands(reduceActions(actionQueue));
-    actionQueue = [];
-    if (command !== "") {
-      const result = await fetch(`/_/${command}`);
-      const text = await result.text();
-      if (!unmount) {
-        onReply(text);
-        delaySubscriptions = Date.now() + 50;
-      }
+  function report(online: boolean) {
+    if (!unmount) {
+      callbacks.onStatus(online);
+    }
+  }
+
+  async function flushActions() {
+    if (actionQueue.length === 0) {
+      return;
+    }
+
+    const batch = actionQueue.splice(0, actionQueue.length);
+    const command = actionsToCommands(reduceActions(batch));
+
+    if (command === "") {
+      ignoreResults = false;
+      return;
+    }
+
+    const text = await request(command, COMMAND_TIMEOUT_MS);
+    if (text == null) {
+      // Put the batch back in front of anything newer, so the next round sends it again.
+      actionQueue.unshift(...batch);
+      throw new Error("The command did not reach REAPER");
     }
 
     ignoreResults = false;
+    delaySubscriptions = Date.now() + 50;
+    report(true);
+    callbacks.onReply(text);
   }
 
-  async function runSubscriptions() {
+  async function pollSubscriptions() {
     let commands = "";
     const now = Date.now();
 
@@ -48,22 +108,33 @@ export function initializeClient(
       }
     }
 
-    if (commands !== "") {
-      const result = await fetch(`/_/${commands}`);
-      const text = await result.text();
-      if (!ignoreResults && !unmount) {
-        onReply(text);
-      }
+    if (commands === "") {
+      return;
     }
 
-    if (!unmount) {
-      timer = setTimeout(() => {
-        promises = promises.then(() =>
-          runSubscriptions().catch((e) => {
-            console.log("Request failed", e);
-          }),
-        );
-      }, interval);
+    const text = await request(commands, POLL_TIMEOUT_MS);
+    if (text == null) {
+      throw new Error("REAPER did not answer");
+    }
+
+    report(true);
+    if (!ignoreResults) {
+      callbacks.onReply(text);
+    }
+  }
+
+  async function round() {
+    try {
+      await flushActions();
+      await pollSubscriptions();
+    } catch {
+      report(false);
+    } finally {
+      if (!unmount) {
+        timer = setTimeout(() => {
+          promises = promises.then(() => round());
+        }, interval);
+      }
     }
   }
 
@@ -89,18 +160,9 @@ export function initializeClient(
     }
 
     actionQueue.push(action);
-    if (actionQueue.length === 1) {
-      promises = promises.then(() =>
-        runQueue().catch((e) => {
-          console.log("Request failed", e);
-        }),
-      );
-    }
   }
 
-  promises = runSubscriptions().catch((e) => {
-    console.log("Request failed", e);
-  });
+  promises = round();
 
   return [
     {

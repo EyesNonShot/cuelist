@@ -27,6 +27,8 @@ interface Reaper {
     playState: Accessor<PlayState>;
     recording: Accessor<boolean>;
     repeat: Accessor<boolean>;
+    /** False once REAPER has not answered a couple of requests in a row. */
+    connected: Accessor<boolean>;
     regions: Accessor<Region[]>;
     regionMeta: Accessor<RegionsMeta>;
     regionMarkers: Accessor<RegionsMarkers>;
@@ -49,6 +51,7 @@ const ReaperContext = createContext<Reaper>({
     playState: () => PlayState.Stopped,
     recording: () => false,
     repeat: () => false,
+    connected: () => true,
     regions: () => [],
     regionMeta: () => ({}),
     regionMarkers: () => ({}),
@@ -115,6 +118,22 @@ export function ReaperProvider(p: ReaperProps) {
   const [playState, setPlayState] = createSignal(PlayState.Stopped);
   const [repeat, setRepeat] = createSignal(false);
   const [recording, setRecording] = createSignal(false);
+  // Two failures in a row mean a real break rather than one lost packet, so a single hiccup does not flash red.
+  const [connected, setConnected] = createSignal(true);
+  let failures = 0;
+
+  const onStatus = (online: boolean) => {
+    if (online) {
+      failures = 0;
+      setConnected(true);
+      return;
+    }
+
+    failures += 1;
+    if (failures >= 2) {
+      setConnected(false);
+    }
+  };
   const [regions, setRegions] = createSignal<Region[]>([], {
     equals: deepEqual,
   });
@@ -142,17 +161,19 @@ export function ReaperProvider(p: ReaperProps) {
 
   createComputed(() => setRegionMeta(parseRegionMeta(regionRawMeta())));
 
-  const [client, destroyClient] = initializeClient(p.interval, (result) =>
-    onReply(result, {
-      setPlayState,
-      setRepeat,
-      setRecording,
-      setCurrentTime,
-      setRegions,
-      setMarkers,
-      setRawRegionMeta,
-    }),
-  );
+  const [client, destroyClient] = initializeClient(p.interval, {
+    onReply: (result) =>
+      onReply(result, {
+        setPlayState,
+        setRepeat,
+        setRecording,
+        setCurrentTime,
+        setRegions,
+        setMarkers,
+        setRawRegionMeta,
+      }),
+    onStatus,
+  });
   onCleanup(destroyClient);
 
   for (const sub of p.subscriptions) {
@@ -165,6 +186,7 @@ export function ReaperProvider(p: ReaperProps) {
       playState,
       recording,
       repeat,
+      connected,
       regions,
       regionMeta,
       regionMarkers,

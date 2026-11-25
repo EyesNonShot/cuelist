@@ -7,11 +7,13 @@
     "dev": "vite",
     "dev:mock": "vite --mode mock",
     "check": "biome check .",
+    "check:pwa": "node scripts/check-pwa.mjs",
     "tsc": "tsc --noEmit",
     "build": "vite build && node scripts/stamp-build.mjs",
     "serve": "vite preview",
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshot.mjs",
+    "icons": "python scripts/make-icons.py",
     "fix": "biome check --write ."
   },
   "license": "MIT",

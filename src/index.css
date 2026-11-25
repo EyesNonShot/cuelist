@@ -16,6 +16,11 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  /* Phones with a home indicator or a rounded screen: keep the last song row above it. */
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 
 @layer components {

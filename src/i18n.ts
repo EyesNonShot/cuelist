@@ -17,6 +17,12 @@ const ru = {
   repeatOn: "В REAPER включён повтор — песня зациклится",
   recording: "В REAPER идёт запись",
 
+  // Connection
+  online: "Связь с REAPER есть",
+  offline: "Нет связи с REAPER",
+  offlineHint:
+    "Проверьте Wi-Fi и что REAPER запущен — приложение переподключится само",
+
   // Setlist
   setlist: "Треклист",
   setlistEditor: "Редактор треклиста",
@@ -69,6 +75,11 @@ const en: typeof ru = {
 
   repeatOn: "Repeat is on in REAPER — the song will loop",
   recording: "REAPER is recording",
+
+  online: "Connected to REAPER",
+  offline: "No connection to REAPER",
+  offlineHint:
+    "Check the Wi-Fi and that REAPER is running — the app reconnects by itself",
 
   setlist: "Setlist",
   setlistEditor: "Setlist editor",

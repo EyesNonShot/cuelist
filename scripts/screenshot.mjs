@@ -6,8 +6,8 @@
 // SCREENSHOT_URL points at another instance (the default is the mock on 3100 used by the tests) and
 // PLAYWRIGHT_CHROMIUM at the browser to drive.
 
-import { mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
