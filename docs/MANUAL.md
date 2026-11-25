@@ -7,8 +7,8 @@ Step by step, with what to do when something goes wrong.
 
 - **Every song is a region** from its start to its end, with a name. The region name is the song title in the app.
   Regions must not overlap.
-- **Parts of a song are markers** inside the region (Intro, Verse, Chorus). The previous and next buttons walk
-  through them and through the starts of the songs; without markers only the songs work.
+- **Parts of a song need no markers**: the app works in whole songs, and previous and next switch songs rather than
+  walking the markers inside one.
 - **Click and playback tracks** are ordinary project tracks. The app does not mix: levels, sends and routing stay
   yours.
 - **Stopping at the end of a song**: turn on *Preferences → Audio → Playback → Stop playback at end of loop if
@@ -57,8 +57,12 @@ Step by step, with what to do when something goes wrong.
 
 ## 5. On stage
 
-- **Play / pause** is the big button in the middle. **Stop** is to its right, **previous** and **next part** are on
-  the edges.
+- **Play / Stop** is one big key in the middle. While a song plays it is red and stops it; when stopped it is green and
+  starts the current song **from its beginning**. **Previous** and **next** on the edges switch songs: they put the
+  cursor at the start of a song without starting it — the start is always yours to press.
+- If a press does not get through within two seconds (Wi-Fi gone, REAPER busy), the app throws the command away and
+  says "the command did not get through, press again": better not to play than to play in the middle of the next song.
+  Order and song choice are never lost that way — they go out as soon as the connection is back.
 - Tapping a song in the setlist jumps to its start at once. Playing after that is optional: you can set the cursor
   in advance.
 - The current song and the time left are above the list, visible without scrolling.
@@ -70,6 +74,7 @@ Step by step, with what to do when something goes wrong.
 | Symptom | What to do |
 |---|---|
 | Red "no connection to REAPER" | Check the phone's Wi-Fi and that REAPER is running. The app reconnects by itself; no need to reload the page. |
+| "The command did not get through, press again" | The press did not reach REAPER within two seconds and the app threw it away. Check the connection and press again. Order and song choice are not lost that way. |
 | Buttons respond but nothing plays | Check that a song is selected (its name is above the list) and that the cursor is inside the song: tap the song in the setlist. |
 | The song finished and did not stop | Turn on *Stop playback at end of loop if repeat is disabled* and switch Repeat off. |
 | No songs in the app | The project has no named regions: songs have to be regions with names. |

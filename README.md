@@ -2,17 +2,17 @@
 
 [Русская версия](README.ru.md)
 
-A single HTML file that gives a band's drummer a phone screen to run REAPER's playback: play, pause, stop, previous
-and next part, a setlist built from the project's regions, search, songs switched out of the set, and the time left
-in the current song. It talks to REAPER's own web interface over Wi-Fi — nothing to install on the computer, nothing
-to install on the phone, and it works on iPhone and iPad as well as Android.
+A single HTML file that gives a band's drummer a phone screen to run REAPER's playback: play and stop on one key,
+previous and next song, the setlist built from the project's regions, search, songs switched out of the programme and
+the time left in the current song. It talks to REAPER's built-in web interface over Wi-Fi — nothing to install on the
+computer or the phone, and it works on iPhone/iPad as well as Android.
 
 The laptop with REAPER stays next to the sound engineer; the drummer runs the show from the stage.
 
 ## What it does
 
-- **Transport**: play, pause, stop, previous and next part of the song (markers inside the region), jump to any song
-  with one tap.
+- **Transport**: three large keys — previous song, play and stop on one key (there is no pause: a song either plays to
+  its end or starts over), and next song. Plus a jump to any song with one tap on the setlist.
 - **Setlist from the project**: every named region is a song. The current one is highlighted and fills up as it
   plays, and the list scrolls to it by itself when the next song starts.
 - **Time left** in the current song, next to its name.
@@ -21,8 +21,10 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
   can be switched off so it drops to the bottom of the list.
 - **Search** by song name or number with the match highlighted, plus "select all" and "reset all" for building the
   programme quickly.
-- **Survives a show**: the screen stays awake, a lost connection to REAPER is shown in red, and taps are not lost — a
-  command that did not get through is sent again as soon as the connection is back.
+- **Survives a show**: the screen stays awake and a lost connection to REAPER is shown in red. Order and song choice are
+  never lost — a command that did not get through is sent again as soon as the connection is back. Presses of play and
+  stop, though, live for two seconds: past that the app throws the command away and says "the command did not get
+  through, press again", so that a song cannot start half a minute later in the middle of the next one.
 - **Installs on a phone home screen** and then runs without the browser chrome.
 
 ## Requirements
@@ -53,8 +55,8 @@ folder and want a full install with Chrome.
 
 1. **A song is a region.** Every song is a region from its start to its end, with a name — the name becomes the song
    title in the setlist. Regions must not overlap.
-2. **Parts of a song are markers** inside the region (Intro, Verse, Chorus…). The previous and next buttons walk
-   through them. Markers are optional.
+2. **Parts of a song need no markers.** The app works in whole songs: previous and next switch songs. Markers inside a
+   region are fine to keep — the app simply does not show them.
 3. **Click and playback tracks are ordinary tracks.** The app only drives the transport; mixing stays in REAPER, and
    no special tracks, sends or hardware outputs are needed.
 4. **Stopping at the end of a song**: turn on *Preferences → Audio → Playback → Stop playback at end of loop if
@@ -109,8 +111,8 @@ npm run screenshots   # takes the screenshots used in the docs
 
 How it is put together: SolidJS and Vite, built into a single HTML file (`vite-plugin-singlefile`). Data comes from
 `/_/` requests to REAPER's built-in web interface: `TRANSPORT` ten times a second while the app is on screen,
-`REGION;MARKER` and `GET/PROJEXTSTATE` every four seconds; commands are queued, collapsed and retried after a broken
-connection. Text lives in `src/i18n.ts` (Russian and English, chosen by the system language), and the product name,
+`REGION` and `GET/PROJEXTSTATE` every four seconds; commands are queued, collapsed and retried after a broken
+connection for up to two seconds for the transport, and for as long as it takes for the setlist. Text lives in `src/i18n.ts` (Russian and English, chosen by the system language), and the product name,
 author and contacts live in `brand.json` — the same file the built HTML, the About dialog and the landing page are
 generated from.
 

@@ -49,7 +49,7 @@
 > барабанщик. Получается бег по сцене или крик «давай!».
 >
 > Сделал так: барабанщик открывает на своём телефоне страницу, которая управляет REAPER по Wi-Fi. Видит список
-> песен, текущую песню с остатком времени и четыре большие кнопки: предыдущая часть, играть/пауза, стоп,
+> песен, текущую песню с остатком времени и три большие кнопки: предыдущая песня, играть/стоп одной кнопкой,
 > следующая.
 >
 > **В чём разница с другими решениями:** ничего не нужно устанавливать — ни расширение в REAPER, ни приложение на
@@ -77,11 +77,12 @@
 > file that talks to REAPER's own web interface over Wi-Fi:
 >
 > - put `playback-control.html` into `reaper_www_root`, enable the web interface, open the page on the phone;
-> - play/pause/stop, previous and next part (markers), jump to any song;
+> - play and stop on one key, previous and next song, jump to any song;
 > - the setlist is built from the project's regions, the order and the skipped songs are stored in the project
 >   state `BANDUI/regions` (the same key BandControl uses, so the two read each other's setlists);
 > - works in any browser, so iPhone and iPad are fine too;
-> - the screen stays awake, a lost connection is visible, and a tap that did not get through is retried.
+> - the screen stays awake, a lost connection is visible, and a tap that did not get through is retried — except play
+>   and stop, which are thrown away after two seconds and reported, so a song cannot start late in the middle of the set.
 >
 > It is free and MIT-licensed (built on reaper-remote-bandui, Copyright (c) 2023 Nikolay Arhipov). Download and
 > manual: <ДОМЕН> — source: <GITHUB>. Feedback and feature requests welcome.
