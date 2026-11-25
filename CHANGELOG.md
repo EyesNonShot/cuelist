@@ -50,6 +50,10 @@ not tracked here.
 
 ### Fixed
 
+- Switching a song off in the editor no longer reorders the songs that were left alone. The setlist metadata was read
+  back with `Object.values`, which hands entries out in ascending region id order rather than the order they were
+  written in, so taking one song out of the programme renumbered all the others by id. The editor now sorts by the
+  stored index before renumbering.
 - The CSS layer order is now declared before any stylesheet loads. A component stylesheet was bundled ahead of the
   entry one, which put Tailwind's preflight after our component classes — and the preflight resets borders, corners
   and button backgrounds, so every custom class silently lost its edges and the interface rendered as if it had no

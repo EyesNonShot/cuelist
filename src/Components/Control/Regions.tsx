@@ -166,9 +166,15 @@ function toMeta(regions: RegionWithMeta[]): RegionsMeta {
   return meta;
 }
 
-/** Songs that are played stay on top, the skipped ones go below them, each group in its own order. */
+/**
+ * Songs that are played stay on top, the skipped ones go below them, each group in its own order.
+ *
+ * The sort is not decoration: `Object.values` of a map keyed by region id hands the entries back in ascending id
+ * order, whatever order they were put in. Without sorting by index, switching one song off renumbered the whole
+ * programme by id and the songs the drummer had not touched changed places.
+ */
 function withSkippedLast(meta: RegionsMeta): RegionsMeta {
-  const entries = Object.values(meta);
+  const entries = Object.values(meta).sort((a, b) => a.index - b.index);
   const enabled = entries.filter((entry) => !entry.disabled);
   const skipped = entries.filter((entry) => entry.disabled);
 

@@ -79,6 +79,38 @@ test("a song chosen in the editor goes to the end of the programme", async ({
     .toEqual([1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 6, 5]);
 });
 
+test("switching a song off leaves the order of the others alone", async ({
+  page,
+  request,
+}) => {
+  const played = async () =>
+    (await setlist(request))
+      .split(",")
+      .filter((item) => item.startsWith("1"))
+      .map((item) => Number(item.slice(1)));
+
+  await page.locator(editToggle).click();
+
+  // Build an order that is not the order of the ids: song 5 goes out of the programme and back in at the end.
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+  await expect
+    .poll(played)
+    .toEqual([1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 5]);
+
+  // Now switch the first song of the programme off: it drops to the bottom, and nothing else moves.
+  await page
+    .locator('[data-region-id="1"] [data-action="toggle-song"]')
+    .click();
+  await expect
+    .poll(played)
+    .toEqual([2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 5]);
+});
+
 test("skipping a song takes it out of the setlist and stores it in the project", async ({
   page,
   request,
