@@ -20,7 +20,6 @@ function TransportButton(p: {
   action: "prev" | "playstop" | "next";
   disabled?: boolean;
   selected?: boolean;
-  danger?: boolean;
   children: JSX.Element;
 }) {
   return (
@@ -34,7 +33,6 @@ function TransportButton(p: {
       class="btn-transport"
       classList={{
         "is-selected": p.selected === true,
-        "is-danger": p.danger === true,
       }}
     >
       {p.children}
@@ -100,7 +98,7 @@ export function Playback() {
           </button>
         </div>
 
-        <div class="flex items-stretch gap-2">
+        <div class="flex items-center justify-center gap-1.5">
           <TransportButton
             action="prev"
             label={t("prev")}
@@ -110,20 +108,19 @@ export function Playback() {
               if (song != null) moveToRegion(song);
             }}
           >
-            <Icons.Left class="h-8 w-8" />
+            <Icons.Left class="h-1/2 w-1/2" />
           </TransportButton>
 
           <TransportButton
             action="playstop"
             label={playing() ? t("stop") : t("play")}
-            danger
             selected={playing()}
             onClick={() => (playing() ? stop() : play())}
           >
             {playing() ? (
-              <Icons.Stop class="h-9 w-9" />
+              <Icons.Stop class="h-1/2 w-1/2" />
             ) : (
-              <Icons.Play class="h-9 w-9" />
+              <Icons.Play class="h-1/2 w-1/2" />
             )}
           </TransportButton>
 
@@ -136,13 +133,13 @@ export function Playback() {
               if (song != null) moveToRegion(song);
             }}
           >
-            <Icons.Right class="h-8 w-8" />
+            <Icons.Right class="h-1/2 w-1/2" />
           </TransportButton>
         </div>
 
         {!online() && <p class="text-xs text-red-300">{t("offlineHint")}</p>}
 
-        <div class="flex items-baseline justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/25 px-2 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div class="min-w-0">
             <Show
               when={region()}

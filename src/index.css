@@ -1,3 +1,10 @@
+/*
+ * The layers, in the order they must win in: base (Tailwind's preflight) first, then our component classes,
+ * then the utilities. The authoritative statement is in index.html, because it has to precede every stylesheet:
+ * the file that declares a layer first fixes the order for the whole page. The copy here is a reminder.
+ */
+@layer theme, base, components, utilities;
+
 @import "tailwindcss";
 
 @layer base {
@@ -44,25 +51,124 @@
     @apply border-red-200 bg-red-500 text-white hover:bg-red-500 focus:ring-red-700;
   }
 
-  /* The transport: big targets, readable from a metre away, with the state of the transport visible at a glance. */
+  /*
+   * The transport: three big keys, not three icons. The drummer presses them without looking, so each one is a
+   * glass block with a visible edge, a highlight along the top and a shadow under it, and it sinks when pressed.
+   */
   .btn-transport {
-    @apply relative flex h-16 flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-200 backdrop-blur-sm transition select-none;
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: clamp(4.75rem, 23.5vw, 6rem);
+    height: clamp(4.75rem, 23.5vw, 6rem);
+    border-radius: 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.17) 0%,
+      rgba(255, 255, 255, 0.05) 46%,
+      rgba(0, 0, 0, 0.1) 100%
+    );
+    color: rgb(243 244 246);
+    box-shadow:
+      0 10px 25px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      filter 120ms ease;
+    user-select: none;
+  }
+
+  /* A diagonal sheen across the glass: the light that makes a flat rectangle read as a physical key. */
+  .btn-transport::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.03) 45%,
+      rgba(0, 0, 0, 0)
+    );
+    pointer-events: none;
+  }
+
+  .btn-transport svg {
+    stroke-width: 1.9;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  }
+
+  /* Play and stop are the middle key and the biggest one: they are pressed ten times more often than the others. */
+  .btn-transport[data-action="playstop"] {
+    width: clamp(6.25rem, 31vw, 8rem);
+    height: clamp(6.25rem, 31vw, 8rem);
+    border-radius: 1.125rem;
+  }
+
+  .btn-transport:not(:disabled):hover {
+    filter: brightness(1.12);
+  }
+
+  /* The key sinks into the panel: it drops, brightens a little less and the light inside goes out. */
+  .btn-transport:not(:disabled):active {
+    transform: translateY(2px) scale(0.985);
+    filter: brightness(0.96);
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.5),
+      inset 0 3px 10px rgba(0, 0, 0, 0.55);
   }
 
   .btn-transport:disabled {
-    @apply text-gray-600 opacity-50;
+    color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.08);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.05),
+      rgba(255, 255, 255, 0.02)
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
-  .btn-transport:not(:disabled):active {
-    @apply scale-95 bg-white/15;
+  .btn-transport:disabled svg {
+    filter: none;
   }
 
-  .btn-transport.is-selected {
-    @apply border-emerald-400/40 bg-emerald-600/80 text-white;
+  /* Ready to play: the middle key is green. Playing: it is the stop key and glows red, the way the stop button
+     did before — on a dark stage the colour says what the key will do before you have read the icon. */
+  .btn-transport[data-action="playstop"]:not(.is-selected) {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: linear-gradient(
+      180deg,
+      rgba(16, 185, 129, 0.3) 0%,
+      rgba(16, 185, 129, 0.12) 50%,
+      rgba(0, 0, 0, 0.12) 100%
+    );
+    box-shadow:
+      0 10px 25px rgba(0, 0, 0, 0.45),
+      0 0 0 2px rgba(16, 185, 129, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.35);
   }
 
-  .btn-transport.is-danger.is-selected {
-    @apply border-red-400/40 bg-red-600/80 text-white;
+  .btn-transport[data-action="playstop"].is-selected {
+    border-color: rgba(248, 113, 113, 0.75);
+    background: linear-gradient(
+      180deg,
+      rgba(239, 68, 68, 0.55) 0%,
+      rgba(185, 28, 28, 0.32) 50%,
+      rgba(0, 0, 0, 0.15) 100%
+    );
+    box-shadow:
+      0 10px 25px rgba(0, 0, 0, 0.5),
+      0 0 0 3px rgba(239, 68, 68, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.35);
   }
 
   .chip {

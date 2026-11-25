@@ -42,11 +42,11 @@ const shot = async (name) => {
 await shot("setlist");
 
 // Playing: the current song fills up, the transport shows the state and the time left.
-await page.locator('nav [data-action="playpause"]').click();
+await page.locator('nav [data-action="playstop"]').click();
 await page.waitForTimeout(1500);
 await shot("playing");
 
-await page.locator('nav [data-action="stop"]').click();
+await page.locator('nav [data-action="playstop"]').click();
 await page.locator('nav [data-action="about"]').click();
 await shot("about");
 await page.keyboard.press("Escape");

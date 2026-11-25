@@ -9,6 +9,31 @@ not tracked here.
 
 ## [Unreleased]
 
+### Changed
+
+- The transport is three keys meant for the stage: previous song, one play/stop key, next song. There is no pause —
+  a song either plays to its end or is stopped and started over — and previous/next move between songs instead of
+  walking the markers inside one.
+- Pressing play always starts the current song from its beginning: the app puts the cursor at the song and selects it
+  as the time selection, which is also what makes REAPER stop at the song's end by itself.
+- Stopping leaves the cursor at the start of the song, because REAPER's own stop returns it to wherever playback
+  started, which can be the middle of a song.
+- The transport keys are glass blocks again — 96 and 128 px, with a visible edge, a highlight along the top, a
+  shadow underneath and a press that sinks them — instead of flat icons with a label.
+
+### Removed
+
+- Markers: no ticks in the setlist, no current part above it, and REAPER is no longer asked for them at all
+  (`REGION;MARKER` became `REGION`).
+
+### Fixed
+
+- The CSS layer order is now declared before any stylesheet loads. A component stylesheet was bundled ahead of the
+  entry one, which put Tailwind's preflight after our component classes — and the preflight resets borders, corners
+  and button backgrounds, so every custom class silently lost its edges and the interface rendered as if it had no
+  styling at all.
+- The screenshot script still pressed the old play/pause and stop buttons, which no longer exist.
+
 ## [3.0.0] — 2026-11-25
 
 The first release of this line: a playback-only app for the stage, built on the upstream project.
