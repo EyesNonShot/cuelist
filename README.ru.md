@@ -100,6 +100,7 @@ npm run site          # собирает лендинг из brand.json в site/
 npm run site:serve    # раздаёт его на http://localhost:4300 для просмотра
 npm run check:site    # раздаёт лендинг и проверяет ссылки, картинки и вёрстку
 npm run check:repo    # ссылки в документации, пины в workflow, шаблоны issue, версия в changelog
+npm run check:secrets # токены, ключи и личные пути, которым не место в публичном репозитории
 npm run icons         # перерисовать иконки (нужен Python с Pillow)
 npm run og            # перерисовать карточку для ссылок
 npm run rename        # переименовать продукт целиком: npm run rename -- --name "Новое имя"
@@ -127,6 +128,8 @@ Copyright (c) 2023 Nikolay Arhipov, MIT. Уведомление об автор�
   проблеме приватно.
 - [CHANGELOG.md](CHANGELOG.md) — что менялось в каждой версии.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — коротко: ведите себя по-человечески.
+- [docs/PUBLISHING.md](docs/PUBLISHING.md) — пошагово, как выложить проект: настройки репозитория, GitHub Pages,
+  домен, первый релиз и анонс.
 
 ## Контакты
 

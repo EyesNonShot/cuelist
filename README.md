@@ -100,6 +100,7 @@ npm run site          # builds the landing page from brand.json into site/
 npm run site:serve    # serves it on http://localhost:4300 for a look
 npm run check:site    # serves the landing page and checks its links, images and layout
 npm run check:repo    # documentation links, workflow pins, issue forms, the version in the changelog
+npm run check:secrets # credentials, keys and personal paths that should not be published
 npm run icons         # redraws the icons (needs Python with Pillow)
 npm run og            # redraws the preview card for shared links
 npm run rename        # renames the product everywhere: npm run rename -- --name "New Name"
@@ -127,6 +128,8 @@ the delivered HTML at build time.
   problem privately.
 - [CHANGELOG.md](CHANGELOG.md) — what changed in each release.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the short version: be decent to each other.
+- [docs/PUBLISHING.md](docs/PUBLISHING.md) — the step-by-step of putting this online: repository settings, GitHub
+  Pages, the domain, the first release and the announcement (Russian).
 
 ## Contacts
 

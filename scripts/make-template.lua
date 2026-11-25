@@ -3,13 +3,40 @@
 --
 -- Run it through REAPER itself, which writes the project in its own canonical format:
 --
---   reaper.exe -nosplash "templates\Playback-Template.RPP" "scripts\make-template.lua"
+--   reaper.exe -nosplash "<project folder>\templates\Playback-Template.RPP" "<project folder>\scripts\make-template.lua"
 --
 -- REAPER opens the seed project, this script fills it in, saves it and quits. The report it writes is read back by
 -- the caller; it exists because REAPER has no console to print to.
 
-local REPORT = [[D:\reaper_www_root\app\templates\build-report.txt]]
-local TARGET = [[D:\reaper_www_root\app\templates\Playback-Template.RPP]]
+-- Both paths are worked out from where this script lives, so it works from any folder and on any machine. REAPER
+-- reports only the file name of the project and the project's media folder, so the script's own path is the reliable
+-- source; the media folder is the fallback if a REAPER build hides debug information.
+local function project_root()
+  local ok, source = pcall(function()
+    return debug.getinfo(1, "S").source
+  end)
+
+  if ok and type(source) == "string" and source ~= "" then
+    local scripts_dir = source:gsub("^@", ""):gsub("\\", "/"):match("^(.*)/[^/]*$")
+    local root = scripts_dir and scripts_dir:match("^(.*)/[^/]*$")
+    if root ~= nil and root ~= "" then
+      return root
+    end
+  end
+
+  local media = (reaper.GetProjectPath("") or ""):gsub("\\", "/")
+  local templates_dir = media:match("^(.*)/[^/]*$")
+  return templates_dir and templates_dir:match("^(.*)/[^/]*$")
+end
+
+local ROOT = project_root()
+local TEMPLATES = ROOT and (ROOT .. "/templates")
+local REPORT = (TEMPLATES or os.getenv("TEMP") or "/tmp") .. "/build-report.txt"
+
+-- The script rewrites the project it was opened with, whatever it is called.
+local PROJECT_FILE = reaper.GetProjectName(0, ""):gsub("\\", "/")
+local PROJECT_NAME = PROJECT_FILE:match("([^/]+)$") or PROJECT_FILE
+local TARGET = TEMPLATES and (TEMPLATES .. "/" .. PROJECT_NAME)
 
 local SONGS = {
   { name = "Песня 1", length = 150, color = { 59, 130, 246 } },
@@ -58,7 +85,10 @@ end
 local function build()
   local report = {}
 
-  -- The seed project is empty, so there is nothing to clear, and saving as the same file needs no dialog.
+  -- Start from an empty project, so running this again on an already built template gives the same result.
+  -- This is safe because the project is saved by its explicit path below: without a file name REAPER would open a
+  -- Save As dialog and wait for a person.
+  reaper.Main_OnCommand(40023, 0) -- File: New project
   reaper.Main_OnCommand(40031, 0) -- Transport: Stop
 
   reaper.SetCurrentBPM(0, 120, false)
@@ -102,8 +132,20 @@ local function build()
   end
 
   -- Saving to the explicit path: without a file name REAPER would open a Save As dialog and wait for a person.
-  if not reaper.Main_SaveProjectEx(0, TARGET, 0) then
-    report[#report + 1] = "Main_SaveProjectEx не сохранил проект"
+  if TARGET == nil then
+    report[#report + 1] = "не удалось определить папку проекта: запустите скрипт из папки scripts репозитория"
+  else
+    reaper.Main_SaveProjectEx(0, TARGET, 0)
+
+    -- REAPER 7.82 answers this call with false even when it writes the file, so the result is checked on disk.
+    local saved = io.open(TARGET, "r")
+    if saved ~= nil then
+      local size = saved:seek("end")
+      saved:close()
+      report[#report + 1] = string.format("проект записан: %s (%d байт)", TARGET, size)
+    else
+      report[#report + 1] = "проект НЕ записан: " .. TARGET
+    end
   end
 
   local total, markers, regions = reaper.CountProjectMarkers(0)
@@ -114,7 +156,6 @@ local function build()
     markers,
     reaper.CountTracks(0)
   )
-  report[#report + 1] = "проект сохранён: " .. reaper.GetProjectName(0, "")
 
   local file = io.open(REPORT, "w")
   if file ~= nil then

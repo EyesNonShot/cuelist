@@ -16,6 +16,7 @@
     "site:serve": "node scripts/serve-site.mjs",
     "check:site": "node scripts/check-site.mjs",
     "check:repo": "node scripts/check-repo.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshot.mjs",
     "icons": "python scripts/make-icons.py",
