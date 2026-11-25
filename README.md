@@ -22,6 +22,10 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
 - **Setlist editor** — switch "Edit" on and the arrows for the order appear, along with the play/skip boxes, search
   by song name or number with the match highlighted, and "select all" and "reset all". The search box only exists in
   the editor: on the stage screen there is none, so that a forgotten filter cannot hide songs from the drummer.
+- **The programme is built by tapping**: in the editor a song you tap goes to the **end of the programme**, so the
+  order is the order of your taps. Easiest is to start with "reset all" and then tap the songs in the order they will
+  be played. Tapping a song again takes it out of the programme — it drops to the bottom with the songs that are not
+  played. The arrows are there to fine-tune the order.
 - **Survives a show**: the screen stays awake and a lost connection to REAPER is shown in red. Order and song choice are
   never lost — a command that did not get through is sent again as soon as the connection is back. Presses of play and
   stop, though, live for two seconds: past that the app throws the command away and says "the command did not get

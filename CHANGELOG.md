@@ -11,6 +11,9 @@ not tracked here.
 
 ### Changed
 
+- In the setlist editor a song now joins the programme at its **end**, so the order is the order the songs were tapped
+  in — start with "reset all" and tap them in the order they will be played. Before, a song switched back on kept the
+  place it happened to have in the list, and the rows seemed to jump around while the drummer was choosing.
 - The search box moved into the setlist editor. On stage there is nothing to search, and a filter left over from
   editing would quietly hide songs from the drummer — switching the editor off now clears it and shows the whole
   programme again.

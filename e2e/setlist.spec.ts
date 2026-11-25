@@ -44,6 +44,41 @@ test("a song can be found by its number", async ({ page }) => {
   await expect(page.locator('[data-region-id="7"]')).toHaveCount(1);
 });
 
+test("a song chosen in the editor goes to the end of the programme", async ({
+  page,
+  request,
+}) => {
+  const played = async () =>
+    (await setlist(request))
+      .split(",")
+      .filter((item) => item.startsWith("1"))
+      .map((item) => Number(item.slice(1)));
+
+  await page.locator(editToggle).click();
+
+  // Switch two songs off, so there is something to choose again.
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+  await page
+    .locator('[data-region-id="6"] [data-action="toggle-song"]')
+    .click();
+  await expect
+    .poll(played)
+    .toEqual([1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+
+  // Choose them in this order: 6 and then 5. The programme is built by the order of the taps.
+  await page
+    .locator('[data-region-id="6"] [data-action="toggle-song"]')
+    .click();
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+  await expect
+    .poll(played)
+    .toEqual([1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 6, 5]);
+});
+
 test("skipping a song takes it out of the setlist and stores it in the project", async ({
   page,
   request,

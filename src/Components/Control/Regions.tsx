@@ -216,6 +216,37 @@ function setEnabled(
   return withSkippedLast(meta);
 }
 
+/**
+ * Adds a song to the programme at the end of it, which is how a programme is built: you tap the songs in the order
+ * you want to play them. Before, a song that was switched back on kept the place it happened to have in the list, so
+ * the rows seemed to jump around while the drummer was choosing.
+ */
+function appendToProgramme(regions: RegionWithMeta[], id: number): RegionsMeta {
+  const target = regions.find((region) => region.id === id);
+  if (target == null) {
+    return toMeta(regions);
+  }
+
+  const rest = regions.filter((region) => region.id !== id);
+  const lastPlayed = rest.findLastIndex((region) => !region.meta?.disabled);
+  const ordered = [
+    ...rest.slice(0, lastPlayed + 1),
+    target,
+    ...rest.slice(lastPlayed + 1),
+  ];
+
+  const meta: RegionsMeta = {};
+  ordered.forEach((region, index) => {
+    meta[region.id] = {
+      id: region.id,
+      index,
+      disabled: region.id === id ? false : (region.meta?.disabled ?? false),
+    };
+  });
+
+  return meta;
+}
+
 function RegionEditor(p: {
   regions: RegionWithMeta[];
   shown: RegionWithMeta[];
@@ -270,7 +301,9 @@ function RegionEditor(p: {
                 }`}
                 onClick={() =>
                   updateRegionMeta(
-                    setEnabled(p.regions, [region.id], !!region.meta?.disabled),
+                    region.meta?.disabled
+                      ? appendToProgramme(p.regions, region.id)
+                      : setEnabled(p.regions, [region.id], false),
                   )
                 }
               >
