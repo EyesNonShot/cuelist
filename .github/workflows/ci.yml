@@ -30,13 +30,15 @@ jobs:
       # Every action pinned to a commit and allowed (.github/allowed-actions.txt).
       - run: scripts/check-actions.sh
       - run: npm run build
-      - run: mv dist/index.html remote-bandui.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: |
-            remote-bandui.html
-            Mother Project.RPP
+            dist/playback-control.html
+            dist/playback-control.webmanifest
+            dist/icons
+            docs/MANUAL.ru.md
+            templates/Playback-Template.RPP
             LICENSE
 
   e2e:
@@ -53,6 +55,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Against the mock REAPER (mock/reaper.ts), on a desktop and an emulated phone.
       - run: npm run test:e2e
+      # And what a phone needs before it will install the app, checked with Chrome itself.
+      - run: npm run build
+      - run: npm run check:pwa
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

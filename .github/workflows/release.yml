@@ -1,6 +1,7 @@
 name: Release
 
-# Tags the current main with the next version and publishes the built UI as a GitHub release.
+# Tags the current main with the next version and publishes the built app: the single HTML file, the manifest and
+# icons, the manual, the example REAPER project and the licence, as a folder and as a zip with SHA256SUMS.
 
 on:
   workflow_dispatch:
@@ -36,15 +37,15 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run tsc
-      - run: npm run build
-      - run: mv dist/index.html dist/remote-bandui.html
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
           BUMP: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          last=$(gh release view --json tagName --jq .tagName 2>/dev/null || echo v0.0.0)
+          # With no release yet, the version in package.json is the baseline.
+          base="v$(node -p "require('./package.json').version")"
+          last=$(gh release view --json tagName --jq .tagName 2>/dev/null || echo "$base")
           IFS=. read -r major minor patch <<<"${last#v}"
           case "$BUMP" in
             major) tag="v$((major + 1)).0.0" ;;
@@ -52,5 +53,9 @@ jobs:
             patch) tag="v$major.$minor.$((patch + 1))" ;;
           esac
           echo "Releasing $tag (after $last)"
+          npm run build
+          node scripts/pack-release.mjs "${tag#v}"
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes \
-            dist/remote-bandui.html "Mother Project.RPP" LICENSE
+            "dist/playback-control-${tag#v}.zip" dist/SHA256SUMS \
+            dist/playback-control.html dist/playback-control.webmanifest \
+            docs/MANUAL.ru.md templates/Playback-Template.RPP LICENSE
