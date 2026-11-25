@@ -19,8 +19,9 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
 - **Setlist order and skipped songs** are stored in the REAPER project itself (`PROJEXTSTATE → BANDUI/regions`), so
   every phone sees the same programme and it is saved with the project. Songs are reordered with arrows, and a song
   can be switched off so it drops to the bottom of the list.
-- **Search** by song name or number with the match highlighted, plus "select all" and "reset all" for building the
-  programme quickly.
+- **Setlist editor** — switch "Edit" on and the arrows for the order appear, along with the play/skip boxes, search
+  by song name or number with the match highlighted, and "select all" and "reset all". The search box only exists in
+  the editor: on the stage screen there is none, so that a forgotten filter cannot hide songs from the drummer.
 - **Survives a show**: the screen stays awake and a lost connection to REAPER is shown in red. Order and song choice are
   never lost — a command that did not get through is sent again as soon as the connection is back. Presses of play and
   stop, though, live for two seconds: past that the app throws the command away and says "the command did not get

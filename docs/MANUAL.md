@@ -50,7 +50,8 @@ Step by step, with what to do when something goes wrong.
    iOS — Share → Add to Home Screen; Android — menu ⋮ → Add to Home screen. After that it starts like a normal app,
    without the address bar.
 2. Tap **Edit** in the app and build the setlist: put the songs in tonight's order with the arrows, switch off the
-   ones you are not playing (they drop to the bottom of the list). Songs can be found by name or number.
+   ones you are not playing (they drop to the bottom of the list). The search box by name or number appears with the
+   editor; switch the editor off and it goes away, along with any filter, so that no song can hide on stage.
 3. Save the project in REAPER (Ctrl+S): the order and the skipped songs are in the project now.
 4. Run the first song: press play on the phone, check that sound comes out and that REAPER stops at the end of the
    song.

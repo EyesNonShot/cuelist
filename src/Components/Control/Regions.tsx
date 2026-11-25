@@ -296,6 +296,17 @@ export function Regions() {
   const [isEditing, setEditing] = createSignal(false);
   const [query, setQuery] = createSignal("");
 
+  /**
+   * The search box belongs to the editor: on stage the setlist is what it is, and a leftover filter would quietly
+   * hide songs from the drummer. Leaving the editor clears it.
+   */
+  const toggleEditing = (editing: boolean) => {
+    setEditing(editing);
+    if (!editing) {
+      setQuery("");
+    }
+  };
+
   const {
     actions: { updateRegionMeta },
   } = useReaper();
@@ -334,17 +345,19 @@ export function Regions() {
           label={t("edit")}
           name="edit"
           value={isEditing()}
-          onChange={setEditing}
+          onChange={toggleEditing}
         />
       </div>
 
-      <div class="mb-2">
-        <SearchInput
-          value={query()}
-          placeholder={t("searchPlaceholder")}
-          onInput={setQuery}
-        />
-      </div>
+      <Show when={isEditing()}>
+        <div class="mb-2">
+          <SearchInput
+            value={query()}
+            placeholder={t("searchPlaceholder")}
+            onInput={setQuery}
+          />
+        </div>
+      </Show>
 
       <Show when={isEditing()}>
         <div class="mb-2 flex gap-2">

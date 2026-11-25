@@ -11,10 +11,13 @@ not tracked here.
 
 ### Changed
 
-- Transport commands now have a shelf life of two seconds. A press of play, stop or repeat that has not reached REAPER
-  within that time is thrown away and the app says "the command did not get through, press again", because a song
-  starting half a minute later, in the middle of the next one, is worse on stage than a song that does not start.
-  Choosing a song and storing the setlist are idempotent and still wait for the connection as long as it takes.
+- The search box moved into the setlist editor. On stage there is nothing to search, and a filter left over from
+  editing would quietly hide songs from the drummer — switching the editor off now clears it and shows the whole
+  programme again.
+- Transport commands now have a shelf life of two seconds. A press of play or stop that has not reached REAPER within
+  that time is thrown away and the app says "the command did not get through, press again", because a song starting
+  half a minute later, in the middle of the next one, is worse on stage than a song that does not start. Choosing a
+  song and storing the setlist are idempotent and still wait for the connection as long as it takes.
 - The transport is three keys meant for the stage: previous song, one play/stop key, next song. There is no pause —
   a song either plays to its end or is stopped and started over — and previous/next move between songs instead of
   walking the markers inside one.

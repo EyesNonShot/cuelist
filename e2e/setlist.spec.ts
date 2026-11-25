@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mockState, reset, setlist } from "./helpers";
 
 const search = 'main input[type="search"]';
+const editToggle = 'label[data-action="edit"]';
 
 test.beforeEach(async ({ page, request }) => {
   await reset(request);
@@ -9,7 +10,24 @@ test.beforeEach(async ({ page, request }) => {
   await expect(page.locator("[data-region-id]")).toHaveCount(18);
 });
 
+test("the search box belongs to the editor, and leaving it shows every song again", async ({
+  page,
+}) => {
+  // On stage there is nothing to search: the setlist is what it is.
+  await expect(page.locator(search)).toHaveCount(0);
+
+  await page.locator(editToggle).click();
+  await page.locator(search).fill("Rain");
+  await expect(page.locator("[data-region-id]")).toHaveCount(1);
+
+  // Back to the setlist: no box and no leftover filter hiding songs from the drummer.
+  await page.locator(editToggle).click();
+  await expect(page.locator(search)).toHaveCount(0);
+  await expect(page.locator("[data-region-id]")).toHaveCount(18);
+});
+
 test("the search filters the setlist and marks the match", async ({ page }) => {
+  await page.locator(editToggle).click();
   await page.locator(search).fill("Rain");
 
   await expect(page.locator("[data-region-id]")).toHaveCount(1);
@@ -21,6 +39,7 @@ test("the search filters the setlist and marks the match", async ({ page }) => {
 });
 
 test("a song can be found by its number", async ({ page }) => {
+  await page.locator(editToggle).click();
   await page.locator(search).fill("#7");
   await expect(page.locator('[data-region-id="7"]')).toHaveCount(1);
 });
@@ -84,7 +103,7 @@ test("a search filter does not lose the songs it hides", async ({
   page,
   request,
 }) => {
-  await page.locator('label[data-action="edit"]').click();
+  await page.locator(editToggle).click();
   await page.locator(search).fill("Rain");
 
   const row = page.locator('[data-region-id="9"]');
