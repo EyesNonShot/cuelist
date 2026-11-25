@@ -11,6 +11,11 @@ not tracked here.
 
 ### Changed
 
+- Pressing play no longer re-sends the time selection and the cursor when the song is already prepared. Choosing a song
+  sets the selection to it and puts the cursor at its beginning; as long as that still holds, the press sends a plain
+  play. The two extra commands only go out when the cursor has been moved elsewhere in REAPER, or when the app cannot
+  be sure the project is the one it prepared — after a connection loss, for instance. Setting the selection is not
+  optional, though: REAPER stops the song at the end of the region only because the selection is the song.
 - In the setlist editor a song now joins the programme at its **end**, so the order is the order the songs were tapped
   in — start with "reset all" and tap them in the order they will be played. Before, a song switched back on kept the
   place it happened to have in the list, and the rows seemed to jump around while the drummer was choosing.

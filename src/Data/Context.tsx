@@ -182,6 +182,21 @@ export function ReaperProvider(p: ReaperProps) {
   /** The song the transport is sitting in, which is what play and stop act on. */
   const song = () => regionAt(regions(), currentTime().seconds);
 
+  /**
+   * The song the app has already prepared: the time selection is the song and the cursor sits at its beginning. While
+   * that holds, pressing play only has to play — the song starts from the top anyway, and sending the selection again
+   * on every press was two commands for nothing. Preparing happens when a song is chosen, and again whenever the
+   * cursor has been moved elsewhere or the project may have been reloaded.
+   */
+  let preparedSongId: number | undefined;
+
+  createComputed(() => {
+    // After a broken connection the project may have been reloaded behind it: prepare the song again before playing.
+    if (!connected()) {
+      preparedSongId = undefined;
+    }
+  });
+
   const context: Reaper = {
     data: {
       currentTime,
@@ -197,13 +212,24 @@ export function ReaperProvider(p: ReaperProps) {
       subscribe: client.subscribe,
       play() {
         const current = song();
+        if (current == null) {
+          client.run({ type: "Play" }, false);
+          return;
+        }
+
+        const atStart = Math.abs(currentTime().seconds - current.startTime) < 1;
+        const prepared = preparedSongId === current.id;
+        if (prepared && atStart) {
+          client.run({ type: "Play" }, false);
+          return;
+        }
+
+        preparedSongId = current.id;
         client.run(
-          current == null
-            ? { type: "Play" }
-            : {
-                type: "Play",
-                region: { start: current.startTime, end: current.endTime },
-              },
+          {
+            type: "Play",
+            region: { start: current.startTime, end: current.endTime },
+          },
           false,
         );
       },
@@ -217,6 +243,7 @@ export function ReaperProvider(p: ReaperProps) {
         );
       },
       moveToRegion(region) {
+        preparedSongId = region.id;
         client.run(
           { type: "Move", start: region.startTime, end: region.endTime },
           false,

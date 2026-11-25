@@ -81,6 +81,27 @@ test("one button plays and stops REAPER", async ({ page, request }) => {
   await expect(button).not.toHaveClass(/is-selected/);
 });
 
+test("playing a song that is already at its start sends only the play", async ({
+  page,
+  request,
+}) => {
+  const song = (await mockState(request)).regions[2];
+  await page.locator(`[data-region-id="${song.id}"]`).click();
+  await expect(page.locator("nav")).toContainText(song.name);
+
+  const before = (await mockState(request)).commands.length;
+  await page.locator(playStop).click();
+  await expect
+    .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
+    .toBe(1);
+
+  // Choosing the song prepared it: the time selection is the song and the cursor is at its beginning, so the press
+  // has nothing to add. Sending it again on every press was two commands for nothing.
+  const sent = (await mockState(request)).commands.slice(before);
+  expect(sent).toContain("1007");
+  expect(sent.some((command) => command.startsWith("SET/POS"))).toBe(false);
+});
+
 test("playing a song always starts it from the beginning", async ({
   page,
   request,
@@ -91,6 +112,7 @@ test("playing a song always starts it from the beginning", async ({
   await reaper(request, `SET/POS/${song.start + 30}`);
   await expectCurrentSong(page, song.name);
 
+  const before = (await mockState(request)).commands.length;
   await page.locator(playStop).click();
 
   // A second of tolerance: the mock REAPER plays in real time.
@@ -102,6 +124,13 @@ test("playing a song always starts it from the beginning", async ({
   await expect
     .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
     .toBe(1);
+
+  // The cursor was not where the song begins, so the app put it back there before playing.
+  expect(
+    (await mockState(request)).commands
+      .slice(before)
+      .some((command) => command.startsWith("SET/POS")),
+  ).toBe(true);
 });
 
 test("stopping leaves the cursor at the start of the song", async ({
