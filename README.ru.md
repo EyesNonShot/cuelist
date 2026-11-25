@@ -99,7 +99,10 @@ npm run release:pack  # архив со всем содержимым релиз
 npm run site          # собирает лендинг из brand.json в site/
 npm run site:serve    # раздаёт его на http://localhost:4300 для просмотра
 npm run check:site    # раздаёт лендинг и проверяет ссылки, картинки и вёрстку
+npm run check:repo    # ссылки в документации, пины в workflow, шаблоны issue, версия в changelog
 npm run icons         # перерисовать иконки (нужен Python с Pillow)
+npm run og            # перерисовать карточку для ссылок
+npm run rename        # переименовать продукт целиком: npm run rename -- --name "Новое имя"
 npm run screenshots   # снять скриншоты для документации
 ```
 
@@ -115,6 +118,15 @@ npm run screenshots   # снять скриншоты для документа�
 MIT. Приложение — форк [reaper-remote-bandui](https://github.com/nikarh/reaper-remote-bandui):
 Copyright (c) 2023 Nikolay Arhipov, MIT. Уведомление об авторстве обязано оставаться в коде и в сборке — оно
 впечатывается в готовый HTML при сборке.
+
+## Участие в проекте
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — как развернуть проект, какие проверки должны проходить и два правила,
+  которые держат код понятным.
+- [SECURITY.md](SECURITY.md) — что важно знать про отсутствие пароля у web-интерфейса REAPER и как сообщить о
+  проблеме приватно.
+- [CHANGELOG.md](CHANGELOG.md) — что менялось в каждой версии.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — коротко: ведите себя по-человечески.
 
 ## Контакты
 

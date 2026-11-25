@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run tsc
+      # The repository itself: documentation links, workflow pins, issue forms, the version in the changelog.
+      - run: npm run check:repo
       # Every action pinned to a commit and allowed (.github/allowed-actions.txt).
       - run: scripts/check-actions.sh
       - run: npm run build

@@ -15,6 +15,7 @@
     "site": "node scripts/build-site.mjs",
     "site:serve": "node scripts/serve-site.mjs",
     "check:site": "node scripts/check-site.mjs",
+    "check:repo": "node scripts/check-repo.mjs",
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshot.mjs",
     "icons": "python scripts/make-icons.py",
@@ -34,7 +35,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vite-plugin-singlefile": "^2.3.4",
-    "vite-plugin-solid": "^2.11.17"
+    "vite-plugin-solid": "^2.11.17",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "deep-equal": "^2.2.3",

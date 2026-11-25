@@ -1,0 +1,86 @@
+name: Bug report
+description: Something in the app does not work — on stage or on the desk
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. The three fields below (version, REAPER version, phone) explain most reports, so
+        they are required — sorry for the noise.
+
+        If the app shows "нет связи с REAPER" / "no connection to REAPER", please also say what you checked: the
+        Wi-Fi, that REAPER is running, and whether the web interface is on.
+
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: In the app, open "О программе" / "About" — the version is at the top.
+      placeholder: "3.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: reaper
+    attributes:
+      label: REAPER version
+      description: Help → About REAPER, or the title bar.
+      placeholder: "7.82/win64"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Phone and browser
+      placeholder: "iPhone 13, Safari 18 / Pixel 8, Chrome 141"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: The connection indicator in the app
+      options:
+        - Green — connected
+        - Red — no connection to REAPER
+        - It comes and goes
+        - I did not look
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead.
+      placeholder: |
+        1. Tapped the song …
+        2. Pressed play …
+        3. REAPER started from the wrong place / did not start / the screen froze …
+    validations:
+      required: true
+
+  - type: textarea
+    id: project
+    attributes:
+      label: The project
+      description: |
+        How many regions, do they overlap, are there markers inside them? Is Repeat off in REAPER, and is
+        "Stop playback at end of loop if repeat is disabled" on? Anything unusual about the tracks?
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I read the manual (docs/MANUAL.md or docs/MANUAL.ru.md)
+          required: true
+        - label: Repeat is switched off in REAPER
+          required: false
+        - label: This happens with the latest release, not an older file I still had
+          required: false

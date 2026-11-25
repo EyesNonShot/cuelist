@@ -1,0 +1,44 @@
+name: Feature request
+description: Something the app should do on stage
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This app is deliberately narrow: it runs playback and the setlist, and it is not a mixer. Requests that fit
+        that purpose are very welcome.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is awkward now
+      description: Describe the moment on stage or at the desk, not the solution — it is the most useful part.
+      placeholder: "Between songs I have to … and it takes too long / I cannot see … from where I stand"
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like it to do
+    validations:
+      required: false
+
+  - type: input
+    id: who
+    attributes:
+      label: Who is it for
+      placeholder: "Drummer / sound engineer / both"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: This is about playback or the setlist, not about mixing
+          required: true
+        - label: I checked the manual and the existing issues
+          required: true

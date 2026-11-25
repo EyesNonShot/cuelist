@@ -99,7 +99,10 @@ npm run release:pack  # zip with everything and SHA256SUMS for a release
 npm run site          # builds the landing page from brand.json into site/
 npm run site:serve    # serves it on http://localhost:4300 for a look
 npm run check:site    # serves the landing page and checks its links, images and layout
+npm run check:repo    # documentation links, workflow pins, issue forms, the version in the changelog
 npm run icons         # redraws the icons (needs Python with Pillow)
+npm run og            # redraws the preview card for shared links
+npm run rename        # renames the product everywhere: npm run rename -- --name "New Name"
 npm run screenshots   # takes the screenshots used in the docs
 ```
 
@@ -115,6 +118,15 @@ generated from.
 MIT. This app is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote-bandui):
 Copyright (c) 2023 Nikolay Arhipov, MIT. That notice has to stay in the code and in the builds — it is stamped into
 the delivered HTML at build time.
+
+## Taking part
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to set the project up, the checks that have to pass, and the two rules
+  that keep it understandable.
+- [SECURITY.md](SECURITY.md) — what to know about REAPER's web interface having no password, and how to report a
+  problem privately.
+- [CHANGELOG.md](CHANGELOG.md) — what changed in each release.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the short version: be decent to each other.
 
 ## Contacts
 
