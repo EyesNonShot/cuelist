@@ -36,7 +36,6 @@ interface Reaper {
     subscribe(request: string, interval: number): () => void;
     /** Jumps to a song without starting it: on stage the drummer prepares the next song, then presses play. */
     moveToRegion(region: Region): void;
-    toggleRepeat(): void;
     updateRegionMeta(meta: RegionsMeta): void;
     /** Starts the song the cursor is in from its beginning. */
     play(): void;
@@ -59,7 +58,6 @@ const ReaperContext = createContext<Reaper>({
   actions: {
     subscribe: () => () => {},
     moveToRegion: () => {},
-    toggleRepeat: () => {},
     updateRegionMeta: () => {},
     play: () => {},
     stop: () => {},
@@ -164,7 +162,12 @@ export function ReaperProvider(p: ReaperProps) {
         setRepeat,
         setRecording,
         setCurrentTime,
-        setRegions,
+        // The songs are the sign that REAPER has finished loading the project: until they are there, commands wait,
+        // because the load would wipe them (measured on a live restart).
+        setRegions: (list) => {
+          setRegions(list);
+          client.setProjectReady(list.length > 0);
+        },
         setRawRegionMeta,
       }),
     onStatus,
@@ -218,9 +221,6 @@ export function ReaperProvider(p: ReaperProps) {
           { type: "Move", start: region.startTime, end: region.endTime },
           false,
         );
-      },
-      toggleRepeat() {
-        client.run({ type: "ToggleRepeat" }, false);
       },
       updateRegionMeta(update) {
         const newState = setRegionMeta(update);

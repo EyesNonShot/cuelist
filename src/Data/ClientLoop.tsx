@@ -10,6 +10,11 @@ const COMMAND_TIMEOUT_MS = 4000;
 // How long a transport command stays worth sending. Past this it is thrown away and the drummer is told to press
 // again: a song that starts twenty seconds after the tap is worse on stage than a song that does not start.
 const COMMAND_TTL_MS = 2000;
+// REAPER starts answering its web interface before it has finished loading the project — measured, about half a second
+// before its songs are there — and the load wipes whatever arrived in that window. Nothing is sent until the songs come
+// back, which is the sign the project is there. This is the long stop, for a project that simply has no named regions,
+// so that a press still gets through in the end.
+const PROJECT_LOAD_GRACE_MS = 20_000;
 // Polling gives up sooner: a missed round is harmless, the next one is 50 ms away.
 const POLL_TIMEOUT_MS = 2000;
 // While the screen is locked or another app is in front there is nothing to show, so the phone stops asking
@@ -19,6 +24,8 @@ const HIDDEN_INTERVAL_MS = 1000;
 interface Subscription {
   subscribe(request: string, interval: number): () => void;
   run(action: Action, optimistic: boolean): void;
+  /** Told by the app whether the project is loaded — that is, whether REAPER has answered with its songs. */
+  setProjectReady(ready: boolean): void;
 }
 
 export interface ClientCallbacks {
@@ -74,14 +81,39 @@ export function initializeClient(
   const subscriptions: [string, number, number][] = [];
   /** Queued actions with the moment they were queued, so the perishable ones can be let go of. */
   const actionQueue: { action: Action; queuedAt: number }[] = [];
+  /** False until REAPER has answered with the songs of a loaded project; see PROJECT_LOAD_GRACE_MS. */
+  let projectReady = false;
+  let heldSince = Date.now();
+  /** Whether the last request got through, to notice the moment the connection comes back. */
+  let wasOnline = true;
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** True while a round is either in flight or waiting for its timer, so rounds never overlap or multiply. */
   let scheduled = false;
   let promises = Promise.resolve();
 
-  function report(online: boolean) {
+  function report(ok: boolean) {
+    if (!ok) {
+      // Losing the connection means the project may well be reloading behind it: nothing is sent until its songs are
+      // back, and the long stop starts now.
+      setProjectReady(false);
+    } else if (!wasOnline) {
+      // Back after a gap: the long stop for the commands that waited starts now, not when REAPER went quiet — measured,
+      // a project answers its web interface about half a second before it has any songs in it, and a command sent in
+      // that window is wiped by the load.
+      heldSince = Date.now();
+
+      // And ask about everything at once instead of waiting for each subscription's own turn, so the songs are known
+      // again — and the commands that were waiting for them can go — within a moment rather than within the four
+      // seconds the setlist is polled on.
+      for (const sub of subscriptions) {
+        sub[2] = heldSince;
+      }
+    }
+
+    wasOnline = ok;
+
     if (!unmount) {
-      callbacks.onStatus(online);
+      callbacks.onStatus(ok);
     }
   }
 
@@ -125,7 +157,9 @@ export function initializeClient(
 
     const now = Date.now();
     const batch = actionQueue.splice(0, actionQueue.length);
-    // Transport commands that waited too long are let go of here, before they are sent, and the drummer is told.
+    // Transport commands that waited too long are let go of here, before they are sent, and the drummer is told. This
+    // happens whether or not the connection is there: the drummer has to learn that his press did not land while it
+    // still matters, not when the Wi-Fi comes back.
     const worthSending = batch.filter(
       (item) =>
         !isPerishable(item.action) || now - item.queuedAt <= COMMAND_TTL_MS,
@@ -137,6 +171,21 @@ export function initializeClient(
 
     if (worthSending.length === 0) {
       ignoreResults = false;
+      return;
+    }
+
+    if (!wasOnline) {
+      // The connection was down a moment ago, so this round is the one that finds out whether it is back: the flush
+      // runs before the poll, and sending here would be sending into a REAPER that may be loading its project right
+      // now. Nothing goes until the next round, when the app knows what it is talking to.
+      actionQueue.unshift(...worthSending);
+      return;
+    }
+
+    if (!projectReady && now - heldSince < PROJECT_LOAD_GRACE_MS) {
+      // The project is still being loaded: sending now would only be wiped by the load. Polling carries on, which is
+      // how the app finds out that the songs are there.
+      actionQueue.unshift(...worthSending);
       return;
     }
 
@@ -231,12 +280,24 @@ export function initializeClient(
     actionQueue.push({ action, queuedAt: Date.now() });
   }
 
+  function setProjectReady(ready: boolean) {
+    if (ready === projectReady) {
+      return;
+    }
+
+    projectReady = ready;
+    if (!ready) {
+      heldSince = Date.now();
+    }
+  }
+
   promises = round();
 
   return [
     {
       run,
       subscribe,
+      setProjectReady,
     },
     () => {
       if (timer !== undefined) {

@@ -36,6 +36,9 @@ not tracked here.
 
 ### Removed
 
+- The repeat control. A concert has no use for one: a song either plays to its end or is stopped. The panel still says
+  when REAPER has repeat switched on, because then the song will not stop by itself, but the app no longer offers to
+  change it and no longer sends the command at all.
 - Markers: no ticks in the setlist, no current part above it, and REAPER is no longer asked for them at all
   (`REGION;MARKER` became `REGION`).
 

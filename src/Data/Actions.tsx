@@ -19,20 +19,19 @@ interface MoveAction {
   end: number;
 }
 
-interface ToggleRepeatAction {
-  type: "ToggleRepeat";
-}
-
 interface SetRegionsMetaAction {
   type: "SetRegionsMeta";
   value: string;
 }
 
+/**
+ * There is no repeat here on purpose: it has no place on a stage, where a song either plays to its end or is stopped.
+ * The app only shows that REAPER has it switched on, because then the song will not stop by itself.
+ */
 export type Action =
   | PlayAction
   | StopAction
   | MoveAction
-  | ToggleRepeatAction
   | SetRegionsMetaAction;
 
 /**
@@ -42,11 +41,7 @@ export type Action =
  * ends in the same state.
  */
 export function isPerishable(action: Action): boolean {
-  return (
-    action.type === "Play" ||
-    action.type === "Stop" ||
-    action.type === "ToggleRepeat"
-  );
+  return action.type === "Play" || action.type === "Stop";
 }
 
 /**
@@ -56,23 +51,12 @@ export function isPerishable(action: Action): boolean {
  */
 export function reduceActions(actions: Action[]): Action[] {
   const last = new Map<Action["type"], Action>();
-  const others: Action[] = [];
 
   for (const action of actions) {
-    switch (action.type) {
-      case "Play":
-      case "Stop":
-      case "Move":
-      case "SetRegionsMeta":
-        last.set(action.type, action);
-        break;
-      case "ToggleRepeat":
-        others.push(action);
-        break;
-    }
+    last.set(action.type, action);
   }
 
-  return [...last.values(), ...others];
+  return [...last.values()];
 }
 
 /** Selects the song and puts the cursor at its start: the selection is what makes REAPER stop at the song's end. */
@@ -98,9 +82,6 @@ export function actionsToCommands(actions: Action[]): string {
             ? "40667;TRANSPORT"
             : `40667;SET/POS/${action.rewindTo};TRANSPORT`,
         );
-        break;
-      case "ToggleRepeat":
-        commands.push("1068;TRANSPORT");
         break;
       case "Move":
         commands.push(`${selectRegion(action)};TRANSPORT`);

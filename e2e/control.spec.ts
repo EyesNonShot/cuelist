@@ -127,6 +127,18 @@ test("stopping leaves the cursor at the start of the song", async ({
     .toBe(Math.round(song.start));
 });
 
+test("the panel says when REAPER has repeat on, and offers no control for it", async ({
+  page,
+  request,
+}) => {
+  // The engineer switched it on in REAPER. The app does not touch it: it is not a stage control.
+  await reaper(request, "1068;TRANSPORT");
+
+  const warning = page.locator("[data-repeat-on]");
+  await expect(warning).toBeVisible({ timeout: 10_000 });
+  expect(await warning.evaluate((element) => element.tagName)).toBe("SPAN");
+});
+
 test("the display is drawn in the pixel font carried by the file", async ({
   page,
 }) => {

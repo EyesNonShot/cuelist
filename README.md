@@ -60,7 +60,9 @@ folder and want a full install with Chrome.
 3. **Click and playback tracks are ordinary tracks.** The app only drives the transport; mixing stays in REAPER, and
    no special tracks, sends or hardware outputs are needed.
 4. **Stopping at the end of a song**: turn on *Preferences → Audio → Playback → Stop playback at end of loop if
-   repeat is disabled* and keep Repeat off. If Repeat is on, the app says so and offers to switch it off with one tap.
+   repeat is disabled* and keep Repeat off. If Repeat is on, the song will not stop at the end of its region, and the
+   app says so on the panel; switch it off in REAPER — the app itself has no repeat control, because a concert has no
+   use for one.
 5. **The setlist lives in the project** — save the project (Ctrl+S) once the programme is built, and the order and
    the skipped songs stay in the file.
 

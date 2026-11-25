@@ -60,6 +60,49 @@ test("a song tapped while the connection is down reaches REAPER when it is back"
     .toBe(Math.round(song.start));
 });
 
+test("a song chosen while REAPER reloads the project is held until the songs are back", async ({
+  page,
+  request,
+}) => {
+  const loadingUntil = Date.now() + 3000;
+  let commandsSentWhileLoading = 0;
+
+  // The phone loses REAPER. The setlist it already knows stays on screen, so the drummer can still choose a song —
+  // and that is exactly the press that used to be wiped by the load.
+  await goOffline(page);
+  const song = (await mockState(request)).regions[2];
+  await page.locator(`[data-region-id="${song.id}"]`).click();
+  await page.unroute(REAPER_REQUESTS);
+
+  // REAPER answers again before it has finished loading the project: the transport is there, the songs are not.
+  await page.route(REAPER_REQUESTS, (route) => {
+    const url = route.request().url();
+    if (Date.now() < loadingUntil) {
+      if (url.includes("SET/POS")) {
+        commandsSentWhileLoading += 1;
+        return route.fulfill({ body: "" });
+      }
+      if (url.includes("REGION")) {
+        return route.fulfill({
+          body: "TRANSPORT\t0\t0.000000\t0\t1.1.00\t1.1.00\n",
+        });
+      }
+    }
+    return route.continue();
+  });
+
+  // Long enough for the app to see an empty project and then to see the songs come back.
+  await page.waitForTimeout(4000);
+  await page.unroute(REAPER_REQUESTS);
+
+  await expect
+    .poll(async () => Math.round((await mockState(request)).position), {
+      timeout: 15_000,
+    })
+    .toBe(Math.round(song.start));
+  expect(commandsSentWhileLoading).toBe(0);
+});
+
 test("a play tapped while the connection is down is thrown away and reported", async ({
   page,
   request,

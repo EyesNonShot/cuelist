@@ -48,7 +48,7 @@ function TransportButton(p: {
 export function Playback() {
   const {
     data: { playState, repeat, recording, connected, commandLost },
-    actions: { play, stop, moveToRegion, toggleRepeat },
+    actions: { play, stop, moveToRegion },
   } = useReaper();
 
   const previous = usePreviousSong();
@@ -168,16 +168,16 @@ export function Playback() {
         </div>
 
         <div class="flex items-center justify-end gap-1.5 text-xs">
+          {/* Not a control: repeat has no place on stage. But if it is on in REAPER, the song will not stop at the end
+              of its region, and that is worth saying before it happens. */}
           <Show when={repeat()}>
-            <button
-              type="button"
-              onClick={toggleRepeat}
-              title={t("repeatOn")}
+            <span
+              data-repeat-on
               class="chip border-amber-500/60 bg-amber-500/15 text-amber-300"
             >
               <Icons.Repeat class="h-3.5 w-3.5" />
-              <span class="hidden sm:inline">{t("repeatOn")}</span>
-            </button>
+              {t("repeatOn")}
+            </span>
           </Show>
           <Show when={recording()}>
             <span class="chip border-red-500/60 bg-red-500/15 text-red-300">

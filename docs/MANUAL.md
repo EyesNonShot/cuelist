@@ -12,8 +12,9 @@ Step by step, with what to do when something goes wrong.
 - **Click and playback tracks** are ordinary project tracks. The app does not mix: levels, sends and routing stay
   yours.
 - **Stopping at the end of a song**: turn on *Preferences → Audio → Playback → Stop playback at end of loop if
-  repeat is disabled*. Only with that setting does REAPER stop by itself at the region boundary. Keep Repeat off
-  (if it is on, the app says so in red and offers to switch it off with one tap).
+  repeat is disabled*. Only with that setting does REAPER stop by itself at the region boundary. Keep Repeat off: with
+  it on the song loops for ever, and the app says so in amber on the panel. There is no repeat control in the app —
+  switch it off in REAPER.
 - **The setlist** (the order and the skipped songs) is written into the project as `PROJEXTSTATE → BANDUI/regions`.
   Save the project (Ctrl+S) once the programme for the evening is built so it stays in the file.
 
