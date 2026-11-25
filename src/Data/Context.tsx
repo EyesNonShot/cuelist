@@ -3,7 +3,6 @@ import {
   type Accessor,
   createComputed,
   createContext,
-  createMemo,
   createSignal,
   type JSX,
   onCleanup,
@@ -12,12 +11,11 @@ import {
 
 import { initializeClient } from "./ClientLoop";
 import { onReply } from "./ResponseParser";
+import { regionAt } from "./regionAt";
 import {
   type CurrentTime,
-  type Marker,
   PlayState,
   type Region,
-  type RegionsMarkers,
   type RegionsMeta,
 } from "./State";
 
@@ -31,16 +29,16 @@ interface Reaper {
     connected: Accessor<boolean>;
     regions: Accessor<Region[]>;
     regionMeta: Accessor<RegionsMeta>;
-    regionMarkers: Accessor<RegionsMarkers>;
   };
   actions: {
     subscribe(request: string, interval: number): () => void;
+    /** Jumps to a song without starting it: on stage the drummer prepares the next song, then presses play. */
     moveToRegion(region: Region): void;
-    moveToMarker(marker?: [Marker, Region]): void;
     toggleRepeat(): void;
     updateRegionMeta(meta: RegionsMeta): void;
+    /** Starts the song the cursor is in from its beginning. */
     play(): void;
-    pause(): void;
+    /** Stops and leaves the cursor at the start of that song, so the next press starts it over. */
     stop(): void;
   };
 }
@@ -54,16 +52,13 @@ const ReaperContext = createContext<Reaper>({
     connected: () => true,
     regions: () => [],
     regionMeta: () => ({}),
-    regionMarkers: () => ({}),
   },
   actions: {
     subscribe: () => () => {},
     moveToRegion: () => {},
-    moveToMarker: () => {},
     toggleRepeat: () => {},
     updateRegionMeta: () => {},
     play: () => {},
-    pause: () => {},
     stop: () => {},
   },
 });
@@ -137,27 +132,9 @@ export function ReaperProvider(p: ReaperProps) {
   const [regions, setRegions] = createSignal<Region[]>([], {
     equals: deepEqual,
   });
-  const [markers, setMarkers] = createSignal<Marker[]>([], {
-    equals: deepEqual,
-  });
 
   const [regionRawMeta, setRawRegionMeta] = createSignal<string>("");
   const [regionMeta, setRegionMeta] = createSignal<RegionsMeta>({});
-
-  const regionMarkers = createMemo<RegionsMarkers>(() =>
-    regions()
-      .map((region) => ({
-        id: region.id,
-        markers: markers().filter(
-          ({ startTime }) =>
-            startTime >= region.startTime && startTime <= region.endTime,
-        ),
-      }))
-      .reduce((acc, { id, markers }) => {
-        acc[id] = markers;
-        return acc;
-      }, {} as RegionsMarkers),
-  );
 
   createComputed(() => setRegionMeta(parseRegionMeta(regionRawMeta())));
 
@@ -169,7 +146,6 @@ export function ReaperProvider(p: ReaperProps) {
         setRecording,
         setCurrentTime,
         setRegions,
-        setMarkers,
         setRawRegionMeta,
       }),
     onStatus,
@@ -180,6 +156,9 @@ export function ReaperProvider(p: ReaperProps) {
     client.subscribe(sub.request, sub.interval);
   }
 
+  /** The song the transport is sitting in, which is what play and stop act on. */
+  const song = () => regionAt(regions(), currentTime().seconds);
+
   const context: Reaper = {
     data: {
       currentTime,
@@ -189,37 +168,33 @@ export function ReaperProvider(p: ReaperProps) {
       connected,
       regions,
       regionMeta,
-      regionMarkers,
     },
     actions: {
       subscribe: client.subscribe,
       play() {
-        client.run({ type: "Play" }, false);
-      },
-      pause() {
-        if (playState() === PlayState.Playing) {
-          client.run({ type: "Pause" }, false);
-        }
+        const current = song();
+        client.run(
+          current == null
+            ? { type: "Play" }
+            : {
+                type: "Play",
+                region: { start: current.startTime, end: current.endTime },
+              },
+          false,
+        );
       },
       stop() {
-        client.run({ type: "Stop" }, false);
+        const current = song();
+        client.run(
+          current == null
+            ? { type: "Stop" }
+            : { type: "Stop", rewindTo: current.startTime },
+          false,
+        );
       },
       moveToRegion(region) {
         client.run(
           { type: "Move", start: region.startTime, end: region.endTime },
-          false,
-        );
-      },
-      moveToMarker(markerAndRegion) {
-        if (markerAndRegion == null) return;
-        const [marker, region] = markerAndRegion;
-        client.run(
-          {
-            type: "Move",
-            pos: marker.startTime,
-            start: region.startTime,
-            end: region.endTime,
-          },
           false,
         );
       },

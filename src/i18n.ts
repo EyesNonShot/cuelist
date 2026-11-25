@@ -5,13 +5,11 @@ export type Lang = "ru" | "en";
 
 const ru = {
   // Transport
-  prev: "Предыдущая часть",
+  prev: "Предыдущая песня",
   play: "Играть",
-  pause: "Пауза",
   stop: "Стоп",
-  next: "Следующая часть",
+  next: "Следующая песня",
   noSong: "Песня не выбрана",
-  remaining: "осталось",
 
   // Warnings
   repeatOn: "В REAPER включён повтор — песня зациклится",
@@ -48,7 +46,6 @@ const ru = {
   about: "О программе",
   close: "Закрыть",
   version: "Версия",
-  buildDate: "Сборка",
   author: "Автор",
   contacts: "Связаться",
   site: "Сайт и инструкция",
@@ -67,13 +64,11 @@ const ru = {
 };
 
 const en: typeof ru = {
-  prev: "Previous part",
+  prev: "Previous song",
   play: "Play",
-  pause: "Pause",
   stop: "Stop",
-  next: "Next part",
+  next: "Next song",
   noSong: "No song selected",
-  remaining: "left",
 
   repeatOn: "Repeat is on in REAPER — the song will loop",
   recording: "REAPER is recording",
@@ -105,7 +100,6 @@ const en: typeof ru = {
   about: "About",
   close: "Close",
   version: "Version",
-  buildDate: "Built",
   author: "Author",
   contacts: "Get in touch",
   site: "Website and manual",

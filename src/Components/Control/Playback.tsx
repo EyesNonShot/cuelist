@@ -3,10 +3,9 @@ import { BRAND } from "../../brand";
 import { useReaper } from "../../Data/Context";
 import {
   textColor,
-  useCurrentMarker,
   useCurrentRegion,
-  useNextMarker,
-  usePreviousMarker,
+  useNextSong,
+  usePreviousSong,
   useRemainingTime,
 } from "../../Data/Selectors";
 import { PlayState } from "../../Data/State";
@@ -18,7 +17,7 @@ import { Icons } from "../UI/Icons";
 function TransportButton(p: {
   label: string;
   onClick: () => void;
-  action: "prev" | "playpause" | "stop" | "next";
+  action: "prev" | "playstop" | "next";
   disabled?: boolean;
   selected?: boolean;
   danger?: boolean;
@@ -43,17 +42,21 @@ function TransportButton(p: {
   );
 }
 
-/** What is playing now, how much is left in it, and the transport itself: the part that must never scroll away. */
+/**
+ * What is playing now, how much is left in it, and the transport itself: the part that must never scroll away.
+ *
+ * On stage there are three buttons and no pause: a song either plays to its end or is stopped and started over.
+ * Previous and next move between songs, not between parts of one song.
+ */
 export function Playback() {
   const {
     data: { playState, repeat, recording, connected },
-    actions: { play, pause, stop, moveToMarker, toggleRepeat },
+    actions: { play, stop, moveToRegion, toggleRepeat },
   } = useReaper();
 
-  const previous = usePreviousMarker();
-  const next = useNextMarker();
+  const previous = usePreviousSong();
+  const next = useNextSong();
   const region = useCurrentRegion();
-  const marker = useCurrentMarker();
   const remaining = useRemainingTime();
 
   const [aboutOpen, setAboutOpen] = createSignal(false);
@@ -102,39 +105,36 @@ export function Playback() {
             action="prev"
             label={t("prev")}
             disabled={previous() == null}
-            onClick={() => moveToMarker(previous())}
+            onClick={() => {
+              const song = previous();
+              if (song != null) moveToRegion(song);
+            }}
           >
             <Icons.Left class="h-8 w-8" />
           </TransportButton>
 
           <TransportButton
-            action="playpause"
-            label={playing() ? t("pause") : t("play")}
+            action="playstop"
+            label={playing() ? t("stop") : t("play")}
+            danger
             selected={playing()}
-            onClick={() => (playing() ? pause() : play())}
+            onClick={() => (playing() ? stop() : play())}
           >
             {playing() ? (
-              <Icons.Pause class="h-9 w-9" />
+              <Icons.Stop class="h-9 w-9" />
             ) : (
               <Icons.Play class="h-9 w-9" />
             )}
           </TransportButton>
 
           <TransportButton
-            action="stop"
-            label={t("stop")}
-            danger
-            selected={playState() === PlayState.Stopped}
-            onClick={stop}
-          >
-            <Icons.Stop class="h-9 w-9" />
-          </TransportButton>
-
-          <TransportButton
             action="next"
             label={t("next")}
             disabled={next() == null}
-            onClick={() => moveToMarker(next())}
+            onClick={() => {
+              const song = next();
+              if (song != null) moveToRegion(song);
+            }}
           >
             <Icons.Right class="h-8 w-8" />
           </TransportButton>
@@ -170,38 +170,23 @@ export function Playback() {
           </span>
         </div>
 
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="min-w-0 truncate text-gray-400">
-            <Show when={marker()}>
-              {(current) => (
-                <>
-                  <span class="rounded bg-red-700 px-1 text-white">
-                    {current().id}
-                  </span>
-                  {current().name !== "" && ` ${current().name}`}
-                </>
-              )}
-            </Show>
-          </span>
-
-          <div class="flex shrink-0 gap-1.5">
-            <Show when={repeat()}>
-              <button
-                type="button"
-                onClick={toggleRepeat}
-                title={t("repeatOn")}
-                class="chip border-amber-500/60 bg-amber-500/15 text-amber-300"
-              >
-                <Icons.Repeat class="h-3.5 w-3.5" />
-                <span class="hidden sm:inline">{t("repeatOn")}</span>
-              </button>
-            </Show>
-            <Show when={recording()}>
-              <span class="chip border-red-500/60 bg-red-500/15 text-red-300">
-                {t("recording")}
-              </span>
-            </Show>
-          </div>
+        <div class="flex items-center justify-end gap-1.5 text-xs">
+          <Show when={repeat()}>
+            <button
+              type="button"
+              onClick={toggleRepeat}
+              title={t("repeatOn")}
+              class="chip border-amber-500/60 bg-amber-500/15 text-amber-300"
+            >
+              <Icons.Repeat class="h-3.5 w-3.5" />
+              <span class="hidden sm:inline">{t("repeatOn")}</span>
+            </button>
+          </Show>
+          <Show when={recording()}>
+            <span class="chip border-red-500/60 bg-red-500/15 text-red-300">
+              {t("recording")}
+            </span>
+          </Show>
         </div>
       </div>
 

@@ -10,14 +10,12 @@ import {
 import { useReaper } from "../../Data/Context";
 import {
   type RegionWithMeta,
-  textColor,
   useCurrentRegion,
   useFilteredSortedRegions,
   useSortedRegions,
 } from "../../Data/Selectors";
 import {
   type CurrentTime,
-  type Marker,
   PlayState,
   type Region,
   type RegionsMeta,
@@ -84,15 +82,11 @@ function playStateClass(playState: PlayState): string {
   }
 }
 
-function markerPosition(region: Region, marker: Marker): number {
-  return progressPercent(region.startTime, region.endTime, marker.startTime);
-}
-
 /** The setlist as it is played: tap a song to jump to it, the current one fills up as it plays. */
 function RegionList(p: { regions: RegionWithMeta[]; query: string }) {
   const {
     actions: { moveToRegion },
-    data: { playState, currentTime, regionMarkers },
+    data: { playState, currentTime },
   } = useReaper();
 
   const currentRegion = useCurrentRegion();
@@ -144,27 +138,6 @@ function RegionList(p: { regions: RegionWithMeta[]; query: string }) {
                 }}
               />
             )}
-
-            <For each={regionMarkers()[region.id] ?? []}>
-              {(marker) => (
-                <div
-                  class="absolute top-0 bottom-0 border-l border-solid opacity-50"
-                  style={{
-                    left: `${markerPosition(region, marker)}%`,
-                    "border-color": marker.color,
-                  }}
-                >
-                  <div
-                    class={`absolute top-[-3px] rounded-br-md bg-red-600 px-1 text-xs ${textColor(
-                      marker.color,
-                    )}`}
-                    style={{ background: marker.color }}
-                  >
-                    {marker.id}
-                  </div>
-                </div>
-              )}
-            </For>
 
             {isCurrent(region) && (
               <SongProgress region={region} currentTime={currentTime()} />

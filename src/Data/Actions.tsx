@@ -1,18 +1,20 @@
 interface PlayAction {
   type: "Play";
-}
-
-interface PauseAction {
-  type: "Pause";
+  /**
+   * The song to start from its beginning. On stage a song either plays to the end or starts over, so pressing play
+   * always means "this song, from the top", and the time selection is set to the song so REAPER stops at its end.
+   */
+  region?: { start: number; end: number };
 }
 
 interface StopAction {
   type: "Stop";
+  /** Where to leave the cursor: REAPER's own stop returns it to where playback started, which may be mid-song. */
+  rewindTo?: number;
 }
 
 interface MoveAction {
   type: "Move";
-  pos?: number;
   start: number;
   end: number;
 }
@@ -28,7 +30,6 @@ interface SetRegionsMetaAction {
 
 export type Action =
   | PlayAction
-  | PauseAction
   | StopAction
   | MoveAction
   | ToggleRepeatAction
@@ -36,7 +37,8 @@ export type Action =
 
 /**
  * Collapses the actions queued between two flushes: a quick series of taps on the transport must send one command,
- * not a burst, and only the last jump matters.
+ * not a burst, and only the last jump matters. Play and stop are different kinds and both survive, in the order they
+ * were pressed, so the last thing the drummer asked for is the state the transport ends up in.
  */
 export function reduceActions(actions: Action[]): Action[] {
   const last = new Map<Action["type"], Action>();
@@ -45,7 +47,6 @@ export function reduceActions(actions: Action[]): Action[] {
   for (const action of actions) {
     switch (action.type) {
       case "Play":
-      case "Pause":
       case "Stop":
       case "Move":
       case "SetRegionsMeta":
@@ -60,29 +61,35 @@ export function reduceActions(actions: Action[]): Action[] {
   return [...last.values(), ...others];
 }
 
+/** Selects the song and puts the cursor at its start: the selection is what makes REAPER stop at the song's end. */
+function selectRegion({ start, end }: { start: number; end: number }): string {
+  return `SET/POS/${end};40626;SET/POS/${start};40625`;
+}
+
 export function actionsToCommands(actions: Action[]): string {
   const commands: string[] = [];
 
   for (const action of actions) {
     switch (action.type) {
       case "Play":
-        commands.push("1007;TRANSPORT");
-        break;
-      case "Pause":
-        commands.push("1008;TRANSPORT");
+        commands.push(
+          action.region == null
+            ? "1007;TRANSPORT"
+            : `${selectRegion(action.region)};1007;TRANSPORT`,
+        );
         break;
       case "Stop":
-        commands.push("40667;TRANSPORT");
+        commands.push(
+          action.rewindTo == null
+            ? "40667;TRANSPORT"
+            : `40667;SET/POS/${action.rewindTo};TRANSPORT`,
+        );
         break;
       case "ToggleRepeat":
         commands.push("1068;TRANSPORT");
         break;
       case "Move":
-        commands.push(
-          action.pos == null
-            ? `SET/POS/${action.end};40626;SET/POS/${action.start};40625;TRANSPORT`
-            : `SET/POS/${action.end};40626;SET/POS/${action.start};40625;SET/POS/${action.pos};TRANSPORT`,
-        );
+        commands.push(`${selectRegion(action)};TRANSPORT`);
         break;
       case "SetRegionsMeta":
         commands.push(`SET/PROJEXTSTATE/BANDUI/regions/${action.value}`);

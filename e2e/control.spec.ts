@@ -1,6 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { mockState, reaper, reset } from "./helpers";
 
+const playStop = 'nav [data-action="playstop"]';
+
 /** That a song is fully on screen and not behind the playback controls, once scrolling has settled. */
 async function expectVisible(page: Page, song: Locator) {
   await expect(song).toBeInViewport({ ratio: 1 });
@@ -13,20 +15,25 @@ async function expectVisible(page: Page, song: Locator) {
     .toBeGreaterThanOrEqual(0);
 }
 
+/** Waits until the app has noticed where the transport is, which is what play and stop act on. */
+async function expectCurrentSong(page: Page, name: string) {
+  await expect(page.locator("nav")).toContainText(name);
+}
+
 test.beforeEach(async ({ page, request }) => {
   await reset(request);
   await page.goto("/");
   await expect(page.locator("[data-region-id]")).toHaveCount(18);
 });
 
-test("the playback controls stay on screen while the setlist scrolls", async ({
+test("the three playback controls stay on screen while the setlist scrolls", async ({
   page,
 }) => {
   const scroller = page.locator(".overflow-y-scroll");
   await scroller.evaluate((e) => e.scrollTo(0, e.scrollHeight));
   expect(await scroller.evaluate((e) => e.scrollTop)).toBeGreaterThan(100);
 
-  for (const action of ["prev", "playpause", "stop", "next"]) {
+  for (const action of ["prev", "playstop", "next"]) {
     await expect(page.locator(`nav [data-action="${action}"]`)).toBeInViewport({
       ratio: 1,
     });
@@ -42,7 +49,6 @@ test("the list follows the current song", async ({ page, request }) => {
   );
   await expect(last).not.toBeInViewport();
 
-  // Playback reaches the last song, as if moved on from REAPER or by the region ending.
   const regions = (await mockState(request)).regions;
   const calm = regions[regions.length - 1];
   await reaper(request, `SET/POS/${calm.start + 1}`);
@@ -50,31 +56,73 @@ test("the list follows the current song", async ({ page, request }) => {
   await expect(last).toHaveClass(/selected/);
   await expectVisible(page, last);
 
-  // Back to the first one.
   await reaper(request, "SET/POS/1");
   const first = page.locator('[data-region-id="1"]');
   await expect(first).toHaveClass(/selected/);
   await expectVisible(page, first);
 });
 
-test("the transport plays, pauses and stops REAPER", async ({
+test("one button plays and stops REAPER", async ({ page, request }) => {
+  const button = page.locator(playStop);
+  await expect(button).not.toHaveClass(/is-selected/);
+
+  await button.click();
+  await expect
+    .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
+    .toBe(1);
+  await expect(button).toHaveClass(/is-selected/);
+
+  await button.click();
+  await expect
+    .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
+    .toBe(0);
+  await expect(button).not.toHaveClass(/is-selected/);
+});
+
+test("playing a song always starts it from the beginning", async ({
   page,
   request,
 }) => {
-  const play = page.locator('nav [data-action="playpause"]');
-  const stop = page.locator('nav [data-action="stop"]');
+  const song = (await mockState(request)).regions[1];
 
-  await play.click();
-  await expect.poll(async () => (await mockState(request)).playState).toBe(1);
+  // Somebody moved the cursor into the middle of the song at the desk.
+  await reaper(request, `SET/POS/${song.start + 30}`);
+  await expectCurrentSong(page, song.name);
 
-  await play.click();
-  await expect.poll(async () => (await mockState(request)).playState).toBe(2);
+  await page.locator(playStop).click();
 
-  await play.click();
-  await expect.poll(async () => (await mockState(request)).playState).toBe(1);
+  // A second of tolerance: the mock REAPER plays in real time.
+  await expect
+    .poll(async () => (await mockState(request)).position - song.start, {
+      timeout: 10_000,
+    })
+    .toBeLessThan(2);
+  await expect
+    .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
+    .toBe(1);
+});
 
-  await stop.click();
-  await expect.poll(async () => (await mockState(request)).playState).toBe(0);
+test("stopping leaves the cursor at the start of the song", async ({
+  page,
+  request,
+}) => {
+  const song = (await mockState(request)).regions[1];
+
+  // Playback is running, started from the middle of the song at the desk.
+  await reaper(request, `SET/POS/${song.start + 30};1007;TRANSPORT`);
+  await expectCurrentSong(page, song.name);
+  await expect(page.locator(playStop)).toHaveClass(/is-selected/);
+
+  await page.locator(playStop).click();
+
+  await expect
+    .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
+    .toBe(0);
+  await expect
+    .poll(async () => Math.round((await mockState(request)).position), {
+      timeout: 10_000,
+    })
+    .toBe(Math.round(song.start));
 });
 
 test("the current song and the time left are shown while playing", async ({
@@ -82,7 +130,7 @@ test("the current song and the time left are shown while playing", async ({
   request,
 }) => {
   await reaper(request, "SET/POS/1");
-  await page.locator('nav [data-action="playpause"]').click();
+  await page.locator(playStop).click();
 
   await expect(page.locator("nav")).toContainText("Summer");
   await expect(page.locator("nav")).toContainText(/-\d+:\d{2}/);
@@ -101,20 +149,27 @@ test("tapping a song moves the playback position to it", async ({
     .toBe(Math.round(target.start));
 });
 
-test("the previous and next buttons step through the parts of a song", async ({
-  page,
-  request,
-}) => {
-  const region = (await mockState(request)).regions[0];
-  await reaper(request, `SET/POS/${region.start + 1}`);
+test("previous and next move between songs", async ({ page, request }) => {
+  const regions = (await mockState(request)).regions;
+  const [first, second, third] = regions;
+
+  await page.locator(`[data-region-id="${first.id}"]`).click();
+  await expect
+    .poll(async () => Math.round((await mockState(request)).position))
+    .toBe(Math.round(first.start));
 
   await page.locator('nav [data-action="next"]').click();
   await expect
     .poll(async () => Math.round((await mockState(request)).position))
-    .toBeGreaterThan(Math.round(region.start + 1));
+    .toBe(Math.round(second.start));
+
+  await page.locator('nav [data-action="next"]').click();
+  await expect
+    .poll(async () => Math.round((await mockState(request)).position))
+    .toBe(Math.round(third.start));
 
   await page.locator('nav [data-action="prev"]').click();
   await expect
     .poll(async () => Math.round((await mockState(request)).position))
-    .toBe(Math.round(region.start));
+    .toBe(Math.round(second.start));
 });

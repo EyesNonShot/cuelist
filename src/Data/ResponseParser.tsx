@@ -1,4 +1,4 @@
-import { type CurrentTime, type Marker, PlayState, type Region } from "./State";
+import { type CurrentTime, PlayState, type Region } from "./State";
 
 interface Setters {
   setPlayState(state: PlayState): void;
@@ -6,7 +6,6 @@ interface Setters {
   setRepeat(repeat: boolean): void;
   setCurrentTime(time: CurrentTime): void;
   setRegions(regions: Region[]): void;
-  setMarkers(markers: Marker[]): void;
   setRawRegionMeta(meta: string): void;
 }
 
@@ -27,12 +26,10 @@ export function onReply(
     setRepeat,
     setCurrentTime,
     setRegions,
-    setMarkers,
     setRawRegionMeta,
   }: Setters,
 ) {
   let regionStrings: string[][] = [];
-  let markerStrings: string[][] = [];
 
   const lines = result.split("\n");
   for (const line of lines) {
@@ -86,27 +83,6 @@ export function onReply(
         );
 
         setRegions(newRegions);
-        break;
-      }
-      case "MARKER_LIST": {
-        markerStrings = [];
-        break;
-      }
-      case "MARKER": {
-        markerStrings.push(tokens);
-        break;
-      }
-      case "MARKER_LIST_END": {
-        const newMarkers = markerStrings.map(
-          ([_cmd, name, id, startTime, color]) => ({
-            name,
-            id: Number.parseInt(id, 10),
-            startTime: Number.parseFloat(startTime),
-            color: color === "0" ? undefined : colorToRgba(color),
-          }),
-        );
-
-        setMarkers(newMarkers);
         break;
       }
       case "PROJEXTSTATE": {

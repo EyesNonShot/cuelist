@@ -44,7 +44,7 @@ test("a tap made while the connection is down still reaches REAPER", async ({
     { timeout: 10_000 },
   );
 
-  await page.locator('nav [data-action="playpause"]').click();
+  await page.locator('nav [data-action="playstop"]').click();
   await page.waitForTimeout(300);
 
   await page.unroute(REAPER_REQUESTS);
@@ -72,7 +72,7 @@ test("the transport keeps working after a connection loss", async ({
     { timeout: 10_000 },
   );
 
-  await page.locator('nav [data-action="playpause"]').click();
+  await page.locator('nav [data-action="playstop"]').click();
   await expect
     .poll(async () => (await mockState(request)).playState, {
       timeout: 10_000,

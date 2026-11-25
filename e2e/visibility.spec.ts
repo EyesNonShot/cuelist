@@ -82,7 +82,7 @@ test("the transport still works after the app was hidden", async ({
   await page.waitForTimeout(1500);
   await setVisibility(page, "visible");
 
-  await page.locator('nav [data-action="playpause"]').click();
+  await page.locator('nav [data-action="playstop"]').click();
   await expect
     .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
     .toBe(1);
@@ -96,7 +96,7 @@ test("a tap made while hidden still reaches REAPER", async ({
   await page.waitForTimeout(300);
 
   // The page can be hidden while a command is still queued, and it must still go out.
-  await page.locator('nav [data-action="playpause"]').click();
+  await page.locator('nav [data-action="playstop"]').click();
   await expect
     .poll(async () => (await mockState(request)).playState, { timeout: 10_000 })
     .toBe(1);

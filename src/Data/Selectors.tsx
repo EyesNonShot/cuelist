@@ -1,11 +1,10 @@
 import { createMemo } from "solid-js";
 import { useReaper } from "./Context";
+import { regionAt } from "./regionAt";
 import {
-  type NavigationMarker,
   PlayState,
   type Region,
   type RegionMeta,
-  type RegionsMarkers,
   type RegionsMeta,
 } from "./State";
 
@@ -29,6 +28,7 @@ function prepareRegions(
   return result;
 }
 
+/** Every song in the project, in setlist order, skipped ones included: the editor needs those too. */
 export function useSortedRegions() {
   const {
     data: { regions, regionMeta },
@@ -36,6 +36,7 @@ export function useSortedRegions() {
   return createMemo(() => prepareRegions(regions(), regionMeta()));
 }
 
+/** Only the songs that are played, in setlist order: this is the list the drummer sees. */
 export function useFilteredSortedRegions() {
   const sortedRegions = useSortedRegions();
 
@@ -47,15 +48,7 @@ export function useCurrentRegion() {
     data: { currentTime, regions },
   } = useReaper();
 
-  return createMemo(() => {
-    const t = currentTime().seconds;
-
-    return regions().find(
-      (r) =>
-        Math.max(t, 0) >= Math.floor(r.startTime) &&
-        Math.max(t, 0) <= Math.ceil(r.endTime),
-    );
-  });
+  return createMemo(() => regionAt(regions(), currentTime().seconds));
 }
 
 /** Seconds left in the current song, or undefined when the transport is stopped outside a song. */
@@ -76,157 +69,31 @@ export function useRemainingTime() {
   });
 }
 
-function hasStartMarker(region: Region, markers: RegionsMarkers): boolean {
-  const firstMarker = (markers[region.id] ?? [])[0];
-
-  if (firstMarker == null) {
-    return false;
-  }
-
-  return Math.abs(region.startTime - firstMarker.startTime) < 0.01;
-}
-
-export function useNavigationMarkers() {
-  const {
-    data: { regionMarkers },
-  } = useReaper();
-
-  const regions = useFilteredSortedRegions();
-
-  return createMemo<Record<number, NavigationMarker[]>>(() => {
-    const markers = regionMarkers();
-    const navigationMarkers: Record<number, NavigationMarker[]> = {};
-
-    // iterate over regions
-    for (const region of regions()) {
-      const realMarkers: NavigationMarker[] = (markers[region.id] ?? []).map(
-        (marker) => ({
-          ...marker,
-          kind: "marker",
-        }),
-      );
-
-      if (hasStartMarker(region, markers)) {
-        navigationMarkers[region.id] = realMarkers;
-      } else {
-        navigationMarkers[region.id] = [
-          {
-            kind: "regionStart",
-            id: region.id,
-            startTime: region.startTime,
-            name: region.name,
-            color: region.color,
-          },
-          ...realMarkers,
-        ];
-      }
-    }
-
-    return navigationMarkers;
-  });
-}
-
-export function usePreviousMarker() {
-  const currentRegion = useCurrentRegion();
-  const allRegions = useFilteredSortedRegions();
-  const navigationMarkers = useNavigationMarkers();
-  const {
-    data: { currentTime },
-  } = useReaper();
-
-  return createMemo<[NavigationMarker, Region] | undefined>(() => {
-    const current = currentRegion();
-    const markers = navigationMarkers();
-    const regions = allRegions();
-    const now = currentTime().seconds;
-
-    if (current == null) {
-      return undefined;
-    }
-
-    const previousMarkerInRegion = (markers[current.id] ?? []).findLast(
-      (m) => now - m.startTime > 0.1,
-    );
-
-    if (previousMarkerInRegion != null) {
-      return [previousMarkerInRegion, current];
-    }
-
-    const previous = regions[regions.findIndex((r) => r.id === current.id) - 1];
-    const lastMarkerInPreviousRegion = (markers[previous?.id] ?? []).slice(
-      -1,
-    )[0];
-
-    if (lastMarkerInPreviousRegion == null) {
-      return undefined;
-    }
-
-    return [lastMarkerInPreviousRegion, previous];
-  });
-}
-
-export function useCurrentMarker() {
-  const currentRegion = useCurrentRegion();
-  const {
-    data: { currentTime, regionMarkers },
-  } = useReaper();
+/**
+ * The song before and after the current one. With the cursor outside every song the next one is the first of the
+ * setlist, so the drummer can always get back into the programme.
+ */
+export function usePreviousSong() {
+  const current = useCurrentRegion();
+  const songs = useFilteredSortedRegions();
 
   return createMemo(() => {
-    const current = currentRegion();
-    const markers = regionMarkers();
-    const now = currentTime().seconds;
+    const list = songs();
+    const index = list.findIndex((song) => song.id === current()?.id);
 
-    if (current == null) {
-      return undefined;
-    }
-
-    const previousMarkerInRegion = (markers[current.id] ?? []).findLast(
-      (m) => now - m.startTime > -0.001,
-    );
-
-    return previousMarkerInRegion;
+    return index > 0 ? list[index - 1] : undefined;
   });
 }
 
-export function useNextMarker() {
-  const currentRegion = useCurrentRegion();
-  const allRegions = useFilteredSortedRegions();
-  const navigationMarkers = useNavigationMarkers();
-  const {
-    data: { currentTime },
-  } = useReaper();
+export function useNextSong() {
+  const current = useCurrentRegion();
+  const songs = useFilteredSortedRegions();
 
-  return createMemo<[NavigationMarker, Region] | undefined>(() => {
-    const current = currentRegion();
-    const markers = navigationMarkers();
-    const regions = allRegions();
-    const now = currentTime().seconds;
+  return createMemo(() => {
+    const list = songs();
+    const index = list.findIndex((song) => song.id === current()?.id);
 
-    if (current == null) {
-      return undefined;
-    }
-
-    const nextMarkerInRegion = (markers[current.id] ?? []).find(
-      (m) => m.startTime - now > 0.01,
-    );
-
-    if (nextMarkerInRegion != null) {
-      return [nextMarkerInRegion, current];
-    }
-
-    const currentIndex = regions.findIndex((r) => r.id === current.id);
-    if (currentIndex < 0) {
-      return undefined;
-    }
-
-    const next = regions[currentIndex + 1];
-    const firstMarkerInNextRegion = (markers[next?.id] ?? [])[0];
-
-    if (firstMarkerInNextRegion == null) {
-      return undefined;
-    }
-
-    return [firstMarkerInNextRegion, next];
+    return index < list.length - 1 ? list[index + 1] : undefined;
   });
 }
 

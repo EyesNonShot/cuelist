@@ -5,10 +5,11 @@ import { ReaperProvider } from "./Data/Context";
 import { keepScreenAwake } from "./wakelock";
 
 // The transport is asked about ten times a second so the progress bar and the time left move smoothly; the songs
-// and the setlist change rarely, so once every four seconds is enough.
+// and the setlist change rarely, so once every four seconds is enough. Markers are not asked for at all: on stage
+// only whole songs matter.
 const SUBSCRIPTIONS = [
   { request: "TRANSPORT", interval: 100 },
-  { request: "REGION;MARKER", interval: 4000 },
+  { request: "REGION", interval: 4000 },
   { request: "GET/PROJEXTSTATE/BANDUI/regions", interval: 4000 },
 ];
 
