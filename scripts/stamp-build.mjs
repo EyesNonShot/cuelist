@@ -3,7 +3,7 @@
 //
 // It also makes the single file installable on a phone home screen: the icons and the web app manifest are inlined
 // as data: URLs, so copying one file to REAPER's web root is enough. The same manifest and icons are also written
-// next to the build as separate files (`dist/playback-control.webmanifest`, `dist/icons/*.png`) for a deployment
+// next to the build as separate files (`dist/cuelist.webmanifest`, `dist/icons/*.png`) for a deployment
 // that can serve them, which is what Chrome prefers for a full install. Run by `npm run build`.
 
 import { readFileSync, statSync, writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ const root = new URL("../", import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
 const brand = JSON.parse(readFileSync(new URL("brand.json", root), "utf8"));
 
-const file = brand.fileName ?? "playback-control.html";
+const file = brand.fileName ?? "cuelist.html";
 const dist = fileURLToPath(new URL("dist/index.html", root));
 const target = fileURLToPath(new URL(`dist/${file}`, root));
 
@@ -99,7 +99,7 @@ writeFileSync(target, html, "utf8");
 // The same manifest as a real file, for a deployment that serves the whole build folder: Chrome then knows the
 // exact page to open, which the inline manifest can only guess at.
 writeFileSync(
-  fileURLToPath(new URL("dist/playback-control.webmanifest", root)),
+  fileURLToPath(new URL("dist/cuelist.webmanifest", root)),
   `${JSON.stringify(
     {
       ...COMMON,

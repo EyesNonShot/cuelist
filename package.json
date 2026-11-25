@@ -1,5 +1,5 @@
 {
-  "name": "playback-control",
+  "name": "cuelist",
   "version": "3.0.0",
   "description": "Control REAPER playback and the setlist from a phone browser",
   "type": "module",

@@ -56,6 +56,6 @@ jobs:
           npm run build
           node scripts/pack-release.mjs "${tag#v}"
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes \
-            "dist/playback-control-${tag#v}.zip" dist/SHA256SUMS \
-            dist/playback-control.html dist/playback-control.webmanifest \
+            "dist/cuelist-${tag#v}.zip" dist/SHA256SUMS \
+            dist/cuelist.html dist/cuelist.webmanifest \
             docs/MANUAL.ru.md templates/Playback-Template.RPP LICENSE

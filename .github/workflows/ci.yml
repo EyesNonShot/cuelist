@@ -38,8 +38,8 @@ jobs:
         with:
           name: dist
           path: |
-            dist/playback-control.html
-            dist/playback-control.webmanifest
+            dist/cuelist.html
+            dist/cuelist.webmanifest
             dist/icons
             docs/MANUAL.ru.md
             templates/Playback-Template.RPP

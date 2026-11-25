@@ -24,9 +24,9 @@ Step by step, with what to do when something goes wrong.
 
 1. **Enable the web interface**: *Preferences → Control/OSC/web → Add → Web browser interface (HTTP)*, port `8080`.
    Clear the ticks from other control surfaces you do not use.
-2. **Put the file** `playback-control.html` into REAPER's web root: *Options → Show REAPER resource path*, folder
+2. **Put the file** `cuelist.html` into REAPER's web root: *Options → Show REAPER resource path*, folder
    `reaper_www_root`.
-3. **Make it the default page**: set "Default HTML file" to `playback-control.html` in the web interface settings.
+3. **Make it the default page**: set "Default HTML file" to `cuelist.html` in the web interface settings.
    The address then becomes short: `http://192.168.x.x:8080/`.
 4. **Find the laptop's IP**: `ipconfig` (Windows), `ifconfig` or `ip addr` (macOS, Linux). For stability, reserve it
    in the router or set up a hotspot with a fixed address.
@@ -86,7 +86,7 @@ Step by step, with what to do when something goes wrong.
 
 ## 7. Updating the app
 
-Replace `playback-control.html` in REAPER's web root with the new file — nothing else to do. Projects and setlists are
+Replace `cuelist.html` in REAPER's web root with the new file — nothing else to do. Projects and setlists are
 untouched. To go back to an earlier version, keep the old file under another name: REAPER serves both.
 
 ## 8. What the app does not do

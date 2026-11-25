@@ -1,4 +1,4 @@
-# Playback Control — run REAPER's playback from a phone on stage
+# CueList — run REAPER's playback from a phone on stage
 
 [Русская версия](README.ru.md)
 
@@ -43,17 +43,17 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
 
 ## Install
 
-1. Take `playback-control.html` from the [latest release](../../releases/latest) (or build it yourself).
+1. Take `cuelist.html` from the [latest release](../../releases/latest) (or build it yourself).
 2. Put the file into REAPER's web root: in REAPER **Options → Show REAPER resource path**, folder
    `reaper_www_root`.
 3. Enable the web interface: **Preferences → Control/OSC/web → Add → Web browser interface (HTTP)**, port `8080`.
-   Setting "Default HTML file" to `playback-control.html` gives a shorter address.
-4. On the phone open `http://<laptop IP>:8080/playback-control.html` and add the page to the home screen
+   Setting "Default HTML file" to `cuelist.html` gives a shorter address.
+4. On the phone open `http://<laptop IP>:8080/cuelist.html` and add the page to the home screen
    (iOS: Share → Add to Home Screen; Chrome: menu ⋮ → Add to Home screen).
 
 The laptop IP is in `ipconfig` (Windows) or `ifconfig`/`ip addr` (macOS, Linux).
 
-The release also contains `playback-control.webmanifest` and an `icons/` folder for deployments that serve the whole
+The release also contains `cuelist.webmanifest` and an `icons/` folder for deployments that serve the whole
 folder and want a full install with Chrome.
 
 ## REAPER project layout
@@ -102,7 +102,7 @@ npm run dev:mock      # against the built-in mock REAPER, no REAPER needed
 npm run tsc           # types
 npm run check         # lint and formatting (biome)
 npm run test:e2e      # 36 end-to-end tests in a browser: transport, setlist, search, connection loss
-npm run build         # dist/playback-control.html — one file, plus manifest and icons
+npm run build         # dist/cuelist.html — one file, plus manifest and icons
 npm run check:pwa     # asks Chrome whether the built file can be installed
 npm run release:pack  # zip with everything and SHA256SUMS for a release
 npm run site          # builds the landing page from brand.json into site/

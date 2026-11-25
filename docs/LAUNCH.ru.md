@@ -76,7 +76,7 @@
 > Existing solutions either need an app on the phone (Android only) or a REAPER extension. So I built a single HTML
 > file that talks to REAPER's own web interface over Wi-Fi:
 >
-> - put `playback-control.html` into `reaper_www_root`, enable the web interface, open the page on the phone;
+> - put `cuelist.html` into `reaper_www_root`, enable the web interface, open the page on the phone;
 > - play and stop on one key, previous and next song, jump to any song;
 > - the setlist is built from the project's regions, the order and the skipped songs are stored in the project
 >   state `BANDUI/regions` (the same key BandControl uses, so the two read each other's setlists);

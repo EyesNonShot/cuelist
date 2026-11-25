@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
-const entry = "playback-control.html";
+const entry = "cuelist.html";
 
 const candidates = [
   process.env.PLAYWRIGHT_CHROMIUM,

@@ -1,4 +1,4 @@
-# Playback Control — плейбэки для концерта с телефона
+# CueList — плейбэки для концерта с телефона
 
 [English version](README.md)
 
@@ -43,16 +43,16 @@
 
 ## Установка
 
-1. Взять `playback-control.html` из [последнего релиза](../../releases/latest) (или собрать самому).
+1. Взять `cuelist.html` из [последнего релиза](../../releases/latest) (или собрать самому).
 2. Положить файл в web-корень REAPER: в REAPER **Options → Show REAPER resource path** → папка `reaper_www_root`.
 3. Включить web-интерфейс: **Preferences → Control/OSC/web → Add → Web browser interface (HTTP)**, порт `8080`.
-   Если указать в поле «Default HTML file» имя `playback-control.html`, адрес будет короче.
-4. На телефоне открыть `http://<IP-ноутбука>:8080/playback-control.html` и добавить страницу на домашний экран
+   Если указать в поле «Default HTML file» имя `cuelist.html`, адрес будет короче.
+4. На телефоне открыть `http://<IP-ноутбука>:8080/cuelist.html` и добавить страницу на домашний экран
    (iOS: «Поделиться» → «На экран „Домой“»; Chrome: меню ⋮ → «Добавить на главный экран»).
 
 IP ноутбука: `ipconfig` в Windows или `ifconfig`/`ip addr` в macOS и Linux.
 
-В релизе рядом лежат `playback-control.webmanifest` и папка `icons/` — они нужны тем, кто раздаёт всю папку целиком
+В релизе рядом лежат `cuelist.webmanifest` и папка `icons/` — они нужны тем, кто раздаёт всю папку целиком
 и хочет полноценную установку в Chrome.
 
 ## Как готовить проект в REAPER
@@ -101,7 +101,7 @@ npm run dev:mock      # против встроенного mock-REAPER, жив�
 npm run tsc           # проверка типов
 npm run check         # линтер и форматирование (biome)
 npm run test:e2e      # 36 end-to-end тестов: транспорт, сетлист, поиск, потеря связи, фон
-npm run build         # сборка: dist/playback-control.html одним файлом, плюс манифест и иконки
+npm run build         # сборка: dist/cuelist.html одним файлом, плюс манифест и иконки
 npm run check:pwa     # спрашивает у Chrome, ставится ли собранный файл на домашний экран
 npm run release:pack  # архив со всем содержимым релиза и SHA256SUMS
 npm run site          # собирает лендинг из brand.json в site/

@@ -1,6 +1,6 @@
 {
-  "name": "Playback Control",
-  "fileName": "playback-control.html",
+  "name": "CueList",
+  "fileName": "cuelist.html",
   "description": "Control REAPER playback and the setlist from a phone browser",
   "author": {
     "name": "ALEX",
@@ -8,7 +8,7 @@
     "email": ""
   },
   "links": {
-    "site": "",
+    "site": "https://cuelist.ru",
     "telegram": "",
     "github": "",
     "donate": ""

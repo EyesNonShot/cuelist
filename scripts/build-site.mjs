@@ -19,8 +19,8 @@ const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
 const brand = JSON.parse(readFileSync(new URL("brand.json", root), "utf8"));
 
 const site = fileURLToPath(new URL("site/", root));
-const html = brand.fileName ?? "playback-control.html";
-const zip = `playback-control-${pkg.version}.zip`;
+const html = brand.fileName ?? "cuelist.html";
+const zip = `cuelist-${pkg.version}.zip`;
 const checksums = "SHA256SUMS";
 
 const values = {

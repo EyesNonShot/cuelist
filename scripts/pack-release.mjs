@@ -25,14 +25,12 @@ const version = process.argv[2] ?? pkg.version;
 
 const dist = fileURLToPath(new URL("dist/", root));
 const target = fileURLToPath(new URL("dist/release/", root));
-const html = brand.fileName ?? "playback-control.html";
-const zip = fileURLToPath(
-  new URL(`dist/playback-control-${version}.zip`, root),
-);
+const html = brand.fileName ?? "cuelist.html";
+const zip = fileURLToPath(new URL(`dist/cuelist-${version}.zip`, root));
 
 const files = [
   [`dist/${html}`, html],
-  ["dist/playback-control.webmanifest", "playback-control.webmanifest"],
+  ["dist/cuelist.webmanifest", "cuelist.webmanifest"],
   ["public/icons/icon-192.png", "icons/icon-192.png"],
   ["public/icons/icon-512.png", "icons/icon-512.png"],
   ["public/icons/icon-180.png", "icons/icon-180.png"],
@@ -69,7 +67,7 @@ const sha256 = (path) =>
 
 const sums = [
   [html, `${target}${html}`],
-  [`playback-control-${version}.zip`, zip],
+  [`cuelist-${version}.zip`, zip],
 ]
   .map(([name, path]) => `${sha256(path)}  ${name}`)
   .join("\n");
@@ -84,7 +82,7 @@ const list = execFileSync("tar", ["-t", "-f", zip], { encoding: "utf8" })
   .sort();
 
 console.log(
-  `dist/playback-control-${version}.zip  ${(statSync(zip).size / 1024).toFixed(0)} KB`,
+  `dist/cuelist-${version}.zip  ${(statSync(zip).size / 1024).toFixed(0)} KB`,
 );
 for (const name of list) {
   console.log(`  ${name}`);
