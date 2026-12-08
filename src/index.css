@@ -290,7 +290,8 @@
      — so it is set where the longest name in a setlist still fits a phone.
    
      Medium rather than regular, because a glowing line on dark glass reads thinner than it is; and the word gap is
-     pulled in by a twelfth of the size, which ALEX asked for once he had seen this face's own space. */
+     pulled in by a sixth of the size, which ALEX asked for twice after seeing this face's own space — it was a twelfth
+     and that was not enough. */
   .lcd-name {
     display: block;
     overflow: hidden;
@@ -306,7 +307,7 @@
     text-overflow: ellipsis;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
     white-space: nowrap;
-    word-spacing: -0.08em;
+    word-spacing: -0.16em;
   }
 
   .lcd-name.is-empty {
