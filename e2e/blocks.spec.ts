@@ -39,12 +39,18 @@ test("a song marked in the editor opens a block, and the project remembers it", 
   // A block with no name of its own is shown under its number, over the song that opens it.
   const header = page.locator("[data-block-header]");
   await expect(header).toHaveCount(1);
-  await expect(header).toContainText("Block 1");
+
+  // In the editor the name sits in a field, so a block with no name of its own shows its number as the placeholder:
+  // what a person reads on screen either way.
+  await expect(header.locator("[data-block-name]")).toHaveAttribute(
+    "placeholder",
+    "Block 1",
+  );
   await expect(header).toHaveAttribute("data-block-header", "5");
   await expect.poll(() => blockStarts(request)).toBe("5");
 });
 
-test("the block name is kept next to the song that opens it", async ({
+test("the block name is written above the song that opens it", async ({
   page,
   request,
 }) => {
@@ -53,12 +59,18 @@ test("the block name is kept next to the song that opens it", async ({
     .locator('[data-region-id="5"] [data-action="block-start"]')
     .click();
 
-  await page.locator('[data-block-name="5"]').fill("Первое отделение");
-  await page.locator('[data-block-name="5"]').blur();
+  // The name belongs to the header, and the header stands over the song it names: under the song it read as part of
+  // the song and confused ALEX.
+  const field = page.locator('[data-block-header="5"] [data-block-name="5"]');
+  await expect(field).toBeVisible();
+  const fieldBox = await field.boundingBox();
+  const songBox = await page.locator('[data-region-id="5"]').boundingBox();
+  expect(fieldBox!.y).toBeLessThan(songBox!.y);
 
-  await expect(page.locator("[data-block-header]")).toContainText(
-    "Первое отделение",
-  );
+  await field.fill("Первое отделение");
+  await field.blur();
+
+  await expect(field).toHaveValue("Первое отделение");
   await expect.poll(() => blockNames(request)).toBe("5=Первое отделение");
 
   // The blocks travel in the project: after a reload the app reads them back.
@@ -132,7 +144,7 @@ test("switching off the song that opens a block hands the block to the next song
     "data-block-header",
     "6",
   );
-  await expect(page.locator("[data-block-header]")).toContainText(
+  await expect(page.locator('[data-block-name="6"]')).toHaveValue(
     "Первое отделение",
   );
   await expect.poll(() => blockStarts(request)).toBe("6");

@@ -96,8 +96,14 @@ function playStateClass(playState: PlayState): string {
 /**
  * A block of the programme, as a line across the list. It is decoration on purpose: the drummer reads it, and it
  * does nothing when tapped — moving the cursor is what the songs are for.
+ *
+ * The editor shows the same line, with the name field in place of the title: the name then sits above the block it
+ * names, exactly where the header stands on stage. Under the song it read as part of the song.
  */
-function BlockHeader(p: { block: SetlistBlock }) {
+function BlockHeader(p: {
+  block: SetlistBlock;
+  rename?: (name: string) => void;
+}) {
   const timing = useTiming();
   const length = () => timing().blocks.get(p.block.regionId)?.seconds;
 
@@ -107,19 +113,37 @@ function BlockHeader(p: { block: SetlistBlock }) {
       class="mt-3 mb-0.5 flex items-center gap-2"
     >
       <span class="h-px grow bg-gray-600" />
-      <span
-        class="shrink-0 font-semibold text-gray-300 text-xs tracking-wide"
-        title={`${t("blockStart")}: ${blockTitle(p.block)}`}
+      <Show
+        when={p.rename}
+        fallback={
+          <span
+            class="shrink-0 font-semibold text-gray-300 text-xs tracking-wide"
+            title={`${t("blockStart")}: ${blockTitle(p.block)}`}
+          >
+            {blockTitle(p.block)}
+          </span>
+        }
       >
-        {blockTitle(p.block)}
-        <Show when={length()}>
-          {(seconds) => (
-            <span class="ml-2 font-normal text-gray-500">
-              {formatDuration(seconds())}
-            </span>
-          )}
-        </Show>
-      </span>
+        {(rename) => (
+          <input
+            type="text"
+            data-block-name={p.block.regionId}
+            aria-label={t("blockStart")}
+            title={`${t("blockStart")}: ${blockTitle(p.block)}`}
+            class="shrink-0 rounded-md border border-gray-600 bg-gray-700 px-2 py-0.5 text-center font-semibold text-gray-100 text-xs placeholder-gray-500"
+            placeholder={`${t("blockDefaultName")} ${p.block.index}`}
+            value={p.block.name}
+            onChange={(event) => rename()(event.currentTarget.value)}
+          />
+        )}
+      </Show>
+      <Show when={length()}>
+        {(seconds) => (
+          <span class="shrink-0 font-normal text-gray-500 text-xs">
+            {formatDuration(seconds())}
+          </span>
+        )}
+      </Show>
       <span class="h-px grow bg-gray-600" />
     </div>
   );
@@ -436,7 +460,12 @@ function RegionEditor(p: {
           return (
             <div class="flex flex-col">
               <Show when={block}>
-                {(open) => <BlockHeader block={open()} />}
+                {(open) => (
+                  <BlockHeader
+                    block={open()}
+                    rename={(name) => renameBlock(region.id, name)}
+                  />
+                )}
               </Show>
 
               <div
@@ -502,21 +531,6 @@ function RegionEditor(p: {
                   {t("blockDefaultName")}
                 </button>
               </div>
-
-              <Show when={block}>
-                {(open) => (
-                  <input
-                    type="text"
-                    data-block-name={region.id}
-                    class="mb-1 ml-1 rounded-md border border-gray-600 bg-gray-700 px-2 py-1 text-sm text-gray-100 placeholder-gray-500"
-                    placeholder={`${t("blockDefaultName")} ${open().index}`}
-                    value={open().name}
-                    onChange={(event) =>
-                      renameBlock(region.id, event.currentTarget.value)
-                    }
-                  />
-                )}
-              </Show>
             </div>
           );
         }}

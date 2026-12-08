@@ -58,7 +58,8 @@ split into two blocks of four and six, with no markers inside the songs.
    of the programme. Tapping a song again takes it out of the programme, and the arrows fine-tune the order. The search
    box by name or number appears with the editor; switch the editor off and it goes away, along with any filter, so
    that no song can hide on stage. The search box is only a way of looking: "select all" and "reset all" mean the whole
-   programme, whatever is typed in it.
+   programme, whatever is typed in it. A block is marked with the "Block" button beside a song: a header appears above
+   it, and the name of the block is typed there, in the header.
 3. If the show has parts, mark the song each one begins with using the **Block** button. The list then shows a header
    over that song and "End of block" on the last song of the block; the name (Block 1 by default) is typed right under
    the song. The same headers say how long it all runs: the setlist header reads "12 songs · 34:20" and every block
