@@ -240,9 +240,10 @@
    * nothing else competes with it.
    */
   /*
-   * Room for the panel to be a screen rather than a strip: ALEX asked for it twice as tall, with the height shared
-   * between everything on it rather than handed to one line. So the name and the time are the same size, and the name
-   * gets a box two lines deep — a long name wraps instead of ending in an ellipsis, which is more of it, not less.
+   * Room for the panel to be a screen rather than a strip. ALEX asked for it taller, then asked for a little less:
+   * it is 96 pixels against the 54 it began at, with the height shared between everything on it rather than handed to
+   * one line. The line height came down rather than the font, because the font cannot: on a dot matrix face the only
+   * sizes that keep whole dots are sixteen and twenty-four pixels, and sixteen is a step too far down.
    */
   .lcd {
     position: relative;
@@ -252,8 +253,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    min-height: 7rem;
-    padding: 0.75rem 0.5rem;
+    min-height: 6rem;
+    padding: 0.375rem 0.5rem;
     border-radius: 0.5rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(8, 16, 28, 0.85);
@@ -304,13 +305,13 @@
     align-items: center;
     justify-content: center;
     max-width: 100%;
-    min-height: 3.5rem;
-    max-height: 3.5rem;
+    min-height: 3.25rem;
+    max-height: 3.25rem;
     padding: 0 0.25rem;
     font-family: "LCD Dot", ui-monospace, monospace;
     font-size: 1.5rem;
     font-weight: 400;
-    line-height: 1.75rem;
+    line-height: 1.625rem;
     color: rgba(134, 239, 172, 0.95);
     text-align: center;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
@@ -326,11 +327,11 @@
    * read in one glance, and one line shouting louder than the other only made the screen lopsided.
    */
   .lcd-time {
-    min-height: 1.75rem;
+    min-height: 1.625rem;
     font-family: "LCD Dot", ui-monospace, monospace;
     font-size: 1.5rem;
     font-weight: 400;
-    line-height: 1.75rem;
+    line-height: 1.625rem;
     color: rgba(134, 239, 172, 0.9);
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.22);
