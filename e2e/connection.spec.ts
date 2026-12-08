@@ -27,6 +27,34 @@ async function goOffline(page: Page) {
   );
 }
 
+test("the state is named both ways and sits on the centre line", async ({
+  page,
+}) => {
+  const status = page.locator("[data-status]");
+  await expect(status).toContainText("online");
+
+  // Centred with the transport and the screen below it, not hugging the left edge: ALEX saw it off the line before it
+  // was measured, and a state 154 pixels off the centre of everything else reads as a mistake.
+  const centres = await page.evaluate(() => {
+    const centre = (element: Element | null) => {
+      if (!element) {
+        return null;
+      }
+      const box = element.getBoundingClientRect();
+      return Math.round((box.left + box.right) / 2);
+    };
+    return {
+      status: centre(document.querySelector("[data-status]")),
+      play: centre(document.querySelector('[data-action="playstop"]')),
+      screen: centre(document.querySelector(".lcd")),
+    };
+  });
+
+  expect(centres.status).not.toBeNull();
+  expect(centres.status).toBe(centres.play);
+  expect(centres.status).toBe(centres.screen);
+});
+
 test("a lost connection is reported and comes back by itself", async ({
   page,
 }) => {

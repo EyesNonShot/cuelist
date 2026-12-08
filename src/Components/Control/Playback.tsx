@@ -79,9 +79,12 @@ export function Playback() {
   return (
     <nav class="z-20 w-full shrink-0 border-b border-gray-700 bg-gray-800">
       <div class="mx-auto flex w-full max-w-md flex-col gap-1.5 p-2">
-        <div class="flex items-center justify-between gap-2">
-          {/* Just the state of the connection: a dot, and the word when it is down. The product name stood here and
-              read as part of the status — "offline CueList" — so it left; the working screen is for the song. */}
+        {/* The state sits on the app's centre line, where the transport and the screen below it sit: measured, it used
+            to hug the left edge with its centre 154 pixels off the centre of everything else, which reads as a mistake
+            on a screen where every other row is centred. The About button keeps the right corner to itself. */}
+        <div class="relative flex items-center justify-center gap-2">
+          {/* The state in a word in both cases, with the dot only for the colour: ALEX asked for online and offline,
+              and a state that is named only when it is broken is half a status. */}
           <span
             data-status={online() ? "online" : "offline"}
             title={online() ? t("online") : t("offlineHint")}
@@ -97,13 +100,13 @@ export function Playback() {
                 "bg-red-500": !online(),
               }}
             />
-            {!online() && <span>{t("offline")}</span>}
+            <span>{online() ? t("online") : t("offline")}</span>
           </span>
           <button
             type="button"
             data-action="about"
             onClick={() => setAboutOpen(true)}
-            class="shrink-0 rounded-md px-2 py-0.5 text-xs text-gray-400 hover:bg-gray-700 hover:text-white"
+            class="absolute right-0 shrink-0 rounded-md px-2 py-0.5 text-xs text-gray-400 hover:bg-gray-700 hover:text-white"
           >
             {t("about")}
           </button>
@@ -148,7 +151,9 @@ export function Playback() {
           </TransportButton>
         </div>
 
-        {!online() && <p class="text-xs text-red-300">{t("offlineHint")}</p>}
+        {!online() && (
+          <p class="text-center text-xs text-red-300">{t("offlineHint")}</p>
+        )}
 
         <Show when={commandLost()}>
           <p
