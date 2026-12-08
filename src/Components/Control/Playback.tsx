@@ -79,10 +79,10 @@ export function Playback() {
   return (
     <nav class="z-20 w-full shrink-0 border-b border-gray-700 bg-gray-800">
       <div class="mx-auto flex w-full max-w-md flex-col gap-1.5 p-2">
-        {/* The state sits on the app's centre line, where the transport and the screen below it sit: measured, it used
-            to hug the left edge with its centre 154 pixels off the centre of everything else, which reads as a mistake
-            on a screen where every other row is centred. The About button keeps the right corner to itself. */}
-        <div class="relative flex items-center justify-center gap-2">
+        {/* The state sits in the left corner, flush with the screen below it. It spent one commit on the app's centre
+            line, which measured straight but read wrong: a status light belongs in the corner of a screen like this.
+            The About button holds the other corner. */}
+        <div class="flex items-center justify-between gap-2">
           {/* The state in a word in both cases, with the dot only for the colour: ALEX asked for online and offline,
               and a state that is named only when it is broken is half a status. */}
           <span
@@ -106,7 +106,7 @@ export function Playback() {
             type="button"
             data-action="about"
             onClick={() => setAboutOpen(true)}
-            class="absolute right-0 shrink-0 rounded-md px-2 py-0.5 text-xs text-gray-400 hover:bg-gray-700 hover:text-white"
+            class="shrink-0 rounded-md px-2 py-0.5 text-xs text-gray-400 hover:bg-gray-700 hover:text-white"
           >
             {t("about")}
           </button>

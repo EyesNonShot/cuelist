@@ -42,10 +42,10 @@ not tracked here.
 
 - The connection indicator says "online" and "offline" — two words, the same in both locales, rather than a sentence
   about REAPER: this is a status read at a glance from across a stage, where the state of a thing registers faster than
-  prose about it. It names the state in both directions, with the dot only for the colour, and it sits on the app's
-  centre line, where the transport and the screen below it sit. The longer explanation stays in the hint under the
-  panel, centred with it. The product name left the indicator: standing beside the status it read as part of it —
-  "offline CueList" — and the screen the drummer works on is for the song.
+  prose about it. It names the state in both directions, with the dot only for the colour, and it sits in the left
+  corner, flush with the screen below it. The longer explanation stays in the hint under the panel, centred with it.
+  The product name left the indicator: standing beside the status it read as part of it — "offline CueList" — and the
+  screen the drummer works on is for the song.
 - The little screen with the song and the time: taller than it was at the start, the two lines torn apart rather than
   stacked as one sentence, and the time a size below the name — twenty-two pixels against twenty-eight — with both lines
   bold, since a glowing line on dark glass reads thinner than it is. The face is Roboto Mono, a monospaced face with

@@ -27,32 +27,25 @@ async function goOffline(page: Page) {
   );
 }
 
-test("the state is named both ways and sits on the centre line", async ({
+test("the state is named both ways and lines up with the screen", async ({
   page,
 }) => {
   const status = page.locator("[data-status]");
   await expect(status).toContainText("online");
 
-  // Centred with the transport and the screen below it, not hugging the left edge: ALEX saw it off the line before it
-  // was measured, and a state 154 pixels off the centre of everything else reads as a mistake.
-  const centres = await page.evaluate(() => {
-    const centre = (element: Element | null) => {
-      if (!element) {
-        return null;
-      }
-      const box = element.getBoundingClientRect();
-      return Math.round((box.left + box.right) / 2);
-    };
+  // In the left corner, flush with the screen below it. It spent one commit on the centre line, which measured straight
+  // and read wrong; ALEX looked at it and asked for the corner back.
+  const edges = await page.evaluate(() => {
+    const left = (element: Element | null) =>
+      element ? Math.round(element.getBoundingClientRect().left) : null;
     return {
-      status: centre(document.querySelector("[data-status]")),
-      play: centre(document.querySelector('[data-action="playstop"]')),
-      screen: centre(document.querySelector(".lcd")),
+      status: left(document.querySelector("[data-status]")),
+      screen: left(document.querySelector(".lcd")),
     };
   });
 
-  expect(centres.status).not.toBeNull();
-  expect(centres.status).toBe(centres.play);
-  expect(centres.status).toBe(centres.screen);
+  expect(edges.status).not.toBeNull();
+  expect(edges.status).toBe(edges.screen);
 });
 
 test("a lost connection is reported and comes back by itself", async ({
