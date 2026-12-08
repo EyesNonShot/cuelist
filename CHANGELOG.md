@@ -73,10 +73,10 @@ not tracked here.
   shadow underneath and a press that sinks them — instead of flat icons with a label.
 - The current song sits on a small LCD: a recessed dark panel with green glowing text, centred, the name on one line
   with an ellipsis when it is longer than the screen and the time torn away below it. The face is Roboto Mono, a
-  monospaced face with Cyrillic, carried inside the built file as a `data:` URI, set at medium weight — a glowing line
-  on dark glass reads thinner than it is — with the word gap pulled in by a sixth of the size. The time is set at
-  twenty pixels against the name's twenty-four: a step below it, since the name identifies the song, but not small.
-  It took the place of
+  monospaced face with Cyrillic, carried inside the built file as a `data:` URI, set bold — a glowing line on dark glass
+  reads thinner than it is — with the word gap pulled in by a sixth of the size. The time is set at twenty-two pixels
+  against the name's twenty-eight, on a panel that is no taller than it was: the room came out of its padding. It took
+  the place of
   a dot matrix face, which was chosen so its dots would land on whole device pixels: the dots were crisp and the
   letters were hard to read, which is the wrong way round for a screen somebody reads from across a stage. While
   playing the second line shows the time left behind a minus; stopped, the length of the song, so the panel does not

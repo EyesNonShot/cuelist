@@ -31,18 +31,18 @@
 @font-face {
   font-family: "Screen";
   font-style: normal;
-  font-weight: 500;
+  font-weight: 700;
   font-display: block;
-  src: url("./assets/screen-cyrillic-500.woff2") format("woff2");
+  src: url("./assets/screen-cyrillic-700.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
 @font-face {
   font-family: "Screen";
   font-style: normal;
-  font-weight: 500;
+  font-weight: 700;
   font-display: block;
-  src: url("./assets/screen-latin-500.woff2") format("woff2");
+  src: url("./assets/screen-latin-700.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -257,7 +257,9 @@
     justify-content: center;
     gap: 0.75rem;
     min-height: 5rem;
-    padding: 0.5rem;
+    /* Five pixels rather than eight: ALEX asked for larger, heavier letters on the same panel, so the room comes out
+       of the padding rather than out of the gap between the lines — that gap was a request of his own. */
+    padding: 0.3125rem;
     border-radius: 0.5rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(8, 16, 28, 0.85);
@@ -326,14 +328,14 @@
     display: block;
     overflow: hidden;
     max-width: 100%;
-    min-height: 1.625rem;
+    min-height: 1.875rem;
     /* Room for the glow inside the box that clips the name: with no padding of its own the shadow is cut off at the
        edge, which is what ALEX saw. Text overflow still works with padding. */
     padding: 3px 8px;
     font-family: "Screen", ui-monospace, monospace;
-    font-size: 1.5rem;
-    font-weight: 500;
-    line-height: 1.625rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.875rem;
     color: rgba(134, 239, 172, 0.95);
     text-align: center;
     text-overflow: ellipsis;
@@ -354,16 +356,16 @@
    * While playing: the time left, with a minus. While stopped: the length of the song. The line keeps its height
    * either way, so the display does not jump when the transport starts.
    *
-   * Twenty pixels against the name's twenty-four: a step below it, because the name is what identifies the song and
-   * the time is the number under it, but no longer small — ALEX asked for it larger, and with a monospaced face the
-   * size is free to move. The weight matches the name's for the same reason it does there.
+   * Twenty-two pixels against the name's twenty-eight, and bold: still a step below the name, because the name is what
+   * identifies the song and the time is the number under it, but ALEX asked twice for both lines larger and heavier.
+   * The panel itself does not grow — the room came out of its padding.
    */
   .lcd-time {
-    min-height: 1.5rem;
+    min-height: 1.625rem;
     font-family: "Screen", ui-monospace, monospace;
-    font-size: 1.25rem;
-    font-weight: 500;
-    line-height: 1.5rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.625rem;
     color: rgba(134, 239, 172, 0.75);
     font-variant-numeric: tabular-nums;
     /* The same two layers as the name, a touch softer, again as in his build. */
