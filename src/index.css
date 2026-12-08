@@ -145,11 +145,12 @@
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
   }
 
-  /* Play and stop are the middle key and the biggest one: they are pressed ten times more often than the others, and
-     ALEX asked for it larger once the top row stopped carrying the product name and left the centre free. */
+  /* Play and stop are the middle key and the biggest one: they are pressed ten times more often than the others. Sizes
+     are whole pixels for tidiness; the grid they once had to match on the display went with the dot matrix face. ALEX
+     tried it larger and asked for the old size back, so this is the size it keeps. */
   .btn-transport[data-action="playstop"] {
-    width: 9rem;
-    height: 9rem;
+    width: 7.5rem;
+    height: 7.5rem;
     border-radius: 1.125rem;
   }
 
@@ -160,8 +161,8 @@
     }
 
     .btn-transport[data-action="playstop"] {
-      width: 9.5rem;
-      height: 9.5rem;
+      width: 8rem;
+      height: 8rem;
     }
   }
 
@@ -172,8 +173,8 @@
     }
 
     .btn-transport[data-action="playstop"] {
-      width: 7.5rem;
-      height: 7.5rem;
+      width: 7rem;
+      height: 7rem;
     }
   }
 

@@ -89,9 +89,8 @@ not tracked here.
   playing the second line shows the time left behind a minus; stopped, the length of the song, so the panel does not
   jump when the transport starts. The song's own colour is no longer painted behind its name — on a display everything
   is the same green.
-- The transport keys are whole numbers of pixels (88 and 144 px, 96 and 152 px from 400 px wide, 80 and 120 px on a
-  narrow phone). The middle key grew once the top row stopped carrying the product name and left the centre free: it is
-  pressed ten times more often than the two beside it.
+- The transport keys are whole numbers of pixels (88 and 120 px, 96 and 128 px from 400 px wide, 80 and 112 px on a
+  narrow phone), for tidiness rather than for the dot grid they once had to match on the display.
 
 ### Removed
 
