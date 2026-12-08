@@ -54,7 +54,8 @@ Step by step, with what to do when something goes wrong.
    editor; switch the editor off and it goes away, along with any filter, so that no song can hide on stage.
 3. If the show has parts, mark the song each one begins with using the **Block** button. The list then shows a header
    over that song and "End of block" on the last song of the block; the name (Block 1 by default) is typed right under
-   the song.
+   the song. The same headers say how long it all runs: the setlist header reads "12 songs · 34:20" and every block
+   carries its own time.
 4. Save the project in REAPER (Ctrl+S): the order, the skipped songs and the blocks are in the project now.
 5. Run the first song: press play on the phone, check that sound comes out and that REAPER stops at the end of the
    song.

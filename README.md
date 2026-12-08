@@ -30,6 +30,9 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
   with. The list then shows a header over it, "End of block" on its last song, and the header warns when the break is
   next. Blocks are called "Block 1", "Block 2" unless you rename them under the song. They are kept in the REAPER
   project and travel with it.
+- **Timing**: the setlist header shows how many songs there are and how long they last, and every block header shows
+  its own length. It is the sum of the songs with nothing between them, recounted the moment a song is switched on or
+  off.
 - **Survives a show**: the screen stays awake and a lost connection to REAPER is shown in red. Order and song choice are
   never lost — a command that did not get through is sent again as soon as the connection is back. Presses of play and
   stop, though, live for two seconds: past that the app throws the command away and says "the command did not get

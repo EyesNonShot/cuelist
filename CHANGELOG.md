@@ -17,6 +17,9 @@ not tracked here.
   Blocks are called "Block 1", "Block 2" until renamed, and they are stored in the REAPER project
   (`BANDUI/blockStarts`, `BANDUI/blockNames`), so they travel with it. Switching off the song that opens a block hands
   the block, and its name, to the next song played.
+- Timing in the headers: the setlist header shows the number of songs and their total length, and every block header
+  shows the length of its own songs. Reckoned as the sum of the songs with nothing between them, and recounted as soon
+  as a song is switched on or off.
 
 ### Changed
 
