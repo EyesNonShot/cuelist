@@ -15,10 +15,14 @@ Step by step, with what to do when something goes wrong.
   repeat is disabled*. Only with that setting does REAPER stop by itself at the region boundary. Keep Repeat off: with
   it on the song loops for ever, and the app says so in amber on the panel. There is no repeat control in the app —
   switch it off in REAPER.
+- **Blocks** live in the project too: `PROJEXTSTATE → BANDUI/blockStarts` says which songs open a block and
+  `BANDUI/blockNames` holds their names. The app's editor is where they are set; there is nothing to touch by hand, and
+  REAPER neither shows blocks nor needs to know about them.
 - **The setlist** (the order and the skipped songs) is written into the project as `PROJEXTSTATE → BANDUI/regions`.
   Save the project (Ctrl+S) once the programme for the evening is built so it stays in the file.
 
-`templates/Playback-Template.RPP` is an example project laid out this way.
+`templates/Playback-Template.RPP` is an example project laid out this way: ten songs of different lengths and colours,
+split into two blocks of four and six, with no markers inside the songs.
 
 ## 2. Once on the laptop
 

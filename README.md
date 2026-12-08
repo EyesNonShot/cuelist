@@ -80,7 +80,8 @@ folder and want a full install with Chrome.
 5. **The setlist lives in the project** — save the project (Ctrl+S) once the programme is built, and the order and
    the skipped songs stay in the file.
 
-`templates/Playback-Template.RPP` is an example project laid out this way. Step-by-step instructions for the sound
+`templates/Playback-Template.RPP` is an example project laid out this way: ten songs of different lengths and colours,
+split into two blocks of four and six, with no markers inside the songs. Step-by-step instructions for the sound
 engineer are in [docs/MANUAL.md](docs/MANUAL.md) (English) and [docs/MANUAL.ru.md](docs/MANUAL.ru.md) (Russian).
 
 ## Compatibility

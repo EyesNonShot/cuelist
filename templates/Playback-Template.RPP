@@ -1,21 +1,22 @@
-<REAPER_PROJECT 0.1 "7.82/win64" 1795603028 0
-  <NOTES 0 0
-    |Этот проект — пример разметки для приложения Playback Control.
+<REAPER_PROJECT 0.1 "7.82/win64" 1796724065 0
+  <NOTES 0 2
+    |Этот проект — пример разметки для приложения CueList.
     |
     |ЧТО ЗДЕСЬ ЕСТЬ
-    |• Три песни размечены регионами: имя региона = название песни в треклисте приложения.
-    |• Внутри каждой песни стоят маркеры частей (Intro, Verse, Chorus, Outro) — по ним работают кнопки
-    |  «предыдущая часть» и «следующая часть».
-    |• Дорожки CLICK, PB 1, PB 2 — пустые: вставьте на них свои файлы (клик и плейбэки).
+    |• 10 песен размечены регионами: имя региона = название песни в треклисте приложения.
+    |• Регионы разной длины и цвета — чтобы было видно, что хронометраж и оформление берутся прямо из проекта.
+    |• Отделения помечены в самом проекте: первые четыре песни — первое отделение, остальные шесть — второе.
+    |  В REAPER отделений не видно и знать о них он не должен; они показываются только в приложении.
+    |• Дорожки CLICK, PB 1, PB 2 пустые: вставьте на них свои файлы (клик и плейбэки).
+    |• Маркеров внутри песен нет намеренно: в концертной версии части песни не используются.
     |
     |ЧТО СДЕЛАТЬ ДАЛЬШЕ
-    |1. Замените примеры своими песнями: переименуйте регионы, растяните их на реальную длину,
-    |   поставьте свои маркеры.
+    |1. Замените примеры своими песнями: переименуйте регионы, растяните их на настоящую длину.
     |2. Загрузите клик и плейбэки на дорожки.
     |3. Включите Preferences → Audio → Playback → «Stop playback at end of loop if repeat is disabled»
     |   и держите Repeat выключенным — тогда REAPER остановится сам в конце песни.
-    |4. Соберите порядок песен в приложении (кнопка «Редактировать») и сохраните проект —
-    |   порядок и выключенные песни хранятся в проекте (PROJEXTSTATE → BANDUI/regions).
+    |4. Соберите порядок песен в приложении (кнопка «Редактировать») и сохраните проект: порядок, выключенные
+    |   песни и отделения хранятся в проекте (PROJEXTSTATE → BANDUI/...).
   >
   RIPPLE 0 0
   GROUPOVERRIDE 0 0 0 0
@@ -24,6 +25,7 @@
   POOLEDENVATTACH 0
   TCPUIFLAGS 0
   MIXERUIFLAGS 11 48 0
+  ENVFADESZ10 40
   PEAKGAIN 1
   FEEDBACK 0
   PANLAW 1
@@ -31,6 +33,9 @@
   MAXPROJLEN 0 0
   GRID 3199 8 1 8 1 0 0 0
   TIMEMODE 1 5 -1 30 0 0 -1 0
+  VIDEO_CONFIG 0 0 65792
+  PANMODE 3
+  PANLAWFLAGS 3
   CURSOR 0
   ZOOM 100 0 0
   VZOOMEX 6 0
@@ -90,6 +95,8 @@
   MASTERHWOUT 0 0 1 0 0 0 0 -1
   MASTER_NCH 2 2
   MASTER_VOLUME 1 0 -1 -1 1
+  MASTER_PANMODE 3
+  MASTER_PANLAWFLAGS 3
   MASTER_FX 1
   MASTER_TRACKID {B2017FDD-7693-44F4-8242-E45D551CFE37}
   MASTER_SEL 0
@@ -103,7 +110,7 @@
   >
   <TEMPOENVEX
     EGUID {7DBC7075-0069-43B2-8F82-7BCE4D53B0CC}
-    ACT 1 -1
+    ACT 0 -1
     VIS 1 0 1
     LANEHEIGHT 0 0
     ARM 0
@@ -112,27 +119,29 @@
   RULERHEIGHT 86 86
   RULERLANE 1 4 "" 0 -1 0
   RULERLANE 2 8 "" 0 -1 0
-  MARKER 1 0 "Песня 1" 1 32932411 1 R {FA0484FD-8859-4C22-AFF7-DD70F1972B16} 0 1
-  MARKER 1 150 "" 1
-  MARKER 1 0 Intro 0 0 1 R {75682D7B-4DB4-48DB-BA27-85F31C60094C} 0 2
-  MARKER 2 37.5 Verse 0 0 1 R {E100F507-76FE-401E-B654-DFACCC869252} 0 2
-  MARKER 3 82.5 Chorus 0 0 1 R {2DECDC6E-D16D-4184-AD3E-13E015530B18} 0 2
-  MARKER 4 132 Outro 0 0 1 R {4DB71C23-5E29-4CB4-90F0-7D6688F81B26} 0 2
-  MARKER 2 170 "Песня 2" 1 25278736 1 R {9271FA49-6B35-4526-A384-BA69B3D08F9D} 0 1
-  MARKER 2 340 "" 1
-  MARKER 5 170 Intro 0 0 1 R {4BA67C95-6739-4FA5-BF27-0F266F65529C} 0 2
-  MARKER 6 212.5 Verse 0 0 1 R {BFE256F0-50AE-42E4-9AA2-BDE3F850AC00} 0 2
-  MARKER 7 263.5 Chorus 0 0 1 R {5BB1C0BB-4133-4F4C-B3F7-86D6740993B6} 0 2
-  MARKER 8 319.6 Outro 0 0 1 R {26FD3C16-02E7-44A1-9DDE-669DA7A4967B} 0 2
-  MARKER 3 360 "Песня 3" 1 17538805 1 R {8DCE1CC4-04A3-4D3D-9F14-CB9A8062C1E4} 0 1
-  MARKER 3 500 "" 1
-  MARKER 9 360 Intro 0 0 1 R {BC6357F2-2F72-436E-89BE-3134895B22F5} 0 2
-  MARKER 10 395 Verse 0 0 1 R {1447AF03-D75F-4B0F-9512-1891A05EF021} 0 2
-  MARKER 11 437 Chorus 0 0 1 R {C6FB48AC-8F40-4454-88F0-8F21ED9708D6} 0 2
-  MARKER 12 483.2 Outro 0 0 1 R {7DDDADD6-700A-4E46-AF86-A8C6EA93F54A} 0 2
+  MARKER 1 0 "Песня 1" 1 32932411 1 R {2665441C-7D32-48FC-AA7A-2BF6A1EF82ED} 0 1
+  MARKER 1 155 "" 1
+  MARKER 2 175 "Песня 2" 1 25278736 1 R {42C423D7-041C-4F1E-A8E2-9A88AABAB03A} 0 1
+  MARKER 2 365 "" 1
+  MARKER 3 385 "Песня 3" 1 17538805 1 R {99C1E649-C23B-41A3-A17E-1BDC11701F4F} 0 1
+  MARKER 3 630 "" 1
+  MARKER 4 650 "Песня 4" 1 32922763 1 R {94797920-4CD0-45F6-BFDC-E7AB33F701E0} 0 1
+  MARKER 4 820 "" 1
+  MARKER 5 840 "Песня 5" 1 26822892 1 R {B3BC57E9-DC6F-4B44-B4E8-4C7EB743309F} 0 1
+  MARKER 5 1045 "" 1
+  MARKER 6 1065 "Песня 6" 1 32089358 1 R {9255F2B9-BFDC-416C-AFF2-762C5409054F} 0 1
+  MARKER 6 1345 "" 1
+  MARKER 7 1365 "Песня 7" 1 18271364 1 R {4CBA2D2C-96A1-415D-B418-26131890C0B8} 0 1
+  MARKER 7 1500 "" 1
+  MARKER 8 1520 "Песня 8" 1 18248697 1 R {EA67CB1F-5056-4480-B2E4-21BD5C1410DE} 0 1
+  MARKER 8 1755 "" 1
+  MARKER 9 1775 "Песня 9" 1 27703316 1 R {4FE2E617-F2B7-4681-84AC-8EC3DB365919} 0 1
+  MARKER 9 2085 "" 1
+  MARKER 10 2105 "Песня 10" 1 32458457 1 R {9E430D22-53FC-4945-BE66-EED2545E9EFD} 0 1
+  MARKER 10 2290 "" 1
   <PROJBAY
   >
-  <TRACK {F67212C0-0097-4DA3-9521-32C6699BF6AD}
+  <TRACK {28B39A49-EE00-4DF2-8E34-6FE9B96E67B4}
     NAME CLICK
     PEAKCOL 16576
     BEAT -1
@@ -153,12 +162,12 @@
     INQ 0 0 0 0.5 100 0 0 100
     NCHAN 2
     FX 1
-    TRACKID {F67212C0-0097-4DA3-9521-32C6699BF6AD}
+    TRACKID {28B39A49-EE00-4DF2-8E34-6FE9B96E67B4}
     PERF 0
     MIDIOUT -1 -1
     MAINSEND 1 0
   >
-  <TRACK {48B404C6-89FD-4989-A3AB-D2FDFE57A8AB}
+  <TRACK {C8985C32-4B1A-41E2-AFA2-A7106A5F138C}
     NAME "PB 1"
     PEAKCOL 16576
     BEAT -1
@@ -179,12 +188,12 @@
     INQ 0 0 0 0.5 100 0 0 100
     NCHAN 2
     FX 1
-    TRACKID {48B404C6-89FD-4989-A3AB-D2FDFE57A8AB}
+    TRACKID {C8985C32-4B1A-41E2-AFA2-A7106A5F138C}
     PERF 0
     MIDIOUT -1 -1
     MAINSEND 1 0
   >
-  <TRACK {E9AFD781-39A0-49B3-9697-5F31CE499752}
+  <TRACK {1CBD77F3-32B0-4121-B582-8AD4FD892A22}
     NAME "PB 2"
     PEAKCOL 16576
     BEAT -1
@@ -205,9 +214,14 @@
     INQ 0 0 0 0.5 100 0 0 100
     NCHAN 2
     FX 1
-    TRACKID {E9AFD781-39A0-49B3-9697-5F31CE499752}
+    TRACKID {1CBD77F3-32B0-4121-B582-8AD4FD892A22}
     PERF 0
     MIDIOUT -1 -1
     MAINSEND 1 0
+  >
+  <EXTSTATE
+    <BANDUI
+      BLOCKSTARTS 1,5
+    >
   >
 >
