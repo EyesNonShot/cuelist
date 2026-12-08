@@ -148,3 +148,28 @@ export const lang: Lang = detectLang();
 export function t(key: MessageKey): string {
   return MESSAGES[lang][key] ?? MESSAGES.ru[key] ?? key;
 }
+
+/**
+ * A number with the word for songs in the right form: "1 песня", "2 песни", "5 песен". Russian needs three forms and
+ * English two, and a setlist count is the one place in the app where a number is glued to a noun.
+ */
+export function songsCount(count: number): string {
+  if (lang === "en") {
+    return `${count} ${count === 1 ? "song" : "songs"}`;
+  }
+
+  const lastTwo = count % 100;
+  const last = count % 10;
+
+  if (lastTwo >= 11 && lastTwo <= 14) {
+    return `${count} песен`;
+  }
+  if (last === 1) {
+    return `${count} песня`;
+  }
+  if (last >= 2 && last <= 4) {
+    return `${count} песни`;
+  }
+
+  return `${count} песен`;
+}

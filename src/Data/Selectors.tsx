@@ -220,6 +220,39 @@ export function useCurrentBlock() {
   });
 }
 
+/**
+ * What the programme lasts: the songs added up, with no pauses between them — the app plays whole regions back to
+ * back, so anything else would be a guess. Counted over the songs that are played, not over the songs in the project.
+ */
+export function useTiming() {
+  const rows = useSetlist();
+
+  return createMemo(() => {
+    const blocks = new Map<number, { seconds: number; songs: number }>();
+    let total = 0;
+    let open: number | undefined;
+
+    for (const row of rows()) {
+      // The length of the region itself: the same thing REAPER stops at while playing.
+      const length = Math.max(0, row.region.endTime - row.region.startTime);
+      total += length;
+
+      if (row.opens != null) {
+        open = row.opens.regionId;
+      }
+      if (open != null) {
+        const block = blocks.get(open) ?? { seconds: 0, songs: 0 };
+        blocks.set(open, {
+          seconds: block.seconds + length,
+          songs: block.songs + 1,
+        });
+      }
+    }
+
+    return { total, blocks, songs: rows().length };
+  });
+}
+
 const COLOR_CACHE: Record<string, "text-white" | "text-black"> = {};
 
 function calculateTextColor(color: string): "text-white" | "text-black" {

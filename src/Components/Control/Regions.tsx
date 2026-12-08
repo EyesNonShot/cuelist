@@ -18,6 +18,7 @@ import {
   useFilteredSortedRegions,
   useSetlist,
   useSortedRegions,
+  useTiming,
 } from "../../Data/Selectors";
 import {
   type CurrentTime,
@@ -25,8 +26,13 @@ import {
   type Region,
   type RegionsMeta,
 } from "../../Data/State";
-import { formatTime, progressPercent, splitMatches } from "../../format";
-import { t } from "../../i18n";
+import {
+  formatDuration,
+  formatTime,
+  progressPercent,
+  splitMatches,
+} from "../../format";
+import { songsCount, t } from "../../i18n";
 import { Icons } from "../UI/Icons";
 import { SearchInput } from "../UI/SearchInput";
 import { Toggle } from "../UI/Toggle";
@@ -92,6 +98,9 @@ function playStateClass(playState: PlayState): string {
  * does nothing when tapped — moving the cursor is what the songs are for.
  */
 function BlockHeader(p: { block: SetlistBlock }) {
+  const timing = useTiming();
+  const length = () => timing().blocks.get(p.block.regionId)?.seconds;
+
   return (
     <div
       data-block-header={p.block.regionId}
@@ -103,6 +112,13 @@ function BlockHeader(p: { block: SetlistBlock }) {
         title={`${t("blockStart")}: ${blockTitle(p.block)}`}
       >
         {blockTitle(p.block)}
+        <Show when={length()}>
+          {(seconds) => (
+            <span class="ml-2 font-normal text-gray-500">
+              {formatDuration(seconds())}
+            </span>
+          )}
+        </Show>
       </span>
       <span class="h-px grow bg-gray-600" />
     </div>
@@ -506,6 +522,7 @@ export function Regions() {
   const playable = useFilteredSortedRegions();
   const setlist = useSetlist();
   const editorSetlist = useEditorSetlist();
+  const timing = useTiming();
 
   const shownAll = createMemo(() =>
     all().filter((region) => matches(region, query())),
@@ -550,7 +567,7 @@ export function Regions() {
         <h2 class="grow truncate font-extrabold text-m text-white leading-none tracking-tight">
           {isEditing() ? t("setlistEditor") : t("setlist")}
           <span class="ml-2 font-normal text-xs text-gray-500">
-            {t("songs")}: {shown().length}
+            {songsCount(timing().songs)} · {formatDuration(timing().total)}
           </span>
         </h2>
         <Toggle

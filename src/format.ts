@@ -12,6 +12,22 @@ export function formatRemaining(seconds: number): string {
   return `-${formatTime(seconds)}`;
 }
 
+/** `m:ss`, or `h:mm:ss` once a programme runs past an hour: what a setlist or a block lasts, songs added up. */
+export function formatDuration(totalSeconds: number): string {
+  const safe = Number.isFinite(totalSeconds) ? Math.max(0, totalSeconds) : 0;
+  const hours = Math.floor(safe / 3600);
+  if (hours === 0) {
+    return formatTime(safe);
+  }
+
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = Math.floor(safe % 60);
+
+  return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds
+    .toString()
+    .padStart(2, "0")}`;
+}
+
 /** Position in the song as a percentage, clamped to 0..100. */
 export function progressPercent(from: number, to: number, now: number): number {
   if (!(to > from)) {

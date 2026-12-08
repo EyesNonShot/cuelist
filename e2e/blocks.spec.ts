@@ -37,7 +37,7 @@ test("a song marked in the editor opens a block, and the project remembers it", 
   // A block with no name of its own is shown under its number, over the song that opens it.
   const header = page.locator("[data-block-header]");
   await expect(header).toHaveCount(1);
-  await expect(header).toHaveText("Block 1");
+  await expect(header).toContainText("Block 1");
   await expect(header).toHaveAttribute("data-block-header", "5");
   await expect.poll(() => blockStarts(request)).toBe("5");
 });
@@ -54,14 +54,14 @@ test("the block name is kept next to the song that opens it", async ({
   await page.locator('[data-block-name="5"]').fill("Первое отделение");
   await page.locator('[data-block-name="5"]').blur();
 
-  await expect(page.locator("[data-block-header]")).toHaveText(
+  await expect(page.locator("[data-block-header]")).toContainText(
     "Первое отделение",
   );
   await expect.poll(() => blockNames(request)).toBe("5=Первое отделение");
 
   // The blocks travel in the project: after a reload the app reads them back.
   await page.reload();
-  await expect(page.locator("[data-block-header]")).toHaveText(
+  await expect(page.locator("[data-block-header]")).toContainText(
     "Первое отделение",
   );
 });
@@ -130,7 +130,7 @@ test("switching off the song that opens a block hands the block to the next song
     "data-block-header",
     "6",
   );
-  await expect(page.locator("[data-block-header]")).toHaveText(
+  await expect(page.locator("[data-block-header]")).toContainText(
     "Первое отделение",
   );
   await expect.poll(() => blockStarts(request)).toBe("6");
