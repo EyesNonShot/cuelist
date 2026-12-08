@@ -1,5 +1,4 @@
 import { createSignal, type JSX, Show } from "solid-js";
-import { BRAND } from "../../brand";
 import { useReaper } from "../../Data/Context";
 import {
   blockTitle,
@@ -81,27 +80,24 @@ export function Playback() {
     <nav class="z-20 w-full shrink-0 border-b border-gray-700 bg-gray-800">
       <div class="mx-auto flex w-full max-w-md flex-col gap-1.5 p-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="flex min-w-0 items-center gap-1.5">
+          {/* Just the state of the connection: a dot, and the word when it is down. The product name stood here and
+              read as part of the status — "offline CueList" — so it left; the working screen is for the song. */}
+          <span
+            data-status={online() ? "online" : "offline"}
+            title={online() ? t("online") : t("offlineHint")}
+            class="chip shrink-0 border-transparent px-1"
+            classList={{
+              "border-red-500/60 bg-red-500/15 text-red-300": !online(),
+            }}
+          >
             <span
-              data-status={online() ? "online" : "offline"}
-              title={online() ? t("online") : t("offlineHint")}
-              class="chip shrink-0 border-transparent px-1"
+              class="h-2 w-2 rounded-full"
               classList={{
-                "border-red-500/60 bg-red-500/15 text-red-300": !online(),
+                "bg-emerald-400": online(),
+                "bg-red-500": !online(),
               }}
-            >
-              <span
-                class="h-2 w-2 rounded-full"
-                classList={{
-                  "bg-emerald-400": online(),
-                  "bg-red-500": !online(),
-                }}
-              />
-              {!online() && <span>{t("offline")}</span>}
-            </span>
-            <span class="truncate text-xs font-semibold tracking-wide text-gray-400 uppercase">
-              {BRAND.name}
-            </span>
+            />
+            {!online() && <span>{t("offline")}</span>}
           </span>
           <button
             type="button"
