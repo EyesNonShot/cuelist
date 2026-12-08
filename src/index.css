@@ -292,12 +292,44 @@
      Medium rather than regular, because a glowing line on dark glass reads thinner than it is; and the word gap is
      pulled in by a sixth of the size, which ALEX asked for twice after seeing this face's own space — it was a twelfth
      and that was not enough. */
+  /*
+   * The texture of the screen, taken from ALEX's own hand-patched build, which he asked for by name: light scanlines
+   * over everything, a pixel apart vertically and three apart horizontally, blended into the glass rather than drawn
+   * on top of it. It lies over the letters on purpose — that is what makes it read as a screen rather than as text in
+   * a box, and it is how his build had it.
+   */
+  .lcd::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.06) 0px,
+        rgba(255, 255, 255, 0.06) 1px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0) 4px
+      ),
+      repeating-linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        rgba(0, 0, 0, 0) 3px,
+        rgba(0, 0, 0, 0) 6px
+      );
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
   .lcd-name {
     display: block;
     overflow: hidden;
     max-width: 100%;
     min-height: 1.625rem;
-    padding: 0 0.25rem;
+    /* Room for the glow inside the box that clips the name: with no padding of its own the shadow is cut off at the
+       edge, which is what ALEX saw. Text overflow still works with padding. */
+    padding: 3px 8px;
     font-family: "Screen", ui-monospace, monospace;
     font-size: 1.5rem;
     font-weight: 500;
@@ -305,7 +337,11 @@
     color: rgba(134, 239, 172, 0.95);
     text-align: center;
     text-overflow: ellipsis;
-    text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
+    /* Two layers, as in his build: a wide halo and a tight core. One wide blur alone reads flat and its edge is easy
+       to mistake for a cut. */
+    text-shadow:
+      0 0 8px rgba(34, 197, 94, 0.2),
+      0 0 2px rgba(34, 197, 94, 0.25);
     white-space: nowrap;
     word-spacing: -0.16em;
   }
@@ -330,7 +366,10 @@
     line-height: 1.5rem;
     color: rgba(134, 239, 172, 0.75);
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 0 8px rgba(34, 197, 94, 0.22);
+    /* The same two layers as the name, a touch softer, again as in his build. */
+    text-shadow:
+      0 0 8px rgba(34, 197, 94, 0.18),
+      0 0 2px rgba(34, 197, 94, 0.22);
   }
 
   .chip {
