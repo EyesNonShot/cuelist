@@ -503,12 +503,18 @@ function RegionEditor(p: {
                     lets it give way to a long name: without it the name — one unbreakable run — held the card at
                     its own width, the row ran 24 pixels past the screen on ALEX's phone, and the block button
                     travelled with it. */}
+                {/* `pr-11` on the card reserves the tick's strip rather than a padding on the text: the content box
+                    itself ends before the tick, so no name of any length can reach it, and the reserve belongs to the
+                    card rather than to the string inside it. Forty-four pixels is the tick's own inset (twelve from
+                    the card's edge) plus its width plus a small gap; the tick is pinned to the card's right edge
+                    instead of following the name, so every row's tick stands directly above the next one — ALEX asked
+                    for that, and a column of ticks that wander with the length of a title is worth nothing. */}
                 <button
                   type="button"
                   data-action="toggle-song"
                   aria-label={t("enableSong")}
                   title={t("enableSong")}
-                  class={`btn-region relative my-1 flex h-11 min-w-0 flex-1 overflow-clip bg-gray-600 px-3 hover:text-gray-200 ${
+                  class={`btn-region relative my-1 flex h-11 min-w-0 flex-1 overflow-clip bg-gray-600 pl-3 pr-11 hover:text-gray-200 ${
                     !region.meta?.disabled && "selected"
                   }`}
                   onClick={() => toggleSong(region, !region.meta?.disabled)}
@@ -517,12 +523,8 @@ function RegionEditor(p: {
                     {region.id}. <SongName name={region.name} query={p.query} />
                   </span>
 
-                  {/* The tick stands in the row rather than over it. Absolutely placed at the right edge it covered
-                      the tail of a long name — measured at 28 pixels underneath it — because the truncated text had
-                      no way of knowing it was there. In the flow the name is cut short against the tick instead,
-                      which is what a mark beside a title is supposed to do. */}
                   {!region.meta?.disabled && (
-                    <div class="ml-2 flex shrink-0 items-center opacity-70">
+                    <div class="absolute top-0 right-0 bottom-0 flex items-center px-3 opacity-70">
                       <Icons.Checked class="h-6 w-6" />
                     </div>
                   )}

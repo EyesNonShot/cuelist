@@ -89,26 +89,38 @@ test("a long name neither widens the card nor moves the block button", async ({
   expect(after.map((row) => row.overflows)).not.toContain(true);
   expect(after.map((row) => row.card)).toEqual(before.map((row) => row.card));
 
-  // And the tick is not something the text may run under: the name stops short of it.
-  const gaps = await page.evaluate(() =>
-    [...document.querySelectorAll("[data-region-id]")]
-      .map((row) => {
-        const card = row.querySelector('[data-action="toggle-song"]');
-        const span = card?.querySelector("span");
-        const tick = card?.querySelector("svg");
-        if (!span || !tick) {
-          return null;
-        }
-        return Math.round(
-          span.getBoundingClientRect().right -
-            tick.getBoundingClientRect().left,
-        );
-      })
-      .filter((gap): gap is number => gap !== null),
-  );
+  // The tick keeps to its own column on the right, and the name stops before it. The ink is measured with a Range:
+  // the span carries a right padding for the tick, so its border box says nothing useful about where the text ends.
+  const ticks = await page.evaluate(() => {
+    const lefts: number[] = [];
+    const gaps: number[] = [];
+    for (const row of document.querySelectorAll("[data-region-id]")) {
+      const card = row.querySelector('[data-action="toggle-song"]');
+      const span = card?.querySelector("span");
+      const tick = card?.querySelector("svg");
+      if (!tick) {
+        continue;
+      }
+      lefts.push(Math.round(tick.getBoundingClientRect().left));
+      if (span) {
+        // What is visible, not what is laid out: a truncated span lays its text out past the edge it clips at.
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        const ink = range.getBoundingClientRect();
+        const box = span.getBoundingClientRect();
+        const pad = Number.parseFloat(getComputedStyle(span).paddingRight) || 0;
+        const clipEdge = box.right - pad;
+        const visible =
+          ink.width > 0 ? Math.min(ink.right, clipEdge) : clipEdge;
+        gaps.push(Math.round(tick.getBoundingClientRect().left - visible));
+      }
+    }
+    return { lefts, gaps };
+  });
 
-  expect(gaps.length).toBeGreaterThan(0);
-  expect(Math.max(...gaps)).toBeLessThanOrEqual(0);
+  expect(ticks.lefts.length).toBeGreaterThan(0);
+  expect(new Set(ticks.lefts).size).toBe(1);
+  expect(Math.min(...ticks.gaps)).toBeGreaterThanOrEqual(0);
 });
 
 test("a song chosen in the editor goes to the end of the programme", async ({

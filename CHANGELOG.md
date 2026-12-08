@@ -98,9 +98,9 @@ not tracked here.
 - In the editor every song card is one size and the block button stands in one place. A long name used to stretch its
   card — a flex item will not shrink below its content unless it is told it may, and a name kept to one line is one
   unbreakable run — so the row ran past the edge of the screen, the block button travelled with it, and the reorder
-  arrows were squeezed by ten pixels each on the way. The tick that marks a chosen song stands in the row now rather
-  than over it: absolutely placed at the right edge it covered the tail of a long name, measured at 28 pixels
-  underneath it, because the truncated text had no way of knowing it was there.
+  arrows were squeezed by ten pixels each on the way. The tick that marks a chosen song keeps a column of its own on
+  the right, and the name ends before it: the card reserves the strip the tick stands in, so no title of any length can
+  reach it, and every row's tick stands directly above the next one.
 - "Reset all" now means what it says: it switches every song off **and** puts the setlist back in the order the project
   came in. It used to leave the arrangement alone, so the next programme began from whatever order happened to be there
   instead of a clean sheet. It clears the blocks as well: a clean sheet has no blocks, and leaving them behind started
