@@ -22,6 +22,9 @@ not tracked here.
 - Timing in the headers: the setlist header shows the number of songs and their total length, and every block header
   shows the length of its own songs. Reckoned as the sum of the songs with nothing between them, and recounted as soon
   as a song is switched on or off.
+- Markers inside songs are ignored by design, and a test holds that: the app asks REAPER about the transport, the
+  regions and the setlist stored in the project, and never about markers. Somebody marking up a song for rehearsals, or
+  adding markers to work on the playbacks, cannot disturb the setlist, the timing or the auto-stop.
 - The example project that ships with the app is now ten songs of different lengths and colours, split into two blocks
   of four and six, with no markers inside the songs. It is meant to be opened once to see what a laid-out project looks
   like: the setlist header reads "10 songs · 35:10", and the two blocks come out at 12:40 and 22:30.

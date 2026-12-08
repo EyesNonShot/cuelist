@@ -229,6 +229,29 @@ test("reset all clears the arrangement and puts the project's own order back", a
     .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
 });
 
+test("markers inside songs are never asked for, so they cannot reach the setlist", async ({
+  page,
+}) => {
+  // A person will put markers inside a song while working on playbacks or rehearsing, and ALEX wants that to change
+  // nothing at all. The app asks REAPER about the transport, the regions and the setlist stored in the project — and
+  // about nothing else. Not "markers are filtered out", but "markers are never looked at".
+  const asked: string[] = [];
+  await page.route("**/_/**", (route) => {
+    asked.push(route.request().url());
+    return route.continue();
+  });
+
+  await page.reload();
+  await expect(page.locator("[data-region-id]")).toHaveCount(18);
+  await page.waitForTimeout(500);
+
+  expect(asked.some((url) => url.includes("REGION"))).toBe(true);
+  expect(
+    asked.filter((url) => url.includes("MARKER")),
+    "the app must not ask REAPER for markers",
+  ).toEqual([]);
+});
+
 test("the bulk buttons mean the whole setlist, search or not", async ({
   page,
   request,

@@ -8,7 +8,8 @@ Step by step, with what to do when something goes wrong.
 - **Every song is a region** from its start to its end, with a name. The region name is the song title in the app.
   Regions must not overlap.
 - **Parts of a song need no markers**: the app works in whole songs, and previous and next switch songs rather than
-  walking the markers inside one.
+  walking the markers inside one. The app never asks REAPER about markers inside songs at all: put in as many as you
+  like for rehearsals and for work on the playbacks — they change neither the setlist, nor the timing, nor the auto-stop.
 - **Click and playback tracks** are ordinary project tracks. The app does not mix: levels, sends and routing stay
   yours.
 - **Stopping at the end of a song**: turn on *Preferences → Audio → Playback → Stop playback at end of loop if
