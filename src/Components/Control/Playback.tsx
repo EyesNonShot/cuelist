@@ -163,7 +163,7 @@ export function Playback() {
           </p>
         </Show>
 
-        <div class="lcd px-2 py-1.5">
+        <div class="lcd">
           <span class="lcd-name" classList={{ "is-empty": region() == null }}>
             {region()?.name ?? t("noSong")}
           </span>

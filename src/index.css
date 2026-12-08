@@ -239,6 +239,11 @@
    * way the hand-patched build had it. This is the one thing read from across the stage, so it is centred and
    * nothing else competes with it.
    */
+  /*
+   * Room for the panel to be a screen rather than a strip: ALEX asked for it twice as tall, with the height shared
+   * between everything on it rather than handed to one line. So the name and the time are the same size, and the name
+   * gets a box two lines deep — a long name wraps instead of ending in an ellipsis, which is more of it, not less.
+   */
   .lcd {
     position: relative;
     display: flex;
@@ -246,6 +251,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 0.25rem;
+    min-height: 7rem;
+    padding: 0.75rem 0.5rem;
     border-radius: 0.5rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(8, 16, 28, 0.85);
@@ -257,8 +265,8 @@
 
   /*
    * The pixel grid of the display, painted *under* the text. Dark lines are the black matrix of a real display, the
-   * gaps between its pixels; they sit on the same two pixel pitch as one dot of the face, so the screen and the
-   * letters are built on one grid.
+   * gaps between its pixels; they sit on the same three pixel pitch as one dot of the face at its new size, so the
+   * screen and the letters are built on one grid.
    *
    * `z-index: -1` is the whole trick: an absolutely positioned pseudo element paints over in-flow content by default,
    * so without it the grid lies on top of the letters and cuts their dots into runs of every length — measured, three
@@ -280,43 +288,50 @@
         rgba(255, 255, 255, 0) 60%
       );
     background-size:
-      2px 2px,
-      2px 2px,
+      3px 3px,
+      3px 3px,
       100% 100%;
     pointer-events: none;
   }
 
-  /* At 16 px one dot of the face is two pixels and the line is twenty, a whole number of dots. No letter spacing and
-     no synthetic bold: either would push the dots off the grid and smear their edges again. The padding is four
-     pixels a side so that the longest name in the setlist — twenty-three Cyrillic characters — still fits. */
+  /* At twenty-four pixels one dot of the face is three pixels, a whole number of device pixels on a 1x, 2x and a 3x
+     screen, so the letters are still built from whole dots. Fifteen Cyrillic characters fit a line, which is why the
+     box below is two lines deep: the longest name in a setlist takes two lines instead of being cut short.
+     No letter spacing and no synthetic bold: either would push the dots off the grid and smear their edges. */
   .lcd-name {
-    max-width: 100%;
-    padding: 0 0.25rem;
+    display: flex;
     overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    min-height: 3.5rem;
+    max-height: 3.5rem;
+    padding: 0 0.25rem;
     font-family: "LCD Dot", ui-monospace, monospace;
-    font-size: 1rem;
+    font-size: 1.5rem;
     font-weight: 400;
-    line-height: 1.25rem;
+    line-height: 1.75rem;
     color: rgba(134, 239, 172, 0.95);
-    text-overflow: ellipsis;
+    text-align: center;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
-    white-space: nowrap;
   }
 
   .lcd-name.is-empty {
     color: rgba(134, 239, 172, 0.45);
   }
 
-  /* While playing: the time left, with a minus. While stopped: the length of the song. The line keeps its height
-     either way, so the display does not jump when the transport starts. */
+  /*
+   * While playing: the time left, with a minus. While stopped: the length of the song. The line keeps its height
+   * either way, so the display does not jump when the transport starts. Size and colour match the name: the panel is
+   * read in one glance, and one line shouting louder than the other only made the screen lopsided.
+   */
   .lcd-time {
-    min-height: 1.25rem;
-    margin-top: 2px;
+    min-height: 1.75rem;
     font-family: "LCD Dot", ui-monospace, monospace;
-    font-size: 1rem;
+    font-size: 1.5rem;
     font-weight: 400;
-    line-height: 1.25rem;
-    color: rgba(134, 239, 172, 0.8);
+    line-height: 1.75rem;
+    color: rgba(134, 239, 172, 0.9);
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.22);
   }
