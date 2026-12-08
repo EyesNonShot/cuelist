@@ -31,9 +31,9 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
   order back — a clean sheet, which is the whole point of starting from it. Both bulk buttons — "select all" and
   "reset all" — mean the whole programme even when a search is on: the search box is a way of looking, not a selection.
 - **Blocks of the programme** (two to four parts of a show): use the "Block" button to mark the song a part begins
-  with. The list then shows a header over it, "End of block" on its last song, and the header warns when the break is
-  next. Blocks are called "Block 1", "Block 2" unless you rename them under the song. They are kept in the REAPER
-  project and travel with it.
+  with. The list then shows a header over it and "End of block" on its last song, and once that song is the one playing,
+  the row under the screen says **LAST TRACK** — the break is next. Blocks are called "Block 1", "Block 2" unless you
+  rename them under the song. They are kept in the REAPER project and travel with it.
 - **Timing**: the setlist header shows how many songs there are and how long they last, and every block header shows
   its own length. It is the sum of the songs with nothing between them, recounted the moment a song is switched on or
   off.

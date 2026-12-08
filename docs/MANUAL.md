@@ -77,22 +77,30 @@ restores it) — if you take the zip, save the project under your own name anywa
    the project has never been saved, REAPER asks for a file name — answer at the laptop. Ctrl+S works too.
 5. Run the first song: press play on the phone, check that sound comes out and that REAPER stops at the end of the
    song.
-6. Look at the connection indicator in the top left corner — it should be green.
+6. Look at the connection indicator under the screen, on its centre line — it should be green.
 
 ## 5. On stage
 
 - **Play / Stop** is one big key in the middle. While a song plays it is red and stops it; when stopped it is green and
   starts the current song **from its beginning**. **Previous** and **next** on the edges switch songs: they put the
   cursor at the start of a song without starting it — the start is always yours to press.
-- **Blocks of the show** appear as headers in the list, the last song of a block is marked "End of block", and the
-  header adds "Last song of the block" — a warning that the break is next. A header is only a signpost: tapping it does
-  nothing.
+- **Blocks of the show** appear as headers in the list, the last song of a block is marked "End of block" (while it is
+  not the one playing), and once it starts it reads **LAST TRACK** under the screen — the break is next. A header is
+  only a signpost: tapping it does nothing.
 - If a press does not get through within two seconds (Wi-Fi gone, REAPER busy), the app throws the command away and
   says "the command did not get through, press again": better not to play than to play in the middle of the next song.
   Order and song choice are never lost that way — they go out as soon as the connection is back.
 - Tapping a song in the setlist jumps to its start at once. Playing after that is optional: you can set the cursor
   in advance.
 - The current song and the time left are above the list, visible without scrolling.
+- **The row under the screen** reports the state of things and what REAPER itself is doing. In the middle, the
+  connection: a green dot and `online`, a red one and `offline` when REAPER does not answer. On the left, **LAST TRACK**
+  when the song is the last of its block. On the right, the repeat mark when Repeat is on in REAPER, and a red
+  **SOLO ON** when any track is soloed. Red here means "it has already happened" (a solo has silenced the sound), amber
+  means "it may happen" (repeat will not let the song stop, the block ends with this song). None of these are buttons;
+  there is nothing to press.
+- **Previous** and **next** fade out at the ends of the programme: nothing to go back to from the first song, nothing
+  to go on to from the last. With no song chosen the screen says "No song selected" — tap a song in the setlist.
 - Everything pressed on the phone is visible in REAPER and on another phone too: REAPER itself is the source of
   truth.
 
@@ -100,7 +108,8 @@ restores it) — if you take the zip, save the project under your own name anywa
 
 | Symptom | What to do |
 |---|---|
-| Red "no connection to REAPER" | Check the phone's Wi-Fi and that REAPER is running. The app reconnects by itself; no need to reload the page. |
+| Red `offline` under the screen | Check the phone's Wi-Fi and that REAPER is running. The app reconnects by itself; no need to reload the page. |
+| Red "SOLO ON" under the screen | A track is soloed in REAPER, and that silences the rest of the playback. Switch the solo off in REAPER and the words go away. |
 | "The command did not get through, press again" | The press did not reach REAPER within two seconds and the app threw it away. Check the connection and press again. Order and song choice are not lost that way. |
 | Buttons respond but nothing plays | Check that a song is selected (its name is above the list) and that the cursor is inside the song: tap the song in the setlist. |
 | The song finished and did not stop | Turn on *Stop playback at end of loop if repeat is disabled* and switch Repeat off. |

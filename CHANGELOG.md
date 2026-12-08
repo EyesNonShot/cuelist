@@ -12,8 +12,8 @@ not tracked here.
 ### Added
 
 - Blocks of the programme. A song in the editor can be marked as the beginning of a block: the list then shows a
-  header over it and "End of block" on the last song of the block, the header names the block the current song belongs
-  to and warns when the break is next, and the header does nothing when tapped — it is a signpost, not a control.
+  header over it and "End of block" on the last song of the block, and once that song is the one playing, the row under
+  the screen says LAST TRACK — the break is next. The header does nothing when tapped — it is a signpost, not a control.
   Blocks are called "Block 1", "Block 2" until renamed, and the name is typed in the header itself — above the song
   that opens the block, where the header stands on stage; under the song it read as part of the song. They are stored
   in the REAPER project
@@ -48,8 +48,8 @@ not tracked here.
   is not repeated there: it stands in the setlist, and the list is scrolled to the song being played.
 - The connection indicator says "online" and "offline" — two words, the same in both locales, rather than a sentence
   about REAPER: this is a status read at a glance from across a stage, where the state of a thing registers faster than
-  prose about it. It names the state in both directions, with the dot only for the colour, and it sits in the left
-  corner, flush with the screen below it. The longer explanation stays in the hint under the panel, centred with it.
+  prose about it. It names the state in both directions, with the dot only for the colour, and it sits under the screen
+  on its centre line. The longer explanation stays in the hint under the panel, centred with it.
   The product name left the indicator: standing beside the status it read as part of it — "offline CueList" — and the
   screen the drummer works on is for the song.
 - The little screen with the song and the time: taller than it was at the start, the two lines torn apart rather than
