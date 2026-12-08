@@ -48,7 +48,7 @@ function TransportButton(p: {
  */
 export function Playback() {
   const {
-    data: { playState, repeat, recording, connected, commandLost },
+    data: { playState, repeat, connected, commandLost },
     actions: { play, stop, moveToRegion },
   } = useReaper();
 
@@ -202,11 +202,6 @@ export function Playback() {
               >
                 <Icons.Repeat class="h-3.5 w-3.5" />
                 {t("repeatOn")}
-              </span>
-            </Show>
-            <Show when={recording()}>
-              <span class="chip border-red-500/60 bg-red-500/15 text-red-300">
-                {t("recording")}
               </span>
             </Show>
           </span>

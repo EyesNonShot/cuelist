@@ -2,7 +2,6 @@ import { type CurrentTime, PlayState, type Region } from "./State";
 
 interface Setters {
   setPlayState(state: PlayState): void;
-  setRecording(recording: boolean): void;
   setRepeat(repeat: boolean): void;
   setCurrentTime(time: CurrentTime): void;
   setRegions(regions: Region[]): void;
@@ -24,7 +23,6 @@ export function onReply(
   result: string,
   {
     setPlayState,
-    setRecording,
     setRepeat,
     setCurrentTime,
     setRegions,
@@ -62,7 +60,6 @@ export function onReply(
           })(state),
         );
 
-        setRecording((state & 4) !== 0);
         setRepeat(tokens[3] === "1");
 
         break;

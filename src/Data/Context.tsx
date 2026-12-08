@@ -24,7 +24,6 @@ interface Reaper {
   data: {
     currentTime: Accessor<CurrentTime>;
     playState: Accessor<PlayState>;
-    recording: Accessor<boolean>;
     repeat: Accessor<boolean>;
     /** False once REAPER has not answered a couple of requests in a row. */
     connected: Accessor<boolean>;
@@ -54,7 +53,6 @@ const ReaperContext = createContext<Reaper>({
   data: {
     currentTime: () => ({ seconds: 0, beats: "0.0.0" }),
     playState: () => PlayState.Stopped,
-    recording: () => false,
     repeat: () => false,
     connected: () => true,
     commandLost: () => false,
@@ -165,7 +163,6 @@ export function ReaperProvider(p: ReaperProps) {
   );
   const [playState, setPlayState] = createSignal(PlayState.Stopped);
   const [repeat, setRepeat] = createSignal(false);
-  const [recording, setRecording] = createSignal(false);
   // Two failures in a row mean a real break rather than one lost packet, so a single hiccup does not flash red.
   const [connected, setConnected] = createSignal(true);
   let failures = 0;
@@ -225,7 +222,6 @@ export function ReaperProvider(p: ReaperProps) {
       onReply(result, {
         setPlayState,
         setRepeat,
-        setRecording,
         setCurrentTime,
         // The songs are the sign that REAPER has finished loading the project: until they are there, commands wait,
         // because the load would wipe them (measured on a live restart).
@@ -268,7 +264,6 @@ export function ReaperProvider(p: ReaperProps) {
     data: {
       currentTime,
       playState,
-      recording,
       repeat,
       connected,
       commandLost,

@@ -13,7 +13,6 @@ const ru = {
 
   // Warnings
   repeatOn: "В REAPER включён повтор — песня зациклится",
-  recording: "В REAPER идёт запись",
 
   // Connection
   // A status word rather than a sentence, and the same word in both locales: this is read at a glance from across a
@@ -84,7 +83,6 @@ const en: typeof ru = {
   noSong: "No song selected",
 
   repeatOn: "Repeat is on in REAPER — the song will loop",
-  recording: "REAPER is recording",
 
   online: "online",
   offline: "offline",
