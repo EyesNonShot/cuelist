@@ -498,12 +498,17 @@ function RegionEditor(p: {
                 >
                   <Icons.Down />
                 </button>
+                {/* Every card the same width, whatever the song is called. `flex-1` takes the card's own base size
+                    out of the sum, so its width is the room left by the buttons and nothing else, and `min-w-0`
+                    lets it give way to a long name: without it the name — one unbreakable run — held the card at
+                    its own width, the row ran 24 pixels past the screen on ALEX's phone, and the block button
+                    travelled with it. */}
                 <button
                   type="button"
                   data-action="toggle-song"
                   aria-label={t("enableSong")}
                   title={t("enableSong")}
-                  class={`btn-region relative my-1 flex h-11 grow overflow-clip bg-gray-600 px-3 hover:text-gray-200 ${
+                  class={`btn-region relative my-1 flex h-11 min-w-0 flex-1 overflow-clip bg-gray-600 px-3 hover:text-gray-200 ${
                     !region.meta?.disabled && "selected"
                   }`}
                   onClick={() => toggleSong(region, !region.meta?.disabled)}

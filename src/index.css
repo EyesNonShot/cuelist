@@ -380,8 +380,10 @@
     @apply rounded-lg border border-gray-600 bg-gray-800 px-5 py-2.5 text-sm font-medium text-gray-400 focus:z-10 focus:ring-4 focus:ring-gray-700 focus:outline-hidden hover:bg-gray-700 hover:text-white;
   }
 
+  /* `shrink-0` on a round button: these are controls, not text. Without it a long song name squeezed the reorder
+     arrows in the editor by ten pixels each, since the row had nothing else left to give. */
   .btn-round {
-    @apply rounded-lg bg-gray-800 px-1 py-1 text-sm font-medium text-gray-400;
+    @apply shrink-0 rounded-lg bg-gray-800 px-1 py-1 text-sm font-medium text-gray-400;
   }
 
   .btn-round:disabled {

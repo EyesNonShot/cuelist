@@ -44,6 +44,47 @@ test("a song can be found by its number", async ({ page }) => {
   await expect(page.locator('[data-region-id="7"]')).toHaveCount(1);
 });
 
+test("a long name neither widens the card nor moves the block button", async ({
+  page,
+}) => {
+  await page.locator(editToggle).click();
+
+  const geometry = async () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[data-region-id]")].map((row) => {
+        const card = row.querySelector('[data-action="toggle-song"]')!;
+        const block = row.querySelector('[data-action="block-start"]')!;
+        return {
+          card: Math.round(card.getBoundingClientRect().width),
+          block: Math.round(block.getBoundingClientRect().left),
+          overflows: row.scrollWidth > row.clientWidth,
+        };
+      }),
+    );
+
+  // Cards are one size on screen, and the block button stands in one place.
+  const before = await geometry();
+  expect(new Set(before.map((row) => row.card)).size).toBe(1);
+  expect(new Set(before.map((row) => row.block)).size).toBe(1);
+
+  // The longest name a setlist has any business carrying, in a row that had room to spare. Before the fix this row
+  // ran 24 pixels past the screen and took the block button with it.
+  await page.evaluate(() => {
+    const span = document.querySelector(
+      '[data-region-id] [data-action="toggle-song"] span',
+    );
+    if (span) {
+      span.textContent = "6. Каламбия пикчерз не представляет и не собирается";
+    }
+  });
+
+  const after = await geometry();
+  expect(new Set(after.map((row) => row.card)).size).toBe(1);
+  expect(new Set(after.map((row) => row.block)).size).toBe(1);
+  expect(after.map((row) => row.overflows)).not.toContain(true);
+  expect(after.map((row) => row.card)).toEqual(before.map((row) => row.card));
+});
+
 test("a song chosen in the editor goes to the end of the programme", async ({
   page,
   request,
