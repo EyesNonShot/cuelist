@@ -42,6 +42,44 @@ test("the three playback controls stay on screen while the setlist scrolls", asy
   }
 });
 
+test("the middle key is the biggest one, and the three still fit", async ({
+  page,
+}) => {
+  const sizes = await page.evaluate(() => {
+    const box = (action: string) => {
+      const element = document.querySelector(`nav [data-action="${action}"]`);
+      if (!element) {
+        return null;
+      }
+      const rect = element.getBoundingClientRect();
+      return { width: Math.round(rect.width), height: Math.round(rect.height) };
+    };
+    const first = document.querySelector('nav [data-action="prev"]');
+    const last = document.querySelector('nav [data-action="next"]');
+    return {
+      prev: box("prev"),
+      play: box("playstop"),
+      next: box("next"),
+      left: first ? Math.round(first.getBoundingClientRect().left) : null,
+      right: last ? Math.round(last.getBoundingClientRect().right) : null,
+      viewport: window.innerWidth,
+    };
+  });
+
+  // Square keys, and the middle one clearly larger than its neighbours: it is pressed ten times more often.
+  expect(sizes.play).not.toBeNull();
+  expect(sizes.play?.width).toBe(sizes.play?.height);
+  expect(sizes.play?.width).toBeGreaterThan(sizes.prev?.width ?? 0);
+  expect(sizes.play?.width).toBeGreaterThan(sizes.next?.width ?? 0);
+
+  // The three still fit the width of the phone: a bigger key may not push the row off the screen.
+  expect(sizes.left).not.toBeNull();
+  expect(sizes.left ?? -1).toBeGreaterThanOrEqual(0);
+  expect(sizes.right ?? Number.MAX_SAFE_INTEGER).toBeLessThanOrEqual(
+    sizes.viewport,
+  );
+});
+
 test("the list follows the current song", async ({ page, request }) => {
   const last = page.locator('[data-region-id="18"]');
   const viewport = page.viewportSize();

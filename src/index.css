@@ -145,12 +145,11 @@
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
   }
 
-  /* Play and stop are the middle key and the biggest one: they are pressed ten times more often than the others.
-     The three steps are whole pixels on purpose: the display under them is drawn on a two pixel grid, and a
-     fractional key size would push it half a pixel off, which smears the dots of the font along every edge. */
+  /* Play and stop are the middle key and the biggest one: they are pressed ten times more often than the others, and
+     ALEX asked for it larger once the top row stopped carrying the product name and left the centre free. */
   .btn-transport[data-action="playstop"] {
-    width: 7.5rem;
-    height: 7.5rem;
+    width: 9rem;
+    height: 9rem;
     border-radius: 1.125rem;
   }
 
@@ -161,8 +160,8 @@
     }
 
     .btn-transport[data-action="playstop"] {
-      width: 8rem;
-      height: 8rem;
+      width: 9.5rem;
+      height: 9.5rem;
     }
   }
 
@@ -173,8 +172,8 @@
     }
 
     .btn-transport[data-action="playstop"] {
-      width: 7rem;
-      height: 7rem;
+      width: 7.5rem;
+      height: 7.5rem;
     }
   }
 

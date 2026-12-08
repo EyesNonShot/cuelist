@@ -76,8 +76,8 @@ not tracked here.
   as the time selection, which is also what makes REAPER stop at the song's end by itself.
 - Stopping leaves the cursor at the start of the song, because REAPER's own stop returns it to wherever playback
   started, which can be the middle of a song.
-- The transport keys are glass blocks again — 96 and 128 px, with a visible edge, a highlight along the top, a
-  shadow underneath and a press that sinks them — instead of flat icons with a label.
+- The transport keys are glass blocks again, with a visible edge, a highlight along the top, a shadow underneath and a
+  press that sinks them, instead of flat icons with a label.
 - The current song sits on a small LCD: a recessed dark panel with green glowing text, centred, the name on one line
   with an ellipsis when it is longer than the screen and the time torn away below it. The face is Roboto Mono, a
   monospaced face with Cyrillic, carried inside the built file as a `data:` URI, set bold — a glowing line on dark glass
@@ -89,8 +89,9 @@ not tracked here.
   playing the second line shows the time left behind a minus; stopped, the length of the song, so the panel does not
   jump when the transport starts. The song's own colour is no longer painted behind its name — on a display everything
   is the same green.
-- The transport keys are whole numbers of pixels now (88 and 120 px, 96 and 128 px from 400 px wide, 80 and 112 px on
-  a narrow phone). A key height of 127.7 px put the display half a pixel off its grid and smeared the font.
+- The transport keys are whole numbers of pixels (88 and 144 px, 96 and 152 px from 400 px wide, 80 and 120 px on a
+  narrow phone). The middle key grew once the top row stopped carrying the product name and left the centre free: it is
+  pressed ten times more often than the two beside it.
 
 ### Removed
 
