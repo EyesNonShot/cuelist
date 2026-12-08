@@ -240,10 +240,10 @@
    * nothing else competes with it.
    */
   /*
-   * Room for the panel to be a screen rather than a strip. ALEX asked for it taller, then asked for a little less:
-   * it is 96 pixels against the 54 it began at, with the height shared between everything on it rather than handed to
-   * one line. The line height came down rather than the font, because the font cannot: on a dot matrix face the only
-   * sizes that keep whole dots are sixteen and twenty-four pixels, and sixteen is a step too far down.
+   * Room for the panel to be a screen rather than a strip. ALEX asked for it taller, then for a little less: it is 96
+   * pixels against the 54 it began at, the height shared between the name and the time, both on one line each. The
+   * height is what makes the screen readable from across the stage; the lines themselves stay two, because a screen
+   * with more text on it is a screen nobody can take in at a glance.
    */
   .lcd {
     position: relative;
@@ -296,17 +296,14 @@
   }
 
   /* At twenty-four pixels one dot of the face is three pixels, a whole number of device pixels on a 1x, 2x and a 3x
-     screen, so the letters are still built from whole dots. Fifteen Cyrillic characters fit a line, which is why the
-     box below is two lines deep: the longest name in a setlist takes two lines instead of being cut short.
-     No letter spacing and no synthetic bold: either would push the dots off the grid and smear their edges. */
+     screen, so the letters are still built from whole dots. Fifteen Cyrillic characters fit a line, and a longer name
+     ends in an ellipsis: ALEX reads this screen at a glance, and a name folded onto a second line turns a screen into
+     a paragraph. No letter spacing and no synthetic bold: either would push the dots off the grid and smear them. */
   .lcd-name {
-    display: flex;
+    display: block;
     overflow: hidden;
-    align-items: center;
-    justify-content: center;
     max-width: 100%;
-    min-height: 3.25rem;
-    max-height: 3.25rem;
+    min-height: 1.625rem;
     padding: 0 0.25rem;
     font-family: "LCD Dot", ui-monospace, monospace;
     font-size: 1.5rem;
@@ -314,7 +311,9 @@
     line-height: 1.625rem;
     color: rgba(134, 239, 172, 0.95);
     text-align: center;
+    text-overflow: ellipsis;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
+    white-space: nowrap;
   }
 
   .lcd-name.is-empty {
