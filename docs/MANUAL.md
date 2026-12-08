@@ -49,9 +49,11 @@ Step by step, with what to do when something goes wrong.
 1. Open `http://<IP>:8080/cuelist.html` on the drummer's phone and add the page to the home screen:
    iOS — Share → Add to Home Screen; Android — menu ⋮ → Add to Home screen. After that it starts like a normal app,
    without the address bar.
-2. Tap **Edit** in the app and build the setlist: put the songs in tonight's order with the arrows, switch off the
-   ones you are not playing (they drop to the bottom of the list). The search box by name or number appears with the
-   editor; switch the editor off and it goes away, along with any filter, so that no song can hide on stage.
+2. Tap **Edit** in the app and build the programme **by tapping the songs in the order you want them**: "reset all"
+   first switches every song off and puts the project's own order back, and after that each song you tap joins the end
+   of the programme. Tapping a song again takes it out of the programme, and the arrows fine-tune the order. The search
+   box by name or number appears with the editor; switch the editor off and it goes away, along with any filter, so
+   that no song can hide on stage.
 3. If the show has parts, mark the song each one begins with using the **Block** button. The list then shows a header
    over that song and "End of block" on the last song of the block; the name (Block 1 by default) is typed right under
    the song. The same headers say how long it all runs: the setlist header reads "12 songs · 34:20" and every block

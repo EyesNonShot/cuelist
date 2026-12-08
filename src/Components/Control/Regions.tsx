@@ -289,6 +289,23 @@ function setEnabled(
 }
 
 /**
+ * Puts the setlist back in the order the project came in, switching every song on or off in one go.
+ *
+ * This is what "reset all" means to the drummer: start over. Leaving the old arrangement in place meant the next
+ * programme began from whatever order happened to be there, which is not a clean start and not what the button says.
+ */
+function resetOrder(regions: RegionWithMeta[], disabled: boolean): RegionsMeta {
+  const ordered = [...regions].sort((a, b) => a.startTime - b.startTime);
+  const meta: RegionsMeta = {};
+
+  ordered.forEach((region, index) => {
+    meta[region.id] = { id: region.id, index, disabled };
+  });
+
+  return meta;
+}
+
+/**
  * Adds a song to the programme at the end of it, which is how a programme is built: you tap the songs in the order
  * you want to play them. Before, a song that was switched back on kept the place it happened to have in the list, so
  * the rows seemed to jump around while the drummer was choosing.
@@ -614,11 +631,15 @@ export function Regions() {
             disabled={shownAll().length === 0}
             onClick={() =>
               updateRegionMeta(
-                setEnabled(
-                  all(),
-                  shownAll().map((region) => region.id),
-                  false,
-                ),
+                // With a search on, this is only about the songs on screen: the order of the whole setlist is not
+                // something a filtered view should be allowed to rewrite.
+                query().trim() === ""
+                  ? resetOrder(all(), true)
+                  : setEnabled(
+                      all(),
+                      shownAll().map((region) => region.id),
+                      false,
+                    ),
               )
             }
           >

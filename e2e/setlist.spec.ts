@@ -190,3 +190,41 @@ test("a search filter does not lose the songs it hides", async ({
   expect(stored).toContain("09");
   expect(await mockState(request)).toBeTruthy();
 });
+
+test("reset all clears the arrangement and puts the project's own order back", async ({
+  page,
+  request,
+}) => {
+  const played = async () =>
+    (await setlist(request))
+      .split(",")
+      .filter((item) => item.startsWith("1"))
+      .map((item) => Number(item.slice(1)));
+
+  await page.locator(editToggle).click();
+
+  // Build an order that is not the project's: song 5 goes out of the programme and back in at the end.
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+  await expect
+    .poll(played)
+    .toEqual([1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 5]);
+
+  await page.locator('[data-action="reset-all"]').click();
+
+  // Everything is switched off, and the list is back in the order the project came in.
+  await expect.poll(played).toEqual([]);
+  await expect(page.locator("[data-region-id]").first()).toHaveAttribute(
+    "data-region-id",
+    "1",
+  );
+  await expect
+    .poll(async () =>
+      (await setlist(request)).split(",").map((item) => Number(item.slice(1))),
+    )
+    .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+});

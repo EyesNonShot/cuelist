@@ -25,7 +25,8 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
 - **The programme is built by tapping**: in the editor a song you tap goes to the **end of the programme**, so the
   order is the order of your taps. Easiest is to start with "reset all" and then tap the songs in the order they will
   be played. Tapping a song again takes it out of the programme — it drops to the bottom with the songs that are not
-  played. The arrows are there to fine-tune the order.
+  played. The arrows are there to fine-tune the order. "Reset all" switches every song off and puts the project's own
+  order back — a clean sheet, which is the whole point of starting from it.
 - **Blocks of the programme** (two to four parts of a show): use the "Block" button to mark the song a part begins
   with. The list then shows a header over it, "End of block" on its last song, and the header warns when the break is
   next. Blocks are called "Block 1", "Block 2" unless you rename them under the song. They are kept in the REAPER
