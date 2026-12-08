@@ -154,20 +154,20 @@ export function Playback() {
           <span class="lcd-time">{displayTime()}</span>
         </div>
 
-        {/* Under the screen: the state of the show, with a mark to each side for what REAPER is doing to it. The side
-            slots keep their width even when empty, so the state never shifts when a mark comes or goes — the lesson
-            the song cards in the editor taught. The block's own name is not repeated here: it stands in the setlist,
-            and the list is scrolled to the song being played. */}
+        {/* Under the screen: the state of the show, with what REAPER is doing to it to either side. The sides take an
+            equal share of the row, so the state keeps the centre line whether a mark is there or not. The block's own
+            name is not repeated here: it stands in the setlist, and the list is scrolled to the song being played. */}
         <div class="flex items-center justify-center gap-2 text-xs">
-          <span class="flex w-8 shrink-0 items-center justify-end gap-1">
+          <span class="flex flex-1 items-center justify-end gap-1">
             <Show when={currentBlock()?.last}>
               <span
                 data-block-end-warning
                 title={t("lastSongOfBlock")}
                 class="text-amber-300"
               >
-                {/* The square that ends a recording anywhere else: here it means the block ends with this song. */}
-                <Icons.Stop class="h-3.5 w-3.5" />
+                {/* Words, not a mark: ALEX looked at the square and said it does not read. He was right — a filled
+                    square means "stop" on the key above, and nothing at all here. */}
+                {t("lastTrack")}
               </span>
             </Show>
           </span>
@@ -190,25 +190,21 @@ export function Playback() {
             <span>{t(online() ? "online" : "offline")}</span>
           </span>
 
-          {/* Both slots are the same width so the state stays on the centre line whether a mark is there or not. */}
-          <span class="flex w-8 shrink-0 items-center justify-start gap-1">
+          {/* Both sides take an equal share, so the state stays on the centre line whether a mark is there or not. */}
+          <span class="flex flex-1 items-center justify-start gap-1.5">
             {/* Not a control: repeat has no place on stage. But if it is on in REAPER, the song will not stop at the
-                end of its region, and that is worth saying before it happens. An icon, not a sentence: ALEX asked for
-                marks here, and the words live in the tooltip and in the manual. */}
+                end of its region, and that is worth saying before it happens. The words live in the tooltip and in the
+                manual; the mark is enough here, and ALEX reads it. */}
             <Show when={repeat()}>
               <span data-repeat-on title={t("repeatOn")} class="text-amber-300">
                 <Icons.Repeat class="h-3.5 w-3.5" />
               </span>
             </Show>
-            {/* The same yellow S REAPER puts on a soloed track, because that is the letter ALEX already reads there.
-                Soloing one track silences every other one, so on a playback machine this is a silent show. */}
+            {/* Words rather than REAPER's yellow S. Soloing one track silences every other one, so on a playback
+                machine this is a silent show, and ALEX asked for the words so there is nothing to work out. */}
             <Show when={soloed()}>
-              <span
-                data-solo-on
-                title={t("soloOn")}
-                class="font-bold text-amber-300 text-sm leading-none"
-              >
-                S
+              <span data-solo-on title={t("soloOn")} class="text-amber-300">
+                {t("soloOnTag")}
               </span>
             </Show>
           </span>

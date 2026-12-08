@@ -226,7 +226,7 @@ test("the panel says when a track is soloed in REAPER, and offers no control for
   await page.goto("/");
   const mark = page.locator("[data-solo-on]");
   await expect(mark).toBeVisible({ timeout: 10_000 });
-  await expect(mark).toHaveText("S");
+  await expect(mark).toHaveText("SOLO ON");
   expect(await mark.evaluate((element) => element.tagName)).toBe("SPAN");
 
   // And it stays put. The transport answers ten times a second and carries no track lines, so a reply without tracks
