@@ -168,7 +168,7 @@ test("the panel says when REAPER has repeat on, and offers no control for it", a
   expect(await warning.evaluate((element) => element.tagName)).toBe("SPAN");
 });
 
-test("the display is drawn in the pixel font carried by the file", async ({
+test("the display is drawn in the font carried by the file", async ({
   page,
 }) => {
   const fonts = await page.evaluate(async () => {

@@ -84,7 +84,7 @@ export function Playback() {
           <span class="flex min-w-0 items-center gap-1.5">
             <span
               data-status={online() ? "online" : "offline"}
-              title={online() ? t("online") : t("offline")}
+              title={online() ? t("online") : t("offlineHint")}
               class="chip shrink-0 border-transparent px-1"
               classList={{
                 "border-red-500/60 bg-red-500/15 text-red-300": !online(),

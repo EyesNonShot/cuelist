@@ -40,13 +40,17 @@ not tracked here.
 
 ### Changed
 
-- The little screen with the song and the time: taller than it was, at 80 pixels against 54; the two lines torn apart
-  rather than stacked as one sentence; and the time a size below the name — sixteen pixels against twenty-four. Both
-  sizes keep whole dots on the dot matrix face, three pixels for the name and two for the time, a whole number of device
-  pixels on a 1x, 2x and 3x screen, with the pixel grid behind them at three. Each line stays on one line and a longer
-  name ends in an ellipsis: this is a screen read at a glance, not a screen to read a paragraph on. Word spacing is
-  pulled in by five dots, because the face gives a space a full character's width — measured at twenty-four pixels
-  against a twenty-four pixel letter, which is what made the gaps between words look enormous.
+- The connection indicator says "online" and "offline" — two words, the same in both locales, rather than a sentence
+  about REAPER: this is a status read at a glance from across a stage, where the state of a thing registers faster than
+  prose about it. The longer explanation stays in the hint under the panel.
+- The little screen with the song and the time: taller than it was at the start, the two lines torn apart rather than
+  stacked as one sentence, and the time a size below the name — twenty-two pixels against twenty-eight — with both lines
+  bold, since a glowing line on dark glass reads thinner than it is. The face is Roboto Mono, a monospaced face with
+  Cyrillic carried inside the file; it replaced a dot matrix face whose dots were crisp but whose letters were hard to
+  read. Each line stays on one line and a longer name ends in an ellipsis: this is a screen read at a glance, not a
+  screen to read a paragraph on. Word spacing is pulled in by a sixth of the size, because a monospaced space is a full
+  character wide — measured at twenty-four pixels against a twenty-four pixel letter, which is what made the gaps
+  between words look enormous. The panel is no taller for the larger letters: the room came out of its padding.
 - Pressing play no longer re-sends the time selection and the cursor when the song is already prepared. Choosing a song
   sets the selection to it and puts the cursor at its beginning; as long as that still holds, the press sends a plain
   play. The two extra commands only go out when the cursor has been moved elsewhere in REAPER, or when the app cannot

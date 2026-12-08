@@ -33,7 +33,9 @@ test("a lost connection is reported and comes back by itself", async ({
   await goOffline(page);
 
   const status = page.locator("[data-status]");
-  await expect(status).toContainText(/REAPER/);
+  // The indicator carries the word, and the hint under it names what is missing: REAPER.
+  await expect(status).toContainText("offline");
+  await expect(page.locator("p", { hasText: /REAPER/ }).first()).toBeVisible();
 
   await page.unroute(REAPER_REQUESTS);
   await expect(status).toHaveAttribute("data-status", "online", {

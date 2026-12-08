@@ -16,8 +16,11 @@ const ru = {
   recording: "В REAPER идёт запись",
 
   // Connection
-  online: "Связь с REAPER есть",
-  offline: "Нет связи с REAPER",
+  // A status word rather than a sentence, and the same word in both locales: this is read at a glance from across a
+  // stage, where "online" and "offline" register as the state of a thing rather than as prose. ALEX asked for exactly
+  // these two words. The hint below keeps the explanation, and the long one stays in the app's own language.
+  online: "online",
+  offline: "offline",
   offlineHint:
     "Проверьте Wi-Fi и что REAPER запущен — приложение переподключится само",
   commandLost: "Команда не ушла, нажмите ещё раз",
@@ -83,8 +86,8 @@ const en: typeof ru = {
   repeatOn: "Repeat is on in REAPER — the song will loop",
   recording: "REAPER is recording",
 
-  online: "Connected to REAPER",
-  offline: "No connection to REAPER",
+  online: "online",
+  offline: "offline",
   offlineHint:
     "Check the Wi-Fi and that REAPER is running — the app reconnects by itself",
   commandLost: "The command did not get through, press again",
