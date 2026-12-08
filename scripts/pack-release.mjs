@@ -9,7 +9,9 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  chmodSync,
   cpSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   rmSync,
@@ -44,12 +46,29 @@ const files = [
   ["licenses/PressStart2P-OFL.txt", "licenses/PressStart2P-OFL.txt"],
 ];
 
+// The example project ships read-only: opening it and pressing save in REAPER must not overwrite the example, it must
+// ask for a name of your own. Two notes about that.
+//
+// The flag has to be cleared before this script can pack again, otherwise the copy over the old file fails, and it has
+// to be set on the packed copy rather than on the repository file, because the template generator rewrites that one.
+//
+// It does not survive the zip: neither bsdtar nor Windows' own extractor restores the attribute, which was measured
+// rather than assumed. The folder build keeps it, and the zip is why the manual tells people to save the project under
+// their own name before they start.
+const example = "Playback-Template.RPP";
+const exampleTarget = `${target}${example}`;
+if (existsSync(exampleTarget)) {
+  chmodSync(exampleTarget, 0o666);
+}
+
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 
 for (const [from, to] of files) {
   cpSync(fileURLToPath(new URL(from, root)), `${target}${to}`);
 }
+
+chmodSync(exampleTarget, 0o444);
 
 try {
   rmSync(zip, { force: true });
@@ -83,6 +102,9 @@ const list = execFileSync("tar", ["-t", "-f", zip], { encoding: "utf8" })
 
 console.log(
   `dist/cuelist-${version}.zip  ${(statSync(zip).size / 1024).toFixed(0)} KB`,
+);
+console.log(
+  `  ${example}: только для чтения в папке — ${(statSync(exampleTarget).mode & 0o200) === 0 ? "да" : "НЕТ"}`,
 );
 for (const name of list) {
   console.log(`  ${name}`);

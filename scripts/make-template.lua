@@ -7,6 +7,12 @@
 --
 -- REAPER opens the seed project, this script fills it in, saves it and quits. The report it writes is read back by
 -- the caller; it exists because REAPER has no console to print to.
+--
+-- The published example is read-only (pack-release.mjs sets the flag on the packed copy), so this script clears the
+-- attribute before saving: without that the save would open REAPER's "Save Project" dialog and wait for a person.
+-- After rebuilding, put the attribute back on the repository file:
+--
+--   attrib +R "<project folder>\templates\Playback-Template.RPP"
 
 -- Both paths are worked out from where this script lives, so it works from any folder and on any machine. REAPER
 -- reports only the file name of the project and the project's media folder, so the script's own path is the reliable
@@ -66,6 +72,10 @@ local GAP = 20 -- seconds between songs
 local SONG_COUNT = tostring(#SONGS)
 
 local NOTES = [[Этот проект — пример разметки для приложения CueList.
+
+ВАЖНО
+Этот файл защищён от записи — так и задумано. Чтобы сохранить свою программу, сохраните проект под своим именем:
+Ctrl+S → «Сохранить как». Правки в самом файле примера не сохранятся.
 
 ЧТО ЗДЕСЬ ЕСТЬ
 • ]] .. SONG_COUNT .. [[ песен размечены регионами: имя региона = название песни в треклисте приложения.
@@ -149,6 +159,12 @@ local function build()
   local ok = reaper.GetSetProjectNotes(0, true, NOTES)
   if not ok then
     report[#report + 1] = "не удалось записать заметки проекта"
+  end
+
+  -- The published file is read-only, so clear the attribute first: otherwise saving it would open REAPER's
+  -- "Save Project" dialog and wait for a person who is not there.
+  if TARGET ~= nil then
+    os.execute('attrib -R "' .. TARGET:gsub("/", "\\") .. '"')
   end
 
   -- Saving to the explicit path: without a file name REAPER would open a Save As dialog and wait for a person.

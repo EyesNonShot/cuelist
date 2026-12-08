@@ -26,6 +26,11 @@ not tracked here.
   and the blocks live in the project's state, and that state only reaches the .RPP when the project is saved: a laptop
   that dies before the next save would have taken the evening's programme with it. Coming straight back into the editor
   cancels the write, so flipping out for a look at the stage list costs nothing.
+- The example project ships read-only in the folder build, so that opening it and saving does not overwrite the example:
+  REAPER asks for a name of your own instead. The flag is set by the release packer, not on the repository file, because
+  the template generator rewrites that one — and the generator clears the flag while it works. It does not survive a zip
+  archive: neither bsdtar nor Windows' own extractor restores the attribute, which was measured rather than assumed, and
+  that is why both manuals tell people to save the project under their own name before they start.
 - Markers inside songs are ignored by design, and a test holds that: the app asks REAPER about the transport, the
   regions and the setlist stored in the project, and never about markers. Somebody marking up a song for rehearsals, or
   adding markers to work on the playbacks, cannot disturb the setlist, the timing or the auto-stop.

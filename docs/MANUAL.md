@@ -26,6 +26,12 @@ Step by step, with what to do when something goes wrong.
 `templates/Playback-Template.RPP` is an example project laid out this way: ten songs of different lengths and colours,
 split into two blocks of four and six, with no markers inside the songs.
 
+**The example file is read-only**, on purpose. Save the project under a name of your own first: Ctrl+S → "Save as". Until
+you do, nothing is saved — not by hand and not by the app: REAPER asks for a file name, and while that window is open
+REAPER's web interface does not answer, so the app says there is no connection. Give it a name before you start editing
+the setlist. The read-only flag does not survive a zip archive (measured: neither `tar` nor Windows' own extractor
+restores it) — if you take the zip, save the project under your own name anyway.
+
 ## 2. Once on the laptop
 
 1. **Enable the web interface**: *Preferences → Control/OSC/web → Add → Web browser interface (HTTP)*, port `8080`.
