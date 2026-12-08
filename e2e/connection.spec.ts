@@ -27,25 +27,29 @@ async function goOffline(page: Page) {
   );
 }
 
-test("the state is named both ways and lines up with the screen", async ({
+test("the state is named both ways and sits centred under the screen", async ({
   page,
 }) => {
   const status = page.locator("[data-status]");
   await expect(status).toContainText("online");
 
-  // In the left corner, flush with the screen below it. It spent one commit on the centre line, which measured straight
-  // and read wrong; ALEX looked at it and asked for the corner back.
-  const edges = await page.evaluate(() => {
-    const left = (element: Element | null) =>
-      element ? Math.round(element.getBoundingClientRect().left) : null;
+  // Under the screen and centred on it: the marks to either side come and go, and the state must not shift with them.
+  const centres = await page.evaluate(() => {
+    const centre = (element: Element | null) => {
+      if (!element) {
+        return null;
+      }
+      const box = element.getBoundingClientRect();
+      return Math.round((box.left + box.right) / 2);
+    };
     return {
-      status: left(document.querySelector("[data-status]")),
-      screen: left(document.querySelector(".lcd")),
+      status: centre(document.querySelector("[data-status]")),
+      screen: centre(document.querySelector(".lcd")),
     };
   });
 
-  expect(edges.status).not.toBeNull();
-  expect(edges.status).toBe(edges.screen);
+  expect(centres.status).not.toBeNull();
+  expect(centres.status).toBe(centres.screen);
 });
 
 test("a lost connection is reported and comes back by itself", async ({

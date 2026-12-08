@@ -40,6 +40,11 @@ not tracked here.
 
 ### Changed
 
+- The top row carries the product name and About, and nothing else. The state of the show moved under the screen: the
+  connection on the centre line, with a fixed slot to either side for what REAPER is doing to it — a square when the
+  block ends with this song, the repeat mark when repeat is on. Marks rather than sentences, and the side slots keep
+  their width when empty so the state never shifts when one appears. The block's own name is not repeated there: it
+  stands in the setlist, and the list is scrolled to the song being played.
 - The connection indicator says "online" and "offline" — two words, the same in both locales, rather than a sentence
   about REAPER: this is a status read at a glance from across a stage, where the state of a thing registers faster than
   prose about it. It names the state in both directions, with the dot only for the colour, and it sits in the left

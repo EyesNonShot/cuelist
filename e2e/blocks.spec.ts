@@ -103,7 +103,7 @@ test("a block header is a signpost, not a control", async ({
   expect((await mockState(request)).commands.slice(before)).toEqual([]);
 });
 
-test("the last song of a block is marked, and the header warns on it", async ({
+test("the last song of a block is marked, and the state row warns on it", async ({
   page,
 }) => {
   await page.locator(editToggle).click();
@@ -118,10 +118,11 @@ test("the last song of a block is marked, and the header warns on it", async ({
   ).toHaveCount(1);
   await expect(page.locator("[data-block-end]")).toHaveCount(1);
 
-  // Stand on that song: the header names the block and says the break is next.
+  // Stand on that song: the state row under the screen warns that the break is next. The block's own name is not
+  // repeated up there any more — it stands in the setlist, which is scrolled to the song being played.
   await page.locator('[data-region-id="18"]').click();
-  await expect(page.locator("[data-block-current]")).toContainText("Block 1");
   await expect(page.locator("[data-block-end-warning]")).toBeVisible();
+  await expect(page.locator("[data-block-current]")).toHaveCount(0);
 });
 
 test("switching off the song that opens a block hands the block to the next song", async ({

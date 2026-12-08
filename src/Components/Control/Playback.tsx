@@ -1,7 +1,7 @@
 import { createSignal, type JSX, Show } from "solid-js";
+import { BRAND } from "../../brand";
 import { useReaper } from "../../Data/Context";
 import {
-  blockTitle,
   useCurrentBlock,
   useCurrentRegion,
   useNextSong,
@@ -79,28 +79,11 @@ export function Playback() {
   return (
     <nav class="z-20 w-full shrink-0 border-b border-gray-700 bg-gray-800">
       <div class="mx-auto flex w-full max-w-md flex-col gap-1.5 p-2">
-        {/* The state sits in the left corner, flush with the screen below it. It spent one commit on the app's centre
-            line, which measured straight but read wrong: a status light belongs in the corner of a screen like this.
-            The About button holds the other corner. */}
+        {/* The name and the way into About, and nothing else: the state of the show moved under the screen, where a
+            status belongs, and the name in this corner now reads as a name rather than as part of a status. */}
         <div class="flex items-center justify-between gap-2">
-          {/* The state in a word in both cases, with the dot only for the colour: ALEX asked for online and offline,
-              and a state that is named only when it is broken is half a status. */}
-          <span
-            data-status={online() ? "online" : "offline"}
-            title={online() ? t("online") : t("offlineHint")}
-            class="chip shrink-0 border-transparent px-1"
-            classList={{
-              "border-red-500/60 bg-red-500/15 text-red-300": !online(),
-            }}
-          >
-            <span
-              class="h-2 w-2 rounded-full"
-              classList={{
-                "bg-emerald-400": online(),
-                "bg-red-500": !online(),
-              }}
-            />
-            <span>{online() ? t("online") : t("offline")}</span>
+          <span class="truncate text-xs font-semibold tracking-wide text-gray-400 uppercase">
+            {BRAND.name}
           </span>
           <button
             type="button"
@@ -171,37 +154,49 @@ export function Playback() {
           <span class="lcd-time">{displayTime()}</span>
         </div>
 
-        <div class="flex items-center gap-1.5 text-xs">
-          {/* Which part of the programme we are in, and the one warning that matters here: the break is next. */}
-          <Show when={currentBlock()}>
-            {(info) => (
+        {/* Under the screen: the state of the show, with a mark to each side for what REAPER is doing to it. The side
+            slots keep their width even when empty, so the state never shifts when a mark comes or goes — the lesson
+            the song cards in the editor taught. The block's own name is not repeated here: it stands in the setlist,
+            and the list is scrolled to the song being played. */}
+        <div class="flex items-center justify-center gap-2 text-xs">
+          <span class="flex w-5 shrink-0 justify-center">
+            <Show when={currentBlock()?.last}>
               <span
-                data-block-current={info().block.regionId}
-                class="chip min-w-0 border-transparent text-gray-400"
+                data-block-end-warning
+                title={t("lastSongOfBlock")}
+                class="text-amber-300"
               >
-                <span class="truncate">{blockTitle(info().block)}</span>
-                <Show when={info().last}>
-                  <span
-                    data-block-end-warning
-                    class="shrink-0 border-amber-500/60 bg-amber-500/15 text-amber-200"
-                  >
-                    {t("lastSongOfBlock")}
-                  </span>
-                </Show>
+                {/* The square that ends a recording anywhere else: here it means the block ends with this song. */}
+                <Icons.Stop class="h-3.5 w-3.5" />
               </span>
-            )}
-          </Show>
+            </Show>
+          </span>
 
-          <span class="ml-auto flex items-center gap-1.5">
+          <span
+            data-status={online() ? "online" : "offline"}
+            title={online() ? t("online") : t("offlineHint")}
+            class="chip shrink-0 border-transparent px-1"
+            classList={{
+              "border-red-500/60 bg-red-500/15 text-red-300": !online(),
+            }}
+          >
+            <span
+              class="h-2 w-2 rounded-full"
+              classList={{
+                "bg-emerald-400": online(),
+                "bg-red-500": !online(),
+              }}
+            />
+            <span>{t(online() ? "online" : "offline")}</span>
+          </span>
+
+          <span class="flex w-5 shrink-0 justify-center">
             {/* Not a control: repeat has no place on stage. But if it is on in REAPER, the song will not stop at the
-                end of its region, and that is worth saying before it happens. */}
+                end of its region, and that is worth saying before it happens. An icon, not a sentence: ALEX asked for
+                marks here, and the words live in the tooltip and in the manual. */}
             <Show when={repeat()}>
-              <span
-                data-repeat-on
-                class="chip border-amber-500/60 bg-amber-500/15 text-amber-300"
-              >
+              <span data-repeat-on title={t("repeatOn")} class="text-amber-300">
                 <Icons.Repeat class="h-3.5 w-3.5" />
-                {t("repeatOn")}
               </span>
             </Show>
           </span>
