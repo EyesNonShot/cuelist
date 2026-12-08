@@ -123,6 +123,17 @@ test("the last song of a block is marked, and the state row warns on it", async 
   await page.locator('[data-region-id="18"]').click();
   await expect(page.locator("[data-block-end-warning]")).toBeVisible();
   await expect(page.locator("[data-block-current]")).toHaveCount(0);
+
+  // At the left edge of the row under the screen, so the words sit still instead of crowding the state in the middle.
+  const edges = await page.evaluate(() => {
+    const left = (element: Element | null) =>
+      element ? Math.round(element.getBoundingClientRect().left) : null;
+    return {
+      mark: left(document.querySelector("[data-block-end-warning]")),
+      row: left(document.querySelector(".lcd")),
+    };
+  });
+  expect(edges.mark).toBe(edges.row);
 });
 
 test("switching off the song that opens a block hands the block to the next song", async ({

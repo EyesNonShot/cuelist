@@ -41,9 +41,9 @@ not tracked here.
 ### Changed
 
 - The top row carries the product name and About, and nothing else. The state of the show moved under the screen: the
-  connection on the centre line, with what REAPER is doing to it to either side — the words LAST TRACK when the block
-  ends with this song, the repeat mark when repeat is on, and SOLO ON when a track is soloed in REAPER, which on a
-  playback machine means the show has gone silent. The words are the same in both locales, like online and offline
+  connection on the centre line, with what REAPER is doing to it pushed to the edges — the words LAST TRACK at the left
+  of the row, and SOLO ON in red at the right with the repeat mark beside it, since a soloed track is not a warning
+  about what may happen but the sound already gone. The words are the same in both locales, like online and offline
   beside them, and each side takes an equal share of the row so the state keeps the centre line. The block's own name
   is not repeated there: it stands in the setlist, and the list is scrolled to the song being played.
 - The connection indicator says "online" and "offline" — two words, the same in both locales, rather than a sentence

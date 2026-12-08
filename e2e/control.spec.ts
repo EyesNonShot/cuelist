@@ -229,6 +229,18 @@ test("the panel says when a track is soloed in REAPER, and offers no control for
   await expect(mark).toHaveText("SOLO ON");
   expect(await mark.evaluate((element) => element.tagName)).toBe("SPAN");
 
+  // Red, and holding the right edge of the row: a solo is the sound already gone, not a warning about what may happen.
+  await expect(mark).toHaveClass(/text-red-/);
+  const edges = await page.evaluate(() => {
+    const right = (element: Element | null) =>
+      element ? Math.round(element.getBoundingClientRect().right) : null;
+    return {
+      mark: right(document.querySelector("[data-solo-on]")),
+      row: right(document.querySelector(".lcd")),
+    };
+  });
+  expect(edges.mark).toBe(edges.row);
+
   // And it stays put. The transport answers ten times a second and carries no track lines, so a reply without tracks
   // must not clear what the last one with tracks said — otherwise the mark flickers, which is exactly what ALEX saw.
   const missing = await page.evaluate(async () => {

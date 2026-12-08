@@ -154,11 +154,12 @@ export function Playback() {
           <span class="lcd-time">{displayTime()}</span>
         </div>
 
-        {/* Under the screen: the state of the show, with what REAPER is doing to it to either side. The sides take an
-            equal share of the row, so the state keeps the centre line whether a mark is there or not. The block's own
-            name is not repeated here: it stands in the setlist, and the list is scrolled to the song being played. */}
+        {/* Under the screen: the state of the show on the centre line, with what REAPER is doing to it pushed to the
+            edges — the block's last song on the left, a soloed track on the right. The sides take an equal share of the
+            row, so the state keeps the centre whether a mark is there or not. The block's own name is not repeated
+            here: it stands in the setlist, and the list is scrolled to the song being played. */}
         <div class="flex items-center justify-center gap-2 text-xs">
-          <span class="flex flex-1 items-center justify-end gap-1">
+          <span class="flex flex-1 items-center justify-start gap-1">
             <Show when={currentBlock()?.last}>
               <span
                 data-block-end-warning
@@ -190,8 +191,9 @@ export function Playback() {
             <span>{t(online() ? "online" : "offline")}</span>
           </span>
 
-          {/* Both sides take an equal share, so the state stays on the centre line whether a mark is there or not. */}
-          <span class="flex flex-1 items-center justify-start gap-1.5">
+          {/* Equal shares again, right-aligned: a solo is the loudest thing this row can say, so it holds the right
+              edge. The repeat mark keeps it company but stays quiet beside it. */}
+          <span class="flex flex-1 items-center justify-end gap-1.5">
             {/* Not a control: repeat has no place on stage. But if it is on in REAPER, the song will not stop at the
                 end of its region, and that is worth saying before it happens. The words live in the tooltip and in the
                 manual; the mark is enough here, and ALEX reads it. */}
@@ -200,10 +202,10 @@ export function Playback() {
                 <Icons.Repeat class="h-3.5 w-3.5" />
               </span>
             </Show>
-            {/* Words rather than REAPER's yellow S. Soloing one track silences every other one, so on a playback
-                machine this is a silent show, and ALEX asked for the words so there is nothing to work out. */}
+            {/* Words rather than REAPER's yellow S, and red rather than amber: a soloed track is not a warning about
+                what may happen, it is the sound already gone. ALEX asked for the words, then for the colour. */}
             <Show when={soloed()}>
-              <span data-solo-on title={t("soloOn")} class="text-amber-300">
+              <span data-solo-on title={t("soloOn")} class="text-red-400">
                 {t("soloOnTag")}
               </span>
             </Show>
