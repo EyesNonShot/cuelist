@@ -173,3 +173,24 @@ test("the block header stays out of the way while a search is on", async ({
   await page.locator('main input[type="search"]').fill("#5");
   await expect(page.locator("[data-block-header]")).toHaveCount(1);
 });
+
+test("reset all takes the blocks with it", async ({ page, request }) => {
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="block-start"]')
+    .click();
+  await page
+    .locator('[data-region-id="7"] [data-action="block-start"]')
+    .click();
+  await page.locator('[data-block-name="5"]').fill("Первое отделение");
+  await page.locator('[data-block-name="5"]').blur();
+  await expect.poll(() => blockStarts(request)).toBe("5,7");
+  await expect(page.locator("[data-block-header]")).toHaveCount(2);
+
+  await page.locator('[data-action="reset-all"]').click();
+
+  // A clean sheet means no blocks either: they are part of the arrangement the button undoes.
+  await expect.poll(() => blockStarts(request)).toBe("");
+  await expect.poll(() => blockNames(request)).toBe("");
+  await expect(page.locator("[data-block-header]")).toHaveCount(0);
+});

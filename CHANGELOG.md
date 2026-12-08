@@ -77,7 +77,9 @@ not tracked here.
 
 - "Reset all" now means what it says: it switches every song off **and** puts the setlist back in the order the project
   came in. It used to leave the arrangement alone, so the next programme began from whatever order happened to be there
-  instead of a clean sheet. The bulk buttons — "select all" and "reset all" — always mean the whole programme, search or
+  instead of a clean sheet. It clears the blocks as well: a clean sheet has no blocks, and leaving them behind started
+  the next programme from somebody else's breaks. The bulk buttons — "select all" and "reset all" — always mean the
+  whole programme, search or
   not: the search box is a way of looking at the setlist, not a selection, and a rule that changes with what is typed
   in a box is a rule nobody can remember.
 - Switching a song off in the editor no longer reorders the songs that were left alone. The setlist metadata was read

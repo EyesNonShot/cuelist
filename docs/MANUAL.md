@@ -55,8 +55,9 @@ split into two blocks of four and six, with no markers inside the songs.
    iOS — Share → Add to Home Screen; Android — menu ⋮ → Add to Home screen. After that it starts like a normal app,
    without the address bar.
 2. Tap **Edit** in the app and build the programme **by tapping the songs in the order you want them**: "reset all"
-   first switches every song off and puts the project's own order back, and after that each song you tap joins the end
-   of the programme. Tapping a song again takes it out of the programme, and the arrows fine-tune the order. The search
+   first switches every song off, puts the project's own order back and clears the blocks, and after that each song you
+   tap joins the end of the programme. Tapping a song again takes it out of the programme, and the arrows fine-tune the
+   order. The search
    box by name or number appears with the editor; switch the editor off and it goes away, along with any filter, so
    that no song can hide on stage. The search box is only a way of looking: "select all" and "reset all" mean the whole
    programme, whatever is typed in it. A block is marked with the "Block" button beside a song: a header appears above

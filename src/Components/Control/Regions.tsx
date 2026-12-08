@@ -555,7 +555,7 @@ export function Regions() {
   };
 
   const {
-    actions: { updateRegionMeta },
+    actions: { updateRegionMeta, updateBlocks },
   } = useReaper();
 
   const all = useSortedRegions();
@@ -640,7 +640,13 @@ export function Regions() {
             data-action="reset-all"
             class="btn-primary grow rounded-lg disabled:opacity-40"
             disabled={all().length === 0}
-            onClick={() => updateRegionMeta(resetOrder(all(), true))}
+            onClick={() => {
+              updateRegionMeta(resetOrder(all(), true));
+
+              // A clean sheet has no blocks either: they are part of the arrangement the button is undoing, and
+              // leaving them behind left the next programme starting from somebody else's breaks.
+              updateBlocks({ starts: [], names: {} });
+            }}
           >
             ✕ {t("resetAll")}
           </button>
