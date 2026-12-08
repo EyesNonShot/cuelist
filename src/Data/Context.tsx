@@ -41,6 +41,8 @@ interface Reaper {
     updateRegionMeta(meta: RegionsMeta): void;
     /** Stores the blocks of the setlist in the project, where they travel with it. */
     updateBlocks(blocks: Blocks): void;
+    /** Saves the project in REAPER, so that the setlist on screen reaches the .RPP on disk. */
+    saveProject(): void;
     /** Starts the song the cursor is in from its beginning. */
     play(): void;
     /** Stops and leaves the cursor at the start of that song, so the next press starts it over. */
@@ -65,6 +67,7 @@ const ReaperContext = createContext<Reaper>({
     moveToRegion: () => {},
     updateRegionMeta: () => {},
     updateBlocks: () => {},
+    saveProject: () => {},
     play: () => {},
     stop: () => {},
   },
@@ -334,6 +337,9 @@ export function ReaperProvider(p: ReaperProps) {
           },
           true,
         );
+      },
+      saveProject() {
+        client.run({ type: "SaveProject" }, true);
       },
     },
   };

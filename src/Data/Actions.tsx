@@ -32,6 +32,10 @@ interface SetBlocksAction {
   names: string;
 }
 
+interface SaveProjectAction {
+  type: "SaveProject";
+}
+
 /**
  * There is no repeat here on purpose: it has no place on a stage, where a song either plays to its end or is stopped.
  * The app only shows that REAPER has it switched on, because then the song will not stop by itself.
@@ -41,7 +45,8 @@ export type Action =
   | StopAction
   | MoveAction
   | SetRegionsMetaAction
-  | SetBlocksAction;
+  | SetBlocksAction
+  | SaveProjectAction;
 
 /**
  * Actions that set the state of the transport rather than describe a position, so sending one late is worse than not
@@ -104,6 +109,11 @@ export function actionsToCommands(actions: Action[]): string {
           `SET/PROJEXTSTATE/BANDUI/blockStarts/${action.starts}`,
           `SET/PROJEXTSTATE/BANDUI/blockNames/${action.names}`,
         );
+        break;
+      case "SaveProject":
+        // 40026 is REAPER's own "Save project". The setlist only reaches the .RPP when the project is saved, and a
+        // laptop that dies before that takes the evening's programme with it.
+        commands.push("40026");
         break;
     }
   }

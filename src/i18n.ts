@@ -49,7 +49,8 @@ const ru = {
   // Bulk actions
   selectAll: "Выбрать всё",
   resetAll: "Сбросить всё",
-  saveHint: "Порядок и выключенные песни сохраняются в проекте REAPER",
+  saveHint:
+    "Выход из редактора сохраняет проект: порядок, выключенные песни и отделения останутся в файле",
 
   // About
   about: "О программе",
@@ -112,7 +113,8 @@ const en: typeof ru = {
 
   selectAll: "Select all",
   resetAll: "Reset all",
-  saveHint: "The order and the skipped songs are saved in the REAPER project",
+  saveHint:
+    "Leaving the editor saves the project: the order, the skipped songs and the blocks stay in the file",
 
   about: "About",
   close: "Close",

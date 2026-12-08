@@ -22,6 +22,10 @@ not tracked here.
 - Timing in the headers: the setlist header shows the number of songs and their total length, and every block header
   shows the length of its own songs. Reckoned as the sum of the songs with nothing between them, and recounted as soon
   as a song is switched on or off.
+- Leaving the editor saves the project in REAPER (its own "save project", command 40026). The order, the skipped songs
+  and the blocks live in the project's state, and that state only reaches the .RPP when the project is saved: a laptop
+  that dies before the next save would have taken the evening's programme with it. Coming straight back into the editor
+  cancels the write, so flipping out for a look at the stage list costs nothing.
 - Markers inside songs are ignored by design, and a test holds that: the app asks REAPER about the transport, the
   regions and the setlist stored in the project, and never about markers. Somebody marking up a song for rehearsals, or
   adding markers to work on the playbacks, cannot disturb the setlist, the timing or the auto-stop.

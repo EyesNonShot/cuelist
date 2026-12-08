@@ -282,3 +282,25 @@ test("the bulk buttons mean the whole setlist, search or not", async ({
     )
     .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
 });
+
+test("leaving the editor saves the project, and coming straight back does not", async ({
+  page,
+  request,
+}) => {
+  const saves = async () =>
+    (await mockState(request)).commands.filter((command) =>
+      command.includes("40026"),
+    ).length;
+
+  await page.locator(editToggle).click();
+
+  // Out and straight back in: the person is having a look, not finishing, and nothing should be written.
+  await page.locator(editToggle).click();
+  await page.locator(editToggle).click();
+  await page.waitForTimeout(3000);
+  expect(await saves()).toBe(0);
+
+  // Out and stay out: the programme reaches the file on disk, which is what keeps a dead laptop from taking it away.
+  await page.locator(editToggle).click();
+  await expect.poll(saves, { timeout: 5000 }).toBe(1);
+});

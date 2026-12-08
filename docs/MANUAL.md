@@ -20,7 +20,8 @@ Step by step, with what to do when something goes wrong.
   `BANDUI/blockNames` holds their names. The app's editor is where they are set; there is nothing to touch by hand, and
   REAPER neither shows blocks nor needs to know about them.
 - **The setlist** (the order and the skipped songs) is written into the project as `PROJEXTSTATE → BANDUI/regions`.
-  Save the project (Ctrl+S) once the programme for the evening is built so it stays in the file.
+  Leaving the editor saves the project by itself, so it stays in the file. If the project has never been saved, REAPER
+  asks for a file name — answer at the laptop. Ctrl+S works too.
 
 `templates/Playback-Template.RPP` is an example project laid out this way: ten songs of different lengths and colours,
 split into two blocks of four and six, with no markers inside the songs.
@@ -66,7 +67,8 @@ split into two blocks of four and six, with no markers inside the songs.
    over that song and "End of block" on the last song of the block; the name (Block 1 by default) is typed right under
    the song. The same headers say how long it all runs: the setlist header reads "12 songs · 34:20" and every block
    carries its own time.
-4. Save the project in REAPER (Ctrl+S): the order, the skipped songs and the blocks are in the project now.
+4. Leave the editor — **the project saves itself**: the order, the skipped songs and the blocks stay in the file. If
+   the project has never been saved, REAPER asks for a file name — answer at the laptop. Ctrl+S works too.
 5. Run the first song: press play on the phone, check that sound comes out and that REAPER stops at the end of the
    song.
 6. Look at the connection indicator in the top left corner — it should be green.

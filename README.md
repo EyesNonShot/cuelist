@@ -18,7 +18,8 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
 - **Time left** in the current song, next to its name.
 - **Setlist order and skipped songs** are stored in the REAPER project itself (`PROJEXTSTATE → BANDUI/regions`), so
   every phone sees the same programme and it is saved with the project. The order is built by tapping songs in the
-  editor and fine-tuned with the arrows, and a song switched off drops to the bottom of the list.
+  editor and fine-tuned with the arrows, and a song switched off drops to the bottom of the list. Leaving the editor
+  saves the project, so a laptop dying mid-show does not take the programme with it.
   can be switched off so it drops to the bottom of the list.
 - **Setlist editor** — switch "Edit" on and the arrows for the order appear, along with the play/skip boxes, search
   by song name or number with the match highlighted, and "select all" and "reset all". The search box only exists in

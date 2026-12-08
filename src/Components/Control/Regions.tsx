@@ -539,6 +539,13 @@ function RegionEditor(p: {
   );
 }
 
+/**
+ * How long leaving the editor waits before the project is saved. ALEX had the same delay in his own build: flipping
+ * out of the editor for a look at the stage list and straight back should not write the file at all.
+ */
+const SAVE_DELAY_MS = 2000;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
 export function Regions() {
   const [isEditing, setEditing] = createSignal(false);
   const [query, setQuery] = createSignal("");
@@ -549,13 +556,31 @@ export function Regions() {
    */
   const toggleEditing = (editing: boolean) => {
     setEditing(editing);
-    if (!editing) {
-      setQuery("");
+
+    if (editing) {
+      // Back in the editor before the save went out: the person is evidently not finished, and there is nothing worth
+      // writing to disk yet.
+      if (saveTimer != null) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      return;
     }
+
+    setQuery("");
+
+    // Leaving the editor saves the project. The order, the skipped songs and the blocks live in the project's state,
+    // and that state reaches the .RPP only when the project is saved: a laptop that dies before the next save takes
+    // the evening's programme with it.
+    if (saveTimer != null) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      saveProject();
+    }, SAVE_DELAY_MS);
   };
 
   const {
-    actions: { updateRegionMeta, updateBlocks },
+    actions: { updateRegionMeta, updateBlocks, saveProject },
   } = useReaper();
 
   const all = useSortedRegions();
