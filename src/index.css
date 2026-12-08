@@ -31,18 +31,18 @@
 @font-face {
   font-family: "Screen";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   font-display: block;
-  src: url("./assets/screen-cyrillic.woff2") format("woff2");
+  src: url("./assets/screen-cyrillic-500.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
 @font-face {
   font-family: "Screen";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   font-display: block;
-  src: url("./assets/screen-latin.woff2") format("woff2");
+  src: url("./assets/screen-latin-500.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -287,7 +287,10 @@
 
   /* One line, ellipsis when the name is longer than the screen: ALEX reads this at a glance, and a name folded onto a
      second line turns a screen into a paragraph. The size is free now — a monospaced face has no dot pitch to respect
-     — so it is set where the longest name in a setlist still fits a phone. */
+     — so it is set where the longest name in a setlist still fits a phone.
+   
+     Medium rather than regular, because a glowing line on dark glass reads thinner than it is; and the word gap is
+     pulled in by a twelfth of the size, which ALEX asked for once he had seen this face's own space. */
   .lcd-name {
     display: block;
     overflow: hidden;
@@ -296,13 +299,14 @@
     padding: 0 0.25rem;
     font-family: "Screen", ui-monospace, monospace;
     font-size: 1.5rem;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1.625rem;
     color: rgba(134, 239, 172, 0.95);
     text-align: center;
     text-overflow: ellipsis;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
     white-space: nowrap;
+    word-spacing: -0.08em;
   }
 
   .lcd-name.is-empty {
@@ -315,12 +319,13 @@
    *
    * A size below the name, as ALEX asked: the name is what identifies the song, the time is the number under it. With
    * a monospaced face the two sizes no longer have to be whole multiples of a dot, so this one can be moved freely.
+   * The weight matches the name's for the same reason it does there.
    */
   .lcd-time {
     min-height: 1.25rem;
     font-family: "Screen", ui-monospace, monospace;
     font-size: 1rem;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1.25rem;
     color: rgba(134, 239, 172, 0.75);
     font-variant-numeric: tabular-nums;
