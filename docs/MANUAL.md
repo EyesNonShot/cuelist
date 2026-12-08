@@ -46,22 +46,28 @@ Step by step, with what to do when something goes wrong.
 
 ## 4. Five minutes before the show
 
-1. Open `http://<IP>:8080/` on the drummer's phone and add the page to the home screen:
+1. Open `http://<IP>:8080/cuelist.html` on the drummer's phone and add the page to the home screen:
    iOS — Share → Add to Home Screen; Android — menu ⋮ → Add to Home screen. After that it starts like a normal app,
    without the address bar.
 2. Tap **Edit** in the app and build the setlist: put the songs in tonight's order with the arrows, switch off the
    ones you are not playing (they drop to the bottom of the list). The search box by name or number appears with the
    editor; switch the editor off and it goes away, along with any filter, so that no song can hide on stage.
-3. Save the project in REAPER (Ctrl+S): the order and the skipped songs are in the project now.
-4. Run the first song: press play on the phone, check that sound comes out and that REAPER stops at the end of the
+3. If the show has parts, mark the song each one begins with using the **Block** button. The list then shows a header
+   over that song and "End of block" on the last song of the block; the name (Block 1 by default) is typed right under
+   the song.
+4. Save the project in REAPER (Ctrl+S): the order, the skipped songs and the blocks are in the project now.
+5. Run the first song: press play on the phone, check that sound comes out and that REAPER stops at the end of the
    song.
-5. Look at the connection indicator in the top left corner — it should be green.
+6. Look at the connection indicator in the top left corner — it should be green.
 
 ## 5. On stage
 
 - **Play / Stop** is one big key in the middle. While a song plays it is red and stops it; when stopped it is green and
   starts the current song **from its beginning**. **Previous** and **next** on the edges switch songs: they put the
   cursor at the start of a song without starting it — the start is always yours to press.
+- **Blocks of the show** appear as headers in the list, the last song of a block is marked "End of block", and the
+  header adds "Last song of the block" — a warning that the break is next. A header is only a signpost: tapping it does
+  nothing.
 - If a press does not get through within two seconds (Wi-Fi gone, REAPER busy), the app throws the command away and
   says "the command did not get through, press again": better not to play than to play in the middle of the next song.
   Order and song choice are never lost that way — they go out as soon as the connection is back.

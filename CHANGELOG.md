@@ -9,6 +9,15 @@ not tracked here.
 
 ## [Unreleased]
 
+### Added
+
+- Blocks of the programme. A song in the editor can be marked as the beginning of a block: the list then shows a
+  header over it and "End of block" on the last song of the block, the header names the block the current song belongs
+  to and warns when the break is next, and the header does nothing when tapped — it is a signpost, not a control.
+  Blocks are called "Block 1", "Block 2" until renamed, and they are stored in the REAPER project
+  (`BANDUI/blockStarts`, `BANDUI/blockNames`), so they travel with it. Switching off the song that opens a block hands
+  the block, and its name, to the next song played.
+
 ### Changed
 
 - Pressing play no longer re-sends the time selection and the cursor when the song is already prepared. Choosing a song

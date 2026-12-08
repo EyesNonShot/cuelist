@@ -26,6 +26,10 @@ The laptop with REAPER stays next to the sound engineer; the drummer runs the sh
   order is the order of your taps. Easiest is to start with "reset all" and then tap the songs in the order they will
   be played. Tapping a song again takes it out of the programme — it drops to the bottom with the songs that are not
   played. The arrows are there to fine-tune the order.
+- **Blocks of the programme** (two to four parts of a show): use the "Block" button to mark the song a part begins
+  with. The list then shows a header over it, "End of block" on its last song, and the header warns when the break is
+  next. Blocks are called "Block 1", "Block 2" unless you rename them under the song. They are kept in the REAPER
+  project and travel with it.
 - **Survives a show**: the screen stays awake and a lost connection to REAPER is shown in red. Order and song choice are
   never lost — a command that did not get through is sent again as soon as the connection is back. Presses of play and
   stop, though, live for two seconds: past that the app throws the command away and says "the command did not get
