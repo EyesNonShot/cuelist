@@ -179,8 +179,8 @@ test("the display is drawn in the pixel font carried by the file", async ({
   });
 
   // A font that failed to load would leave the system face in place and the display would stop looking like a screen.
-  expect(fonts).toContain("LCD Dot/loaded");
-  await expect(page.locator(".lcd-name")).toHaveCSS("font-family", /LCD Dot/);
+  expect(fonts).toContain("Screen/loaded");
+  await expect(page.locator(".lcd-name")).toHaveCSS("font-family", /Screen/);
 });
 
 test("the display shows the song, then the time left while it plays", async ({

@@ -140,10 +140,10 @@ MIT. Приложение — форк [reaper-remote-bandui](https://github.com
 Copyright (c) 2023 Nikolay Arhipov, MIT. Уведомление об авторстве обязано оставаться в коде и в сборке — оно
 впечатывается в готовый HTML при сборке.
 
-Экран текущей песни набран шрифтом [Press Start 2P](https://github.com/codeman38/press-start-2p)
-(Copyright 2012 The Press Start 2P Project Authors) под лицензией SIL Open Font License 1.1. Шрифт вшит в готовый
+Экран текущей песни набран шрифтом [Roboto Mono](https://github.com/googlefonts/roboto-mono)
+(Copyright 2015 The Roboto Mono Project Authors) под лицензией SIL Open Font License 1.1. Шрифт вшит в готовый
 файл как `data:` URI, поэтому приложение по-прежнему не обращается никуда, кроме REAPER. Текст лицензии лежит в
-[licenses/PressStart2P-OFL.txt](licenses/PressStart2P-OFL.txt) и попадает в архив релиза.
+[licenses/RobotoMono-OFL.txt](licenses/RobotoMono-OFL.txt) и попадает в архив релиза.
 
 ## Участие в проекте
 

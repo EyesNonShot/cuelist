@@ -141,12 +141,12 @@ MIT. This app is a fork of [reaper-remote-bandui](https://github.com/nikarh/reap
 Copyright (c) 2023 Nikolay Arhipov, MIT. That notice has to stay in the code and in the builds — it is stamped into
 the delivered HTML at build time.
 
-The display for the current song is set in [Press Start 2P](https://github.com/codeman38/press-start-2p)
-(Copyright 2012 The Press Start 2P Project Authors), under the SIL Open Font License 1.1. The font is carried inside
-the built file as a `data:` URI, so the app still asks nobody but REAPER for anything. At 16 px one dot of the face is
-two pixels, a whole number of device pixels on a 2x and a 3x screen alike, and twenty-three Cyrillic characters fit
-the display — which is what a Russian setlist needs. The licence text lives in
-[licenses/PressStart2P-OFL.txt](licenses/PressStart2P-OFL.txt) and goes into the release archive.
+The display for the current song is set in [Roboto Mono](https://github.com/googlefonts/roboto-mono)
+(Copyright 2015 The Roboto Mono Project Authors), under the SIL Open Font License 1.1. The font is carried inside the
+built file as a `data:` URI, so the app still asks nobody but REAPER for anything. A monospaced face took the place of
+the dot matrix one that stood here before: its dots were crisp, but its letters at sixteen pixels were hard to read
+from across a stage. The licence text lives in
+[licenses/RobotoMono-OFL.txt](licenses/RobotoMono-OFL.txt) and goes into the release archive.
 
 ## Taking part
 

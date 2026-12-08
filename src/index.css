@@ -8,37 +8,41 @@
 @layer theme, base, components, utilities;
 
 /*
- * The display font of the little LCD: Press Start 2P (Copyright 2012 The Press Start 2P Project Authors), a dot
- * matrix face with Cyrillic. At 16 px one dot of the face is exactly two pixels — the same pitch as the black matrix
- * on the panel, and a whole number of device pixels on a 2x and on a 3x screen — so the letters are built from whole
- * dots instead of the half-lit smeared edges a smooth font gives under a grid this coarse.
+ * The display font of the little LCD: Roboto Mono (Copyright 2015 The Roboto Mono Project Authors), a monospaced face
+ * with Cyrillic. Everything that stood here before was a dot matrix face, chosen so its dots landed on whole device
+ * pixels. The letters were crisp and the names were hard to read, which is the wrong trade for a screen somebody reads
+ * from across a stage — ALEX put it plainly: the pursuit of pixelness killed the legibility.
  *
- * It was picked by measuring, not by eye. Of the dot matrix faces with Cyrillic, this is the only one whose strokes
- * come out as exact multiples of its dot on both screen scales, and twenty-three Cyrillic characters fit the display:
- * the drummer's names are Russian and the longest of them is twenty-three characters.
+ * So the face is a plain monospaced one: normal proportions, a normal space between words, and sizes no longer tied to
+ * a dot pitch, so the name and the time can be made larger or smaller freely. The panel keeps the dark glass, the green
+ * glow and the shape; only the letters changed, and the pixel grid that used to lie under them went with them, since
+ * its whole purpose was to sit on the same grid as the dots.
  *
- * Only these two subsets are carried. Latin Extended would add thirteen kilobytes for letters a setlist does not use;
- * a name that does contain one falls back to the system face for that letter alone.
+ * Twenty-three Cyrillic characters at twenty-four pixels take about three hundred and thirty pixels, so the longest
+ * name in a setlist still fits one line of a phone.
+ *
+ * Only these two subsets are carried. Latin Extended would add kilobytes for letters a setlist does not use; a name
+ * that does contain one falls back to the system face for that letter alone.
  *
  * The font travels inside the built file as a data URI (see `assetsInlineLimit` in vite.config.ts), because the app
  * must still ask nobody but REAPER for anything. Licensed under the SIL Open Font License 1.1; the licence text
- * ships with the release as licenses/PressStart2P-OFL.txt.
+ * ships with the release as licenses/RobotoMono-OFL.txt.
  */
 @font-face {
-  font-family: "LCD Dot";
+  font-family: "Screen";
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("./assets/lcd-cyrillic.woff2") format("woff2");
+  src: url("./assets/screen-cyrillic.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
 @font-face {
-  font-family: "LCD Dot";
+  font-family: "Screen";
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("./assets/lcd-latin.woff2") format("woff2");
+  src: url("./assets/screen-latin.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -240,10 +244,9 @@
    * nothing else competes with it.
    */
   /*
-   * Room for the panel to be a screen rather than a strip. ALEX asked for it taller, then for a little less: it is 80
-   * pixels against the 54 it began at, the height shared between the name and the time, both on one line each. The
-   * gap between them is wide on purpose — he asked for the time to be torn away from the name rather than sitting
-   * under it as a second line of the same sentence.
+   * The panel. It was shaped around a dot matrix face, whose dots had to land on whole pixels and whose space was as
+   * wide as a letter; the face is a plain monospaced one now, so the only rules left are the ones a screen wants: the
+   * name in one line with an ellipsis, the time torn away below it, and both of them centred in dark glass.
    */
   .lcd {
     position: relative;
@@ -265,52 +268,33 @@
   }
 
   /*
-   * The pixel grid of the display, painted *under* the text. Dark lines are the black matrix of a real display, the
-   * gaps between its pixels; they sit on the same three pixel pitch as one dot of the face at its new size, so the
-   * screen and the letters are built on one grid.
-   *
-   * `z-index: -1` is the whole trick: an absolutely positioned pseudo element paints over in-flow content by default,
-   * so without it the grid lies on top of the letters and cuts their dots into runs of every length — measured, three
-   * times as many strokes as the letters have. A negative index puts it above the panel's background and below the
-   * text, which is where a matrix belongs.
+   * The sheen across the glass. A pixel matrix used to be drawn here as well, sitting on the same grid as the dots of
+   * the dot matrix face; with that face gone there are no dots to sit on, so the matrix went with it.
    */
   .lcd::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-image:
-      linear-gradient(rgba(0, 0, 0, 0.5) 0.5px, transparent 0.5px),
-      linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0.5px, transparent 0.5px),
-      linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.1) 0%,
-        rgba(255, 255, 255, 0.02) 40%,
-        rgba(255, 255, 255, 0) 60%
-      );
-    background-size:
-      3px 3px,
-      3px 3px,
-      100% 100%;
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(255, 255, 255, 0) 60%
+    );
     pointer-events: none;
   }
 
-  /* At twenty-four pixels one dot of the face is three pixels, a whole number of device pixels on a 1x, 2x and a 3x
-     screen, so the letters are still built from whole dots. Fifteen Cyrillic characters fit a line, and a longer name
-     ends in an ellipsis: ALEX reads this screen at a glance, and a name folded onto a second line turns a screen into
-     a paragraph. No letter spacing and no synthetic bold: either would push the dots off the grid and smear them.
-   
-     The word spacing is the one exception, and it is a whole five dots. In a dot matrix face the space is a full
-     character wide — measured in the browser: twenty-four pixels of space against a twenty-four pixel letter, which
-     is exactly the giant gaps ALEX saw between words. Fifteen pixels off leaves nine, three dots, which is a word gap
-     rather than a hole, and keeps the next word on the grid. */
+  /* One line, ellipsis when the name is longer than the screen: ALEX reads this at a glance, and a name folded onto a
+     second line turns a screen into a paragraph. The size is free now — a monospaced face has no dot pitch to respect
+     — so it is set where the longest name in a setlist still fits a phone. */
   .lcd-name {
     display: block;
     overflow: hidden;
     max-width: 100%;
     min-height: 1.625rem;
     padding: 0 0.25rem;
-    font-family: "LCD Dot", ui-monospace, monospace;
+    font-family: "Screen", ui-monospace, monospace;
     font-size: 1.5rem;
     font-weight: 400;
     line-height: 1.625rem;
@@ -319,7 +303,6 @@
     text-overflow: ellipsis;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
     white-space: nowrap;
-    word-spacing: -15px;
   }
 
   .lcd-name.is-empty {
@@ -330,13 +313,12 @@
    * While playing: the time left, with a minus. While stopped: the length of the song. The line keeps its height
    * either way, so the display does not jump when the transport starts.
    *
-   * A size below the name, as ALEX asked: the name is what identifies the song, the time is the number under it, and
-   * sixteen pixels is the next step down that keeps whole dots — two pixels each, a whole number of device pixels on
-   * every screen. There is no size between the two: a dot matrix face scales in whole dots only.
+   * A size below the name, as ALEX asked: the name is what identifies the song, the time is the number under it. With
+   * a monospaced face the two sizes no longer have to be whole multiples of a dot, so this one can be moved freely.
    */
   .lcd-time {
     min-height: 1.25rem;
-    font-family: "LCD Dot", ui-monospace, monospace;
+    font-family: "Screen", ui-monospace, monospace;
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.25rem;

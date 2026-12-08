@@ -43,7 +43,7 @@ const files = [
   ["README.md", "README.md"],
   ["README.ru.md", "README.ru.md"],
   ["LICENSE", "LICENSE"],
-  ["licenses/PressStart2P-OFL.txt", "licenses/PressStart2P-OFL.txt"],
+  ["licenses/RobotoMono-OFL.txt", "licenses/RobotoMono-OFL.txt"],
 ];
 
 // The example project ships read-only: opening it and pressing save in REAPER must not overwrite the example, it must
