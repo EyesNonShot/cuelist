@@ -468,7 +468,7 @@ function RegionEditor(p: {
                   data-action="block-start"
                   aria-label={t("blockStartHint")}
                   title={t("blockStartHint")}
-                  class={`btn-round ml-1 w-auto px-2 text-xs ${
+                  class={`btn-round ml-1 w-auto shrink-0 whitespace-nowrap px-2 text-xs ${
                     block != null ? "bg-emerald-600! text-white" : ""
                   }`}
                   onClick={() => setBlockStart(region.id, block == null)}

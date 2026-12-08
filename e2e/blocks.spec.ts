@@ -30,9 +30,11 @@ test("a song marked in the editor opens a block, and the project remembers it", 
   await expect(page.locator("[data-block-header]")).toHaveCount(0);
 
   await page.locator(editToggle).click();
-  await page
-    .locator('[data-region-id="5"] [data-action="block-start"]')
-    .click();
+
+  // The one control in the editor that is not the transport: it has to be reachable on a phone.
+  const flag = page.locator('[data-region-id="5"] [data-action="block-start"]');
+  await expect(flag).toBeInViewport();
+  await flag.click();
 
   // A block with no name of its own is shown under its number, over the song that opens it.
   const header = page.locator("[data-block-header]");
