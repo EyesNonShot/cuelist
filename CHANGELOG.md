@@ -40,11 +40,13 @@ not tracked here.
 
 ### Changed
 
-- The little screen with the song and the time is twice as tall, and the room is shared between the two rather than
-  handed to the time alone. Both lines are twenty-four pixels now, which is a three-pixel dot on the dot matrix face —
-  a whole number of device pixels on a 1x, 2x and 3x screen — and the pixel grid behind them grew to match at three
-  pixels. Each line stays on one line, and a longer name ends in an ellipsis: this is a screen read at a glance, not a
-  screen to read a paragraph on.
+- The little screen with the song and the time: taller than it was, at 80 pixels against 54; the two lines torn apart
+  rather than stacked as one sentence; and the time a size below the name — sixteen pixels against twenty-four. Both
+  sizes keep whole dots on the dot matrix face, three pixels for the name and two for the time, a whole number of device
+  pixels on a 1x, 2x and 3x screen, with the pixel grid behind them at three. Each line stays on one line and a longer
+  name ends in an ellipsis: this is a screen read at a glance, not a screen to read a paragraph on. Word spacing is
+  pulled in by five dots, because the face gives a space a full character's width — measured at twenty-four pixels
+  against a twenty-four pixel letter, which is what made the gaps between words look enormous.
 - Pressing play no longer re-sends the time selection and the cursor when the song is already prepared. Choosing a song
   sets the selection to it and puts the cursor at its beginning; as long as that still holds, the press sends a plain
   play. The two extra commands only go out when the cursor has been moved elsewhere in REAPER, or when the app cannot

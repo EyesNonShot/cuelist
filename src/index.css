@@ -240,10 +240,10 @@
    * nothing else competes with it.
    */
   /*
-   * Room for the panel to be a screen rather than a strip. ALEX asked for it taller, then for a little less: it is 96
+   * Room for the panel to be a screen rather than a strip. ALEX asked for it taller, then for a little less: it is 80
    * pixels against the 54 it began at, the height shared between the name and the time, both on one line each. The
-   * height is what makes the screen readable from across the stage; the lines themselves stay two, because a screen
-   * with more text on it is a screen nobody can take in at a glance.
+   * gap between them is wide on purpose — he asked for the time to be torn away from the name rather than sitting
+   * under it as a second line of the same sentence.
    */
   .lcd {
     position: relative;
@@ -252,9 +252,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
-    min-height: 6rem;
-    padding: 0.375rem 0.5rem;
+    gap: 0.75rem;
+    min-height: 5rem;
+    padding: 0.5rem;
     border-radius: 0.5rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(8, 16, 28, 0.85);
@@ -298,7 +298,12 @@
   /* At twenty-four pixels one dot of the face is three pixels, a whole number of device pixels on a 1x, 2x and a 3x
      screen, so the letters are still built from whole dots. Fifteen Cyrillic characters fit a line, and a longer name
      ends in an ellipsis: ALEX reads this screen at a glance, and a name folded onto a second line turns a screen into
-     a paragraph. No letter spacing and no synthetic bold: either would push the dots off the grid and smear them. */
+     a paragraph. No letter spacing and no synthetic bold: either would push the dots off the grid and smear them.
+   
+     The word spacing is the one exception, and it is a whole five dots. In a dot matrix face the space is a full
+     character wide — measured in the browser: twenty-four pixels of space against a twenty-four pixel letter, which
+     is exactly the giant gaps ALEX saw between words. Fifteen pixels off leaves nine, three dots, which is a word gap
+     rather than a hole, and keeps the next word on the grid. */
   .lcd-name {
     display: block;
     overflow: hidden;
@@ -314,6 +319,7 @@
     text-overflow: ellipsis;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
     white-space: nowrap;
+    word-spacing: -15px;
   }
 
   .lcd-name.is-empty {
@@ -322,16 +328,19 @@
 
   /*
    * While playing: the time left, with a minus. While stopped: the length of the song. The line keeps its height
-   * either way, so the display does not jump when the transport starts. Size and colour match the name: the panel is
-   * read in one glance, and one line shouting louder than the other only made the screen lopsided.
+   * either way, so the display does not jump when the transport starts.
+   *
+   * A size below the name, as ALEX asked: the name is what identifies the song, the time is the number under it, and
+   * sixteen pixels is the next step down that keeps whole dots — two pixels each, a whole number of device pixels on
+   * every screen. There is no size between the two: a dot matrix face scales in whole dots only.
    */
   .lcd-time {
-    min-height: 1.625rem;
+    min-height: 1.25rem;
     font-family: "LCD Dot", ui-monospace, monospace;
-    font-size: 1.5rem;
+    font-size: 1rem;
     font-weight: 400;
-    line-height: 1.625rem;
-    color: rgba(134, 239, 172, 0.9);
+    line-height: 1.25rem;
+    color: rgba(134, 239, 172, 0.75);
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 8px rgba(34, 197, 94, 0.22);
   }
