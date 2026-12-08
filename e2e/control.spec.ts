@@ -206,6 +206,30 @@ test("the panel says when REAPER has repeat on, and offers no control for it", a
   expect(await warning.evaluate((element) => element.tagName)).toBe("SPAN");
 });
 
+test("the panel says when a track is soloed in REAPER, and offers no control for it", async ({
+  page,
+}) => {
+  // The engineer soloed a track in the mixer, and one solo silences every other track — so the whole playback is gone.
+  // The flags are the ones measured on ALEX's machine: 176 is an ordinary track with solo on.
+  await page.route(/TRACK/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/plain",
+      body: [
+        "NTRACK\t2",
+        "TRACK\t0\tMASTER\t512\t1.000000\t0.000000\t-1500\t-1500\t1.000000\t3\t0\t0\t1\t0",
+        "TRACK\t1\tCLICK\t176\t1.000000\t0.000000\t-1500\t-1500\t1.000000\t3\t0\t0\t0\t0",
+      ].join("\n"),
+    }),
+  );
+
+  await page.goto("/");
+  const mark = page.locator("[data-solo-on]");
+  await expect(mark).toBeVisible({ timeout: 10_000 });
+  await expect(mark).toHaveText("S");
+  expect(await mark.evaluate((element) => element.tagName)).toBe("SPAN");
+});
+
 test("the display is drawn in the font carried by the file", async ({
   page,
 }) => {

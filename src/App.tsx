@@ -9,6 +9,9 @@ import { keepScreenAwake } from "./wakelock";
 // only whole songs matter.
 const SUBSCRIPTIONS = [
   { request: "TRANSPORT", interval: 100 },
+  // Two seconds, not the hundred the transport gets: a soloed track is a standing fault, not a moving picture, and the
+  // answer carries every track in the project.
+  { request: "TRACK", interval: 2000 },
   { request: "REGION", interval: 4000 },
   { request: "GET/PROJEXTSTATE/BANDUI/regions", interval: 4000 },
   { request: "GET/PROJEXTSTATE/BANDUI/blockStarts", interval: 4000 },

@@ -2,6 +2,7 @@ import { type CurrentTime, PlayState, type Region } from "./State";
 
 interface Setters {
   setPlayState(state: PlayState): void;
+  setSoloed(soloed: boolean): void;
   setRepeat(repeat: boolean): void;
   setCurrentTime(time: CurrentTime): void;
   setRegions(regions: Region[]): void;
@@ -23,6 +24,7 @@ export function onReply(
   result: string,
   {
     setPlayState,
+    setSoloed,
     setRepeat,
     setCurrentTime,
     setRegions,
@@ -32,6 +34,9 @@ export function onReply(
   }: Setters,
 ) {
   let regionStrings: string[][] = [];
+  // Whether any track in the project is soloed, gathered across the whole reply: soloing one track silences every other
+  // one, so on a playback machine a single solo is a silent show.
+  let anySoloed = false;
 
   const lines = result.split("\n");
   for (const line of lines) {
@@ -86,6 +91,19 @@ export function onReply(
         setRegions(newRegions);
         break;
       }
+      /*
+       * The track line has fourteen fields and mute and solo are not among them: they live in `flags`, and REAPER does
+       * not document the bits. Measured on ALEX's machine on 08.12.2026 — an ordinary track reads 128, the same track
+       * with mute on reads 136 (+0x08), and with solo on reads 176 (+0x10 and +0x20). The two solo bits never appear
+       * for a mute, which is what makes them usable: 0x30 means soloed, and 0x08 is deliberately left alone.
+       */
+      case "TRACK": {
+        const flags = Number.parseInt(tokens[3], 10);
+        if ((flags & 0x30) !== 0) {
+          anySoloed = true;
+        }
+        break;
+      }
       case "PROJEXTSTATE": {
         if (tokens[1] !== "BANDUI") {
           break;
@@ -103,4 +121,6 @@ export function onReply(
       }
     }
   }
+
+  setSoloed(anySoloed);
 }

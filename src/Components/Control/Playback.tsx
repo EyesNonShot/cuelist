@@ -48,7 +48,7 @@ function TransportButton(p: {
  */
 export function Playback() {
   const {
-    data: { playState, repeat, connected, commandLost },
+    data: { playState, repeat, soloed, connected, commandLost },
     actions: { play, stop, moveToRegion },
   } = useReaper();
 
@@ -159,7 +159,7 @@ export function Playback() {
             the song cards in the editor taught. The block's own name is not repeated here: it stands in the setlist,
             and the list is scrolled to the song being played. */}
         <div class="flex items-center justify-center gap-2 text-xs">
-          <span class="flex w-5 shrink-0 justify-center">
+          <span class="flex w-8 shrink-0 items-center justify-end gap-1">
             <Show when={currentBlock()?.last}>
               <span
                 data-block-end-warning
@@ -190,13 +190,25 @@ export function Playback() {
             <span>{t(online() ? "online" : "offline")}</span>
           </span>
 
-          <span class="flex w-5 shrink-0 justify-center">
+          {/* Both slots are the same width so the state stays on the centre line whether a mark is there or not. */}
+          <span class="flex w-8 shrink-0 items-center justify-start gap-1">
             {/* Not a control: repeat has no place on stage. But if it is on in REAPER, the song will not stop at the
                 end of its region, and that is worth saying before it happens. An icon, not a sentence: ALEX asked for
                 marks here, and the words live in the tooltip and in the manual. */}
             <Show when={repeat()}>
               <span data-repeat-on title={t("repeatOn")} class="text-amber-300">
                 <Icons.Repeat class="h-3.5 w-3.5" />
+              </span>
+            </Show>
+            {/* The same yellow S REAPER puts on a soloed track, because that is the letter ALEX already reads there.
+                Soloing one track silences every other one, so on a playback machine this is a silent show. */}
+            <Show when={soloed()}>
+              <span
+                data-solo-on
+                title={t("soloOn")}
+                class="font-bold text-amber-300 text-sm leading-none"
+              >
+                S
               </span>
             </Show>
           </span>
