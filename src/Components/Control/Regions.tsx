@@ -9,9 +9,14 @@ import {
 } from "solid-js";
 import { useReaper } from "../../Data/Context";
 import {
+  blockTitle,
   type RegionWithMeta,
+  type SetlistBlock,
+  type SetlistRow,
   useCurrentRegion,
+  useEditorSetlist,
   useFilteredSortedRegions,
+  useSetlist,
   useSortedRegions,
 } from "../../Data/Selectors";
 import {
@@ -82,8 +87,30 @@ function playStateClass(playState: PlayState): string {
   }
 }
 
+/**
+ * A block of the programme, as a line across the list. It is decoration on purpose: the drummer reads it, and it
+ * does nothing when tapped — moving the cursor is what the songs are for.
+ */
+function BlockHeader(p: { block: SetlistBlock }) {
+  return (
+    <div
+      data-block-header={p.block.regionId}
+      class="mt-3 mb-0.5 flex items-center gap-2"
+    >
+      <span class="h-px grow bg-gray-600" />
+      <span
+        class="shrink-0 font-semibold text-gray-300 text-xs tracking-wide"
+        title={`${t("blockStart")}: ${blockTitle(p.block)}`}
+      >
+        {blockTitle(p.block)}
+      </span>
+      <span class="h-px grow bg-gray-600" />
+    </div>
+  );
+}
+
 /** The setlist as it is played: tap a song to jump to it, the current one fills up as it plays. */
-function RegionList(p: { regions: RegionWithMeta[]; query: string }) {
+function RegionList(p: { rows: SetlistRow[]; query: string }) {
   const {
     actions: { moveToRegion },
     data: { playState, currentTime },
@@ -113,41 +140,64 @@ function RegionList(p: { regions: RegionWithMeta[]; query: string }) {
 
   return (
     <div class="flex flex-col" ref={list}>
-      <For each={p.regions}>
-        {(region) => (
-          <button
-            type="button"
-            data-region-id={region.id}
-            class={`btn-region relative my-1 flex h-12 grow overflow-clip px-3 ${
-              isCurrent(region) && `selected ${playStateClass(playState())}`
-            }`}
-            style={
-              region.color != null ? { "background-color": region.color } : {}
-            }
-            onClick={() => moveToRegion(region)}
-          >
-            {isCurrent(region) && (
-              <div
-                class="absolute top-0 right-0 bottom-0 left-0 bg-black opacity-40"
-                style={{
-                  width: `${progressPercent(
-                    region.startTime,
-                    region.endTime,
-                    currentTime().seconds,
-                  )}%`,
-                }}
-              />
-            )}
+      <For each={p.rows}>
+        {(row) => (
+          <>
+            <Show when={row.opens}>
+              {(block) => <BlockHeader block={block()} />}
+            </Show>
 
-            {isCurrent(region) && (
-              <SongProgress region={region} currentTime={currentTime()} />
-            )}
-            <div class="absolute top-0 bottom-0 left-0.5 flex items-center justify-center opacity-90">
-              <div class="rounded-lg bg-neutral-900/40 p-1 font-normal text-base text-gray-200">
-                {region.id}. <SongName name={region.name} query={p.query} />
+            <button
+              type="button"
+              data-region-id={row.region.id}
+              class={`btn-region relative my-1 flex h-12 grow overflow-clip px-3 ${
+                isCurrent(row.region) &&
+                `selected ${playStateClass(playState())}`
+              }`}
+              style={
+                row.region.color != null
+                  ? { "background-color": row.region.color }
+                  : {}
+              }
+              onClick={() => moveToRegion(row.region)}
+            >
+              {isCurrent(row.region) && (
+                <div
+                  class="absolute top-0 right-0 bottom-0 left-0 bg-black opacity-40"
+                  style={{
+                    width: `${progressPercent(
+                      row.region.startTime,
+                      row.region.endTime,
+                      currentTime().seconds,
+                    )}%`,
+                  }}
+                />
+              )}
+
+              {isCurrent(row.region) && (
+                <SongProgress region={row.region} currentTime={currentTime()} />
+              )}
+              <div class="absolute top-0 bottom-0 left-0.5 flex items-center justify-center opacity-90">
+                <div class="rounded-lg bg-neutral-900/40 p-1 font-normal text-base text-gray-200">
+                  {row.region.id}.{" "}
+                  <SongName name={row.region.name} query={p.query} />
+                </div>
               </div>
-            </div>
-          </button>
+
+              {/* While the song is the current one the header says the same thing, so the row keeps it quiet then. */}
+              <Show when={row.ends}>
+                {(block) => (
+                  <span
+                    data-block-end={block().regionId}
+                    class="absolute top-0 right-0 bottom-0 flex items-center px-3 text-gray-300 text-xs opacity-80"
+                    classList={{ hidden: isCurrent(row.region) }}
+                  >
+                    {t("endOfBlock")}
+                  </span>
+                )}
+              </Show>
+            </button>
+          </>
         )}
       </For>
     </div>
@@ -255,74 +305,176 @@ function appendToProgramme(regions: RegionWithMeta[], id: number): RegionsMeta {
 
 function RegionEditor(p: {
   regions: RegionWithMeta[];
-  shown: RegionWithMeta[];
+  rows: SetlistRow[];
   query: string;
 }) {
   const {
-    actions: { updateRegionMeta },
+    data: { blocks },
+    actions: { updateRegionMeta, updateBlocks },
   } = useReaper();
+
+  /** Writes the blocks in setlist order, so what is stored in the project reads like the programme looks. */
+  const writing = (starts: number[], names: Record<number, string>) => {
+    const order = new Map(p.regions.map((region, index) => [region.id, index]));
+    updateBlocks({
+      starts: [...starts].sort(
+        (a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0),
+      ),
+      names,
+    });
+  };
+
+  /** Marks a song as the beginning of a block, or takes the mark off and forgets the name with it. */
+  const setBlockStart = (regionId: number, on: boolean) => {
+    const current = blocks();
+    const starts = on
+      ? [...current.starts, regionId]
+      : current.starts.filter((id) => id !== regionId);
+    const names = { ...current.names };
+    if (!on) {
+      delete names[regionId];
+    }
+
+    writing(starts, names);
+  };
+
+  const renameBlock = (regionId: number, name: string) => {
+    const names = { ...blocks().names };
+    if (name.trim() === "") {
+      delete names[regionId];
+    } else {
+      names[regionId] = name.trim();
+    }
+
+    writing(blocks().starts, names);
+  };
+
+  /**
+   * Switching a song off, or back on. A block belongs to the place in the programme, not to the song that happened to
+   * stand there: switching off the song that opens a block hands the block — and its name — to the next song played,
+   * so the break does not disappear from the setlist. A song switched back on joins the programme at its end.
+   */
+  const toggleSong = (region: RegionWithMeta, off: boolean) => {
+    if (!off) {
+      updateRegionMeta(appendToProgramme(p.regions, region.id));
+      return;
+    }
+
+    // The next song is read from the order as it stands now: once the song is switched off it moves to the bottom of
+    // the list, and the place it held in the programme — the place the block belongs to — is gone.
+    const played = p.regions.filter((item) => !item.meta?.disabled);
+    const next = played[played.findIndex((item) => item.id === region.id) + 1];
+
+    updateRegionMeta(setEnabled(p.regions, [region.id], false));
+
+    if (!blocks().starts.includes(region.id)) {
+      return;
+    }
+
+    const names = { ...blocks().names };
+    const name = names[region.id];
+    delete names[region.id];
+    if (next != null && name != null) {
+      names[next.id] = name;
+    }
+
+    const starts = blocks().starts.filter((id) => id !== region.id);
+    writing(next == null ? starts : [...starts, next.id], names);
+  };
 
   return (
     <div class="flex flex-col">
-      <For each={p.shown}>
-        {(region) => {
+      <For each={p.rows}>
+        {(row) => {
+          const region = row.region;
+          const block = row.opens;
           const position = () =>
             p.regions.findIndex((item) => item.id === region.id);
 
           return (
-            <div class="flex flex-row items-center" data-region-id={region.id}>
-              <button
-                type="button"
-                data-action="move-up"
-                class="btn-round mr-1"
-                aria-label={t("moveUp")}
-                title={t("moveUp")}
-                disabled={position() <= 0}
-                onClick={() =>
-                  updateRegionMeta(reorder(p.regions, region.id, -1))
-                }
-              >
-                <Icons.Up />
-              </button>
-              <button
-                type="button"
-                data-action="move-down"
-                class="btn-round mr-1"
-                aria-label={t("moveDown")}
-                title={t("moveDown")}
-                disabled={position() >= p.regions.length - 1}
-                onClick={() =>
-                  updateRegionMeta(reorder(p.regions, region.id, 1))
-                }
-              >
-                <Icons.Down />
-              </button>
-              <button
-                type="button"
-                data-action="toggle-song"
-                aria-label={t("enableSong")}
-                title={t("enableSong")}
-                class={`btn-region relative my-1 flex h-11 grow overflow-clip bg-gray-600 px-3 hover:text-gray-200 ${
-                  !region.meta?.disabled && "selected"
-                }`}
-                onClick={() =>
-                  updateRegionMeta(
-                    region.meta?.disabled
-                      ? appendToProgramme(p.regions, region.id)
-                      : setEnabled(p.regions, [region.id], false),
-                  )
-                }
-              >
-                <span class="relative truncate text-left">
-                  {region.id}. <SongName name={region.name} query={p.query} />
-                </span>
+            <div class="flex flex-col">
+              <Show when={block}>
+                {(open) => <BlockHeader block={open()} />}
+              </Show>
 
-                {!region.meta?.disabled && (
-                  <div class="absolute top-0 right-0 bottom-0 flex items-center px-3 opacity-70">
-                    <Icons.Checked class="mr-1 h-6 w-6" />
-                  </div>
+              <div
+                class="flex flex-row items-center"
+                data-region-id={region.id}
+              >
+                <button
+                  type="button"
+                  data-action="move-up"
+                  class="btn-round mr-1"
+                  aria-label={t("moveUp")}
+                  title={t("moveUp")}
+                  disabled={position() <= 0}
+                  onClick={() =>
+                    updateRegionMeta(reorder(p.regions, region.id, -1))
+                  }
+                >
+                  <Icons.Up />
+                </button>
+                <button
+                  type="button"
+                  data-action="move-down"
+                  class="btn-round mr-1"
+                  aria-label={t("moveDown")}
+                  title={t("moveDown")}
+                  disabled={position() >= p.regions.length - 1}
+                  onClick={() =>
+                    updateRegionMeta(reorder(p.regions, region.id, 1))
+                  }
+                >
+                  <Icons.Down />
+                </button>
+                <button
+                  type="button"
+                  data-action="toggle-song"
+                  aria-label={t("enableSong")}
+                  title={t("enableSong")}
+                  class={`btn-region relative my-1 flex h-11 grow overflow-clip bg-gray-600 px-3 hover:text-gray-200 ${
+                    !region.meta?.disabled && "selected"
+                  }`}
+                  onClick={() => toggleSong(region, !region.meta?.disabled)}
+                >
+                  <span class="relative truncate text-left">
+                    {region.id}. <SongName name={region.name} query={p.query} />
+                  </span>
+
+                  {!region.meta?.disabled && (
+                    <div class="absolute top-0 right-0 bottom-0 flex items-center px-3 opacity-70">
+                      <Icons.Checked class="mr-1 h-6 w-6" />
+                    </div>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  data-action="block-start"
+                  aria-label={t("blockStartHint")}
+                  title={t("blockStartHint")}
+                  class={`btn-round ml-1 w-auto px-2 text-xs ${
+                    block != null ? "bg-emerald-600! text-white" : ""
+                  }`}
+                  onClick={() => setBlockStart(region.id, block == null)}
+                >
+                  {t("blockDefaultName")}
+                </button>
+              </div>
+
+              <Show when={block}>
+                {(open) => (
+                  <input
+                    type="text"
+                    data-block-name={region.id}
+                    class="mb-1 ml-1 rounded-md border border-gray-600 bg-gray-700 px-2 py-1 text-sm text-gray-100 placeholder-gray-500"
+                    placeholder={`${t("blockDefaultName")} ${open().index}`}
+                    value={open().name}
+                    onChange={(event) =>
+                      renameBlock(region.id, event.currentTarget.value)
+                    }
+                  />
                 )}
-              </button>
+              </Show>
             </div>
           );
         }}
@@ -352,15 +504,36 @@ export function Regions() {
 
   const all = useSortedRegions();
   const playable = useFilteredSortedRegions();
+  const setlist = useSetlist();
+  const editorSetlist = useEditorSetlist();
 
   const shownAll = createMemo(() =>
     all().filter((region) => matches(region, query())),
   );
-  const shownPlayable = createMemo(() =>
-    playable().filter((region) => matches(region, query())),
-  );
 
-  const shown = () => (isEditing() ? shownAll() : shownPlayable());
+  /**
+   * The rows the list shows. While a search is on, a block header is only honest when the song that opens the block
+   * came through the filter as well, and an "end of block" mark would point at the wrong song — so both step aside.
+   */
+  const shown = createMemo(() => {
+    const rows = (isEditing() ? editorSetlist() : setlist()).filter((row) =>
+      matches(row.region, query()),
+    );
+    if (query().trim() === "") {
+      return rows;
+    }
+
+    const kept = new Set(rows.map((row) => row.region.id));
+    return rows.map((row) => ({
+      ...row,
+      opens:
+        row.opens != null && kept.has(row.opens.regionId)
+          ? row.opens
+          : undefined,
+      ends: undefined,
+    }));
+  });
+
   const nothingMatched = () => shown().length === 0;
   const emptyProject = () => all().length === 0;
 
@@ -446,9 +619,9 @@ export function Regions() {
       >
         <Show
           when={isEditing()}
-          fallback={<RegionList regions={shownPlayable()} query={query()} />}
+          fallback={<RegionList rows={shown()} query={query()} />}
         >
-          <RegionEditor regions={all()} shown={shownAll()} query={query()} />
+          <RegionEditor regions={all()} rows={shown()} query={query()} />
         </Show>
       </Show>
     </div>

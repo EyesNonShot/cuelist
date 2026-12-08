@@ -33,6 +33,14 @@ const ru = {
   noSongs: "В проекте нет ни одного региона с песней",
   allSkipped: "Все песни выключены — включите нужные в редакторе треклиста",
 
+  // Blocks of the programme
+  blockStart: "Блок начинается здесь",
+  blockStartHint: "Отметить эту песню началом блока",
+  blockName: "Название блока",
+  blockDefaultName: "Блок",
+  endOfBlock: "Конец блока",
+  lastSongOfBlock: "Последняя песня блока",
+
   // Search
   searchPlaceholder: "Поиск песни…",
   searchClear: "Очистить поиск",
@@ -90,6 +98,13 @@ const en: typeof ru = {
   noSongs: "The project has no named regions",
   allSkipped:
     "Every song is switched off — turn on the ones you play in the setlist editor",
+
+  blockStart: "A block starts here",
+  blockStartHint: "Make this song the start of a block",
+  blockName: "Block name",
+  blockDefaultName: "Block",
+  endOfBlock: "End of block",
+  lastSongOfBlock: "Last song of the block",
 
   searchPlaceholder: "Search songs…",
   searchClear: "Clear the search",

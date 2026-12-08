@@ -13,6 +13,7 @@ import { initializeClient } from "./ClientLoop";
 import { onReply } from "./ResponseParser";
 import { regionAt } from "./regionAt";
 import {
+  type Blocks,
   type CurrentTime,
   PlayState,
   type Region,
@@ -31,12 +32,15 @@ interface Reaper {
     commandLost: Accessor<boolean>;
     regions: Accessor<Region[]>;
     regionMeta: Accessor<RegionsMeta>;
+    blocks: Accessor<Blocks>;
   };
   actions: {
     subscribe(request: string, interval: number): () => void;
     /** Jumps to a song without starting it: on stage the drummer prepares the next song, then presses play. */
     moveToRegion(region: Region): void;
     updateRegionMeta(meta: RegionsMeta): void;
+    /** Stores the blocks of the setlist in the project, where they travel with it. */
+    updateBlocks(blocks: Blocks): void;
     /** Starts the song the cursor is in from its beginning. */
     play(): void;
     /** Stops and leaves the cursor at the start of that song, so the next press starts it over. */
@@ -54,11 +58,13 @@ const ReaperContext = createContext<Reaper>({
     commandLost: () => false,
     regions: () => [],
     regionMeta: () => ({}),
+    blocks: () => ({ starts: [], names: {} }),
   },
   actions: {
     subscribe: () => () => {},
     moveToRegion: () => {},
     updateRegionMeta: () => {},
+    updateBlocks: () => {},
     play: () => {},
     stop: () => {},
   },
@@ -101,6 +107,49 @@ function serializeRegionMeta(meta: RegionsMeta): string {
     .join(",");
 }
 
+/** `BANDUI/blockStarts` holds the ids of the songs that begin a block, in setlist order, comma separated. */
+function parseBlockStarts(raw: string): number[] {
+  return raw
+    .split(",")
+    .map((item) => Number.parseInt(item.trim(), 10))
+    .filter((id) => Number.isFinite(id));
+}
+
+function serializeBlockStarts(starts: number[]): string {
+  return starts.join(",");
+}
+
+/**
+ * `BANDUI/blockNames` holds the names the drummer gave the blocks, as `<region id>=<name>` pairs joined by `|`. The
+ * name is kept next to the id of the song that opens the block, so inserting a block in the middle does not move the
+ * names of the others the way a plain list of names would.
+ */
+function parseBlockNames(raw: string): Record<number, string> {
+  const names: Record<number, string> = {};
+
+  for (const pair of raw.split("|")) {
+    const at = pair.indexOf("=");
+    if (at <= 0) {
+      continue;
+    }
+
+    const id = Number.parseInt(pair.slice(0, at).trim(), 10);
+    const name = pair.slice(at + 1).trim();
+    if (Number.isFinite(id) && name !== "") {
+      names[id] = name;
+    }
+  }
+
+  return names;
+}
+
+function serializeBlockNames(names: Record<number, string>): string {
+  return Object.entries(names)
+    .filter(([, name]) => name.trim() !== "")
+    .map(([id, name]) => `${id}=${name.replaceAll(/[|=]/g, " ").trim()}`)
+    .join("|");
+}
+
 export function ReaperProvider(p: ReaperProps) {
   const [currentTime, setCurrentTime] = createSignal(
     {
@@ -137,6 +186,13 @@ export function ReaperProvider(p: ReaperProps) {
   const [regionRawMeta, setRawRegionMeta] = createSignal<string>("");
   const [regionMeta, setRegionMeta] = createSignal<RegionsMeta>({});
 
+  const [blockStartsRaw, setRawBlockStarts] = createSignal<string>("");
+  const [blockNamesRaw, setRawBlockNames] = createSignal<string>("");
+  const [blocks, setBlocks] = createSignal<Blocks>(
+    { starts: [], names: {} },
+    { equals: deepEqual },
+  );
+
   // A command that was thrown away is worth one clear sentence, not a permanent light on the panel.
   const [commandLost, setCommandLost] = createSignal(false);
   let lostTimer: ReturnType<typeof setTimeout> | undefined;
@@ -154,6 +210,12 @@ export function ReaperProvider(p: ReaperProps) {
   });
 
   createComputed(() => setRegionMeta(parseRegionMeta(regionRawMeta())));
+  createComputed(() =>
+    setBlocks({
+      starts: parseBlockStarts(blockStartsRaw()),
+      names: parseBlockNames(blockNamesRaw()),
+    }),
+  );
 
   const [client, destroyClient] = initializeClient(p.interval, {
     onReply: (result) =>
@@ -169,6 +231,8 @@ export function ReaperProvider(p: ReaperProps) {
           client.setProjectReady(list.length > 0);
         },
         setRawRegionMeta,
+        setRawBlockStarts,
+        setRawBlockNames,
       }),
     onStatus,
     onExpired,
@@ -207,6 +271,7 @@ export function ReaperProvider(p: ReaperProps) {
       commandLost,
       regions,
       regionMeta,
+      blocks,
     },
     actions: {
       subscribe: client.subscribe,
@@ -255,6 +320,17 @@ export function ReaperProvider(p: ReaperProps) {
           {
             type: "SetRegionsMeta",
             value: serializeRegionMeta(newState),
+          },
+          true,
+        );
+      },
+      updateBlocks(next) {
+        const applied = setBlocks(next);
+        client.run(
+          {
+            type: "SetBlocks",
+            starts: serializeBlockStarts(applied.starts),
+            names: serializeBlockNames(applied.names),
           },
           true,
         );

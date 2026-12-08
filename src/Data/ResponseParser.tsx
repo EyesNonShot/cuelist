@@ -7,6 +7,8 @@ interface Setters {
   setCurrentTime(time: CurrentTime): void;
   setRegions(regions: Region[]): void;
   setRawRegionMeta(meta: string): void;
+  setRawBlockStarts(meta: string): void;
+  setRawBlockNames(meta: string): void;
 }
 
 function colorToRgba(color: string): string {
@@ -27,6 +29,8 @@ export function onReply(
     setCurrentTime,
     setRegions,
     setRawRegionMeta,
+    setRawBlockStarts,
+    setRawBlockNames,
   }: Setters,
 ) {
   let regionStrings: string[][] = [];
@@ -86,8 +90,17 @@ export function onReply(
         break;
       }
       case "PROJEXTSTATE": {
-        if (tokens[1] === "BANDUI" && tokens[2] === "regions") {
+        if (tokens[1] !== "BANDUI") {
+          break;
+        }
+        if (tokens[2] === "regions") {
           setRawRegionMeta(tokens[3]);
+        }
+        if (tokens[2] === "blockStarts") {
+          setRawBlockStarts(tokens[3]);
+        }
+        if (tokens[2] === "blockNames") {
+          setRawBlockNames(tokens[3]);
         }
         break;
       }

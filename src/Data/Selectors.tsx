@@ -1,7 +1,9 @@
 import { createMemo } from "solid-js";
+import { t } from "../i18n";
 import { useReaper } from "./Context";
 import { regionAt } from "./regionAt";
 import {
+  type Blocks,
   PlayState,
   type Region,
   type RegionMeta,
@@ -94,6 +96,127 @@ export function useNextSong() {
     const index = list.findIndex((song) => song.id === current()?.id);
 
     return index < list.length - 1 ? list[index + 1] : undefined;
+  });
+}
+
+/** A block of the programme: the song that opens it, its number, and the name the drummer gave it. */
+export interface SetlistBlock {
+  regionId: number;
+  index: number;
+  /** Empty when the block was never renamed: it is shown under its number then. */
+  name: string;
+}
+
+/** One line of the setlist: a song, the block it opens, and the block it ends. */
+export interface SetlistRow {
+  region: RegionWithMeta;
+  opens?: SetlistBlock;
+  ends?: SetlistBlock;
+}
+
+/** What to call a block on screen: the given name, or "Блок 2" for one that was never renamed. */
+export function blockTitle(block: SetlistBlock): string {
+  const name = block.name.trim();
+  return name !== "" ? name : `${t("blockDefaultName")} ${block.index}`;
+}
+
+/**
+ * Lays the setlist out with its blocks: a header on the song that opens a block, and a mark on the last song of
+ * each one. `played` is what is actually shown — the editor shows every song, the stage list only the ones played,
+ * and a block always stands over the song that opens it.
+ */
+function buildRows(
+  all: RegionWithMeta[],
+  played: Set<number>,
+  blocks: Blocks,
+): SetlistRow[] {
+  const starts = new Set(blocks.starts);
+  const rows: SetlistRow[] = [];
+
+  let number = 0;
+
+  for (const region of all) {
+    const begins = starts.has(region.id);
+    if (begins) {
+      number += 1;
+    }
+
+    const opens = begins
+      ? {
+          regionId: region.id,
+          index: number,
+          name: blocks.names[region.id] ?? "",
+        }
+      : undefined;
+
+    if (!played.has(region.id)) {
+      continue;
+    }
+
+    rows.push({ region, opens });
+  }
+
+  // The last song of a block is marked in the list as well, so the break is visible before it arrives.
+  let current: SetlistBlock | undefined;
+  rows.forEach((row, index) => {
+    if (row.opens != null) {
+      current = row.opens;
+    }
+
+    const next = rows[index + 1];
+    if (current != null && (next == null || next.opens != null)) {
+      row.ends = current;
+    }
+  });
+
+  return rows;
+}
+
+/** The setlist as the drummer sees it, blocks and all. */
+export function useSetlist() {
+  const all = useSortedRegions();
+  const playable = useFilteredSortedRegions();
+  const {
+    data: { blocks },
+  } = useReaper();
+
+  return createMemo(() =>
+    buildRows(all(), new Set(playable().map((region) => region.id)), blocks()),
+  );
+}
+
+/** The same list with every song in the project, skipped ones included: this is what the editor shows. */
+export function useEditorSetlist() {
+  const all = useSortedRegions();
+  const {
+    data: { blocks },
+  } = useReaper();
+
+  return createMemo(() =>
+    buildRows(all(), new Set(all().map((region) => region.id)), blocks()),
+  );
+}
+
+/** The block the current song belongs to, and whether it is the last song of it — the drummer's cue to talk. */
+export function useCurrentBlock() {
+  const rows = useSetlist();
+  const current = useCurrentRegion();
+
+  return createMemo(() => {
+    const list = rows();
+    const at = list.findIndex((row) => row.region.id === current()?.id);
+    if (at < 0) {
+      return undefined;
+    }
+
+    let block: SetlistBlock | undefined;
+    for (let index = 0; index <= at; index += 1) {
+      if (list[index].opens != null) {
+        block = list[index].opens;
+      }
+    }
+
+    return block == null ? undefined : { block, last: list[at].ends != null };
   });
 }
 

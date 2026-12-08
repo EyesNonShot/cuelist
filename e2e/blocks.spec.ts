@@ -1,0 +1,161 @@
+import { type APIRequestContext, expect, test } from "@playwright/test";
+import { mockState, reset } from "./helpers";
+
+const editToggle = 'label[data-action="edit"]';
+
+/** What the app stored in the project for the blocks, as REAPER would hand it back. */
+async function stored(
+  request: APIRequestContext,
+  key: string,
+): Promise<string> {
+  return (await mockState(request)).extState[key] ?? "";
+}
+
+const blockStarts = (request: APIRequestContext) =>
+  stored(request, "BANDUI/blockStarts");
+
+const blockNames = (request: APIRequestContext) =>
+  stored(request, "BANDUI/blockNames");
+
+test.beforeEach(async ({ page, request }) => {
+  await reset(request);
+  await page.goto("/");
+  await expect(page.locator("[data-region-id]")).toHaveCount(18);
+});
+
+test("a song marked in the editor opens a block, and the project remembers it", async ({
+  page,
+  request,
+}) => {
+  await expect(page.locator("[data-block-header]")).toHaveCount(0);
+
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="block-start"]')
+    .click();
+
+  // A block with no name of its own is shown under its number, over the song that opens it.
+  const header = page.locator("[data-block-header]");
+  await expect(header).toHaveCount(1);
+  await expect(header).toHaveText("Block 1");
+  await expect(header).toHaveAttribute("data-block-header", "5");
+  await expect.poll(() => blockStarts(request)).toBe("5");
+});
+
+test("the block name is kept next to the song that opens it", async ({
+  page,
+  request,
+}) => {
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="block-start"]')
+    .click();
+
+  await page.locator('[data-block-name="5"]').fill("Первое отделение");
+  await page.locator('[data-block-name="5"]').blur();
+
+  await expect(page.locator("[data-block-header]")).toHaveText(
+    "Первое отделение",
+  );
+  await expect.poll(() => blockNames(request)).toBe("5=Первое отделение");
+
+  // The blocks travel in the project: after a reload the app reads them back.
+  await page.reload();
+  await expect(page.locator("[data-block-header]")).toHaveText(
+    "Первое отделение",
+  );
+});
+
+test("a block header is a signpost, not a control", async ({
+  page,
+  request,
+}) => {
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="block-start"]')
+    .click();
+  await page.locator(editToggle).click();
+
+  const header = page.locator("[data-block-header]");
+  await expect(header).toBeVisible();
+  expect(await header.evaluate((node) => node.tagName)).toBe("DIV");
+  await expect(header).not.toHaveAttribute("data-action");
+
+  const before = (await mockState(request)).commands.length;
+  await header.click();
+  await page.waitForTimeout(400);
+
+  // Tapping it does nothing at all: not even a request goes out.
+  expect((await mockState(request)).commands.slice(before)).toEqual([]);
+});
+
+test("the last song of a block is marked, and the header warns on it", async ({
+  page,
+}) => {
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="block-start"]')
+    .click();
+  await page.locator(editToggle).click();
+
+  // The block runs from its song to the end of the programme, so the last song carries the mark.
+  await expect(
+    page.locator('[data-region-id="18"] [data-block-end="5"]'),
+  ).toHaveCount(1);
+  await expect(page.locator("[data-block-end]")).toHaveCount(1);
+
+  // Stand on that song: the header names the block and says the break is next.
+  await page.locator('[data-region-id="18"]').click();
+  await expect(page.locator("[data-block-current]")).toContainText("Block 1");
+  await expect(page.locator("[data-block-end-warning]")).toBeVisible();
+});
+
+test("switching off the song that opens a block hands the block to the next song", async ({
+  page,
+  request,
+}) => {
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="block-start"]')
+    .click();
+  await page.locator('[data-block-name="5"]').fill("Первое отделение");
+  await page.locator('[data-block-name="5"]').blur();
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+
+  // A block belongs to the place in the programme, not to the song that happened to stand there: the break stays
+  // where it was — over song 6 now — and its name travels with it.
+  await expect(page.locator("[data-block-header]")).toHaveAttribute(
+    "data-block-header",
+    "6",
+  );
+  await expect(page.locator("[data-block-header]")).toHaveText(
+    "Первое отделение",
+  );
+  await expect.poll(() => blockStarts(request)).toBe("6");
+  await expect.poll(() => blockNames(request)).toBe("6=Первое отделение");
+
+  await page.locator(editToggle).click();
+  await expect(
+    page.locator("[data-block-header] + [data-region-id]"),
+  ).toHaveAttribute("data-region-id", "6");
+});
+
+test("the block header stays out of the way while a search is on", async ({
+  page,
+}) => {
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="block-start"]')
+    .click();
+
+  // The song that opens the block is filtered out, so the header would lie about where the block starts.
+  await page.locator('main input[type="search"]').fill("#6");
+  await expect(page.locator("[data-region-id]")).toHaveCount(1);
+  await expect(page.locator("[data-block-header]")).toHaveCount(0);
+
+  // It came through the filter itself: the header is honest and stays.
+  await page.locator('main input[type="search"]').fill("#5");
+  await expect(page.locator("[data-block-header]")).toHaveCount(1);
+});

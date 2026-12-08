@@ -24,6 +24,14 @@ interface SetRegionsMetaAction {
   value: string;
 }
 
+interface SetBlocksAction {
+  type: "SetBlocks";
+  /** The songs that begin a block, as region ids in setlist order. */
+  starts: string;
+  /** `<region id>=<name>` pairs, for the blocks that were renamed. */
+  names: string;
+}
+
 /**
  * There is no repeat here on purpose: it has no place on a stage, where a song either plays to its end or is stopped.
  * The app only shows that REAPER has it switched on, because then the song will not stop by itself.
@@ -32,7 +40,8 @@ export type Action =
   | PlayAction
   | StopAction
   | MoveAction
-  | SetRegionsMetaAction;
+  | SetRegionsMetaAction
+  | SetBlocksAction;
 
 /**
  * Actions that set the state of the transport rather than describe a position, so sending one late is worse than not
@@ -88,6 +97,13 @@ export function actionsToCommands(actions: Action[]): string {
         break;
       case "SetRegionsMeta":
         commands.push(`SET/PROJEXTSTATE/BANDUI/regions/${action.value}`);
+        break;
+      case "SetBlocks":
+        // Two keys in one request: the blocks are read back as a whole, so they are written as a whole.
+        commands.push(
+          `SET/PROJEXTSTATE/BANDUI/blockStarts/${action.starts}`,
+          `SET/PROJEXTSTATE/BANDUI/blockNames/${action.names}`,
+        );
         break;
     }
   }

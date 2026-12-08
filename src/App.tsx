@@ -11,6 +11,8 @@ const SUBSCRIPTIONS = [
   { request: "TRANSPORT", interval: 100 },
   { request: "REGION", interval: 4000 },
   { request: "GET/PROJEXTSTATE/BANDUI/regions", interval: 4000 },
+  { request: "GET/PROJEXTSTATE/BANDUI/blockStarts", interval: 4000 },
+  { request: "GET/PROJEXTSTATE/BANDUI/blockNames", interval: 4000 },
 ];
 
 function App() {
