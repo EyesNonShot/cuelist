@@ -305,6 +305,15 @@ function resetOrder(regions: RegionWithMeta[], disabled: boolean): RegionsMeta {
   return meta;
 }
 
+/** Puts every song back in the programme, in the order the setlist already has. */
+function includeAll(regions: RegionWithMeta[]): RegionsMeta {
+  return setEnabled(
+    regions,
+    regions.map((region) => region.id),
+    true,
+  );
+}
+
 /**
  * Adds a song to the programme at the end of it, which is how a programme is built: you tap the songs in the order
  * you want to play them. Before, a song that was switched back on kept the place it happened to have in the list, so
@@ -541,10 +550,6 @@ export function Regions() {
   const editorSetlist = useEditorSetlist();
   const timing = useTiming();
 
-  const shownAll = createMemo(() =>
-    all().filter((region) => matches(region, query())),
-  );
-
   /**
    * The rows the list shows. While a search is on, a block header is only honest when the song that opens the block
    * came through the filter as well, and an "end of block" mark would point at the wrong song — so both step aside.
@@ -611,16 +616,8 @@ export function Regions() {
             type="button"
             data-action="select-all"
             class="btn-primary grow rounded-lg disabled:opacity-40"
-            disabled={shownAll().length === 0}
-            onClick={() =>
-              updateRegionMeta(
-                setEnabled(
-                  all(),
-                  shownAll().map((region) => region.id),
-                  true,
-                ),
-              )
-            }
+            disabled={all().length === 0}
+            onClick={() => updateRegionMeta(includeAll(all()))}
           >
             ✓ {t("selectAll")}
           </button>
@@ -628,20 +625,8 @@ export function Regions() {
             type="button"
             data-action="reset-all"
             class="btn-primary grow rounded-lg disabled:opacity-40"
-            disabled={shownAll().length === 0}
-            onClick={() =>
-              updateRegionMeta(
-                // With a search on, this is only about the songs on screen: the order of the whole setlist is not
-                // something a filtered view should be allowed to rewrite.
-                query().trim() === ""
-                  ? resetOrder(all(), true)
-                  : setEnabled(
-                      all(),
-                      shownAll().map((region) => region.id),
-                      false,
-                    ),
-              )
-            }
+            disabled={all().length === 0}
+            onClick={() => updateRegionMeta(resetOrder(all(), true))}
           >
             ✕ {t("resetAll")}
           </button>

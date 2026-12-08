@@ -228,3 +228,34 @@ test("reset all clears the arrangement and puts the project's own order back", a
     )
     .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
 });
+
+test("the bulk buttons mean the whole setlist, search or not", async ({
+  page,
+  request,
+}) => {
+  const skipped = async () =>
+    (await setlist(request)).split(",").filter((item) => item.startsWith("0"))
+      .length;
+
+  await page.locator(editToggle).click();
+  await page
+    .locator('[data-region-id="5"] [data-action="toggle-song"]')
+    .click();
+
+  // Look at one song only: the filter is a way of looking, not a selection.
+  await page.locator(search).fill("#5");
+  await expect(page.locator("[data-region-id]")).toHaveCount(1);
+
+  await page.locator('[data-action="select-all"]').click();
+  await expect.poll(skipped).toBe(0);
+
+  await page.locator('[data-action="reset-all"]').click();
+  await expect.poll(skipped).toBe(18);
+
+  // And the order the project came in is back, whatever the search box says.
+  await expect
+    .poll(async () =>
+      (await setlist(request)).split(",").map((item) => Number(item.slice(1))),
+    )
+    .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+});

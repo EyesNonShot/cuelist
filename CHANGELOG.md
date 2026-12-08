@@ -69,8 +69,9 @@ not tracked here.
 
 - "Reset all" now means what it says: it switches every song off **and** puts the setlist back in the order the project
   came in. It used to leave the arrangement alone, so the next programme began from whatever order happened to be there
-  instead of a clean sheet. With a search on it still touches only the songs on screen, because the order of the whole
-  setlist is not something a filtered view should be allowed to rewrite.
+  instead of a clean sheet. The bulk buttons — "select all" and "reset all" — always mean the whole programme, search or
+  not: the search box is a way of looking at the setlist, not a selection, and a rule that changes with what is typed
+  in a box is a rule nobody can remember.
 - Switching a song off in the editor no longer reorders the songs that were left alone. The setlist metadata was read
   back with `Object.values`, which hands entries out in ascending region id order rather than the order they were
   written in, so taking one song out of the programme renumbered all the others by id. The editor now sorts by the
