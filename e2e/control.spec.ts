@@ -228,6 +228,20 @@ test("the panel says when a track is soloed in REAPER, and offers no control for
   await expect(mark).toBeVisible({ timeout: 10_000 });
   await expect(mark).toHaveText("S");
   expect(await mark.evaluate((element) => element.tagName)).toBe("SPAN");
+
+  // And it stays put. The transport answers ten times a second and carries no track lines, so a reply without tracks
+  // must not clear what the last one with tracks said — otherwise the mark flickers, which is exactly what ALEX saw.
+  const missing = await page.evaluate(async () => {
+    let gone = 0;
+    for (let sample = 0; sample < 30; sample += 1) {
+      if (!document.querySelector("[data-solo-on]")) {
+        gone += 1;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return gone;
+  });
+  expect(missing).toBe(0);
 });
 
 test("the display is drawn in the font carried by the file", async ({

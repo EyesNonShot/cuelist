@@ -35,8 +35,10 @@ export function onReply(
 ) {
   let regionStrings: string[][] = [];
   // Whether any track in the project is soloed, gathered across the whole reply: soloing one track silences every other
-  // one, so on a playback machine a single solo is a silent show.
+  // one, so on a playback machine a single solo is a silent show. Only a reply that actually carried track lines may
+  // speak about them — the transport answers ten times a second and carries none.
   let anySoloed = false;
+  let sawTracks = false;
 
   const lines = result.split("\n");
   for (const line of lines) {
@@ -98,6 +100,7 @@ export function onReply(
        * for a mute, which is what makes them usable: 0x30 means soloed, and 0x08 is deliberately left alone.
        */
       case "TRACK": {
+        sawTracks = true;
         const flags = Number.parseInt(tokens[3], 10);
         if ((flags & 0x30) !== 0) {
           anySoloed = true;
@@ -122,5 +125,10 @@ export function onReply(
     }
   }
 
-  setSoloed(anySoloed);
+  // Only a reply that carried tracks may say anything about them. Without this guard every transport answer — ten a
+  // second, and none of them with a track line in it — reported "no solo", and the S flickered twice a second. The
+  // upstream project keeps the same guard for its own track state; I left it out and ALEX saw the result.
+  if (sawTracks) {
+    setSoloed(anySoloed);
+  }
 }
