@@ -517,9 +517,13 @@ function RegionEditor(p: {
                     {region.id}. <SongName name={region.name} query={p.query} />
                   </span>
 
+                  {/* The tick stands in the row rather than over it. Absolutely placed at the right edge it covered
+                      the tail of a long name — measured at 28 pixels underneath it — because the truncated text had
+                      no way of knowing it was there. In the flow the name is cut short against the tick instead,
+                      which is what a mark beside a title is supposed to do. */}
                   {!region.meta?.disabled && (
-                    <div class="absolute top-0 right-0 bottom-0 flex items-center px-3 opacity-70">
-                      <Icons.Checked class="mr-1 h-6 w-6" />
+                    <div class="ml-2 flex shrink-0 items-center opacity-70">
+                      <Icons.Checked class="h-6 w-6" />
                     </div>
                   )}
                 </button>

@@ -50,17 +50,22 @@ test("a long name neither widens the card nor moves the block button", async ({
   await page.locator(editToggle).click();
 
   const geometry = async () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll("[data-region-id]")].map((row) => {
-        const card = row.querySelector('[data-action="toggle-song"]')!;
-        const block = row.querySelector('[data-action="block-start"]')!;
-        return {
-          card: Math.round(card.getBoundingClientRect().width),
-          block: Math.round(block.getBoundingClientRect().left),
-          overflows: row.scrollWidth > row.clientWidth,
-        };
-      }),
-    );
+    page.evaluate(() => {
+      const rows: Array<{ card: number; block: number; overflows: boolean }> =
+        [];
+      for (const row of document.querySelectorAll("[data-region-id]")) {
+        const card = row.querySelector('[data-action="toggle-song"]');
+        const block = row.querySelector('[data-action="block-start"]');
+        if (card && block) {
+          rows.push({
+            card: Math.round(card.getBoundingClientRect().width),
+            block: Math.round(block.getBoundingClientRect().left),
+            overflows: row.scrollWidth > row.clientWidth,
+          });
+        }
+      }
+      return rows;
+    });
 
   // Cards are one size on screen, and the block button stands in one place.
   const before = await geometry();
@@ -83,6 +88,27 @@ test("a long name neither widens the card nor moves the block button", async ({
   expect(new Set(after.map((row) => row.block)).size).toBe(1);
   expect(after.map((row) => row.overflows)).not.toContain(true);
   expect(after.map((row) => row.card)).toEqual(before.map((row) => row.card));
+
+  // And the tick is not something the text may run under: the name stops short of it.
+  const gaps = await page.evaluate(() =>
+    [...document.querySelectorAll("[data-region-id]")]
+      .map((row) => {
+        const card = row.querySelector('[data-action="toggle-song"]');
+        const span = card?.querySelector("span");
+        const tick = card?.querySelector("svg");
+        if (!span || !tick) {
+          return null;
+        }
+        return Math.round(
+          span.getBoundingClientRect().right -
+            tick.getBoundingClientRect().left,
+        );
+      })
+      .filter((gap): gap is number => gap !== null),
+  );
+
+  expect(gaps.length).toBeGreaterThan(0);
+  expect(Math.max(...gaps)).toBeLessThanOrEqual(0);
 });
 
 test("a song chosen in the editor goes to the end of the programme", async ({
