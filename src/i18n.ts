@@ -82,10 +82,10 @@ const ru = {
   aboutHint:
     "Напишите, если что-то не работает или нужна доработка — отвечу и учту в следующих версиях.",
   customWork:
-    "Собрать и настроить приложение под вашу группу, сделать шаблон проекта или обучить работе с ним — это ко мне, работа платная. Напишите — расскажу, что входит и сколько стоит.",
-  customWorkAction: "Написать о настройке",
-  customWorkSubject: "CueList — настройка под группу",
-  customWorkIntro: "Что нужно сделать и для какой группы:",
+    "Собрать проект в REAPER под вашу группу? Модифицировать функционал приложения под ваш проект? Брендировать приложение под вас? Обучить работе с приложением? Всё это возможно — свяжитесь со мной, обсудим.",
+  customWorkAction: "Связаться с автором",
+  customWorkSubject: "CueList — работа под группу",
+  customWorkIntro: "Что из этого нужно и для какой группы:",
   privacy:
     "Программа работает только в вашей локальной сети: она обращается к REAPER на вашем компьютере и ничего никуда не отправляет.",
   basedOn: "Основано на",
@@ -155,10 +155,10 @@ const en: typeof ru = {
   aboutHint:
     "Tell me if something is broken or you need a change — I answer and take it into the next releases.",
   customWork:
-    "Building the app around your band, making a project template, or teaching your crew to run it — that is me, and it is paid work. Write, and I will say what it covers and what it costs.",
-  customWorkAction: "Ask about setting it up",
-  customWorkSubject: "CueList — setting up for a band",
-  customWorkIntro: "What you need done, and for which band:",
+    "A REAPER project built around your band? The app changed for the way you work? Your own branding on it? Your crew taught to run it? All of that is possible — contact me and we will talk it over.",
+  customWorkAction: "Contact the author",
+  customWorkSubject: "CueList — work for a band",
+  customWorkIntro: "Which of these you need, and for which band:",
   privacy:
     "The app works inside your local network only: it talks to REAPER on your computer and sends nothing anywhere.",
   basedOn: "Based on",
