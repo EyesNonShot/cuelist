@@ -11,12 +11,11 @@ interface Link {
 
 function links(): Link[] {
   const links: Link[] = [];
-  const { site, telegram, github, donate } = BRAND.links;
+  const { site, telegram, github } = BRAND.links;
 
   if (site !== "") links.push({ label: t("site"), href: site });
   if (telegram !== "") links.push({ label: t("telegram"), href: telegram });
   if (github !== "") links.push({ label: t("github"), href: github });
-  if (donate !== "") links.push({ label: t("donate"), href: donate });
 
   return links;
 }
@@ -200,10 +199,25 @@ export function About(p: { onClose: () => void }) {
           </div>
         </Show>
 
-        <Show when={links().length > 0}>
+        {/* The services box and the support button both speak of money, so they stand together and away from the
+            contacts. Quiet styling on purpose: this screen gets opened between songs, and the one moment an app that
+            runs a show should not be asking for money is while it runs one. */}
+        <Show when={canWrite()}>
           <p class="mb-4 rounded-lg border border-gray-600 bg-gray-700/50 px-3 py-2 text-sm text-gray-200">
             {t("customWork")}
           </p>
+        </Show>
+
+        <Show when={BRAND.links.donate !== ""}>
+          <a
+            data-support-project
+            href={BRAND.links.donate}
+            target="_blank"
+            rel="noreferrer noopener"
+            class="mb-4 flex items-center justify-center rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white hover:bg-gray-600"
+          >
+            {t("donate")}
+          </a>
         </Show>
 
         <p class="mt-4 mb-4 text-xs text-gray-500">{t("privacy")}</p>

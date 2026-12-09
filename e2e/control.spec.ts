@@ -274,6 +274,13 @@ test("the About screen offers to report a problem, with the details already in t
   // And nothing more: the raw user agent is a museum of compatibility relics, and half of it says nothing at all.
   expect(body).not.toContain("Mozilla");
   expect(body).not.toContain("AppleWebKit");
+
+  // The support button goes where brand.json says, and it stands apart from the contacts on purpose: the app runs a
+  // show, and the one moment it should not be asking for money is while it runs one.
+  const support = page.locator("[data-support-project]");
+  await expect(support).toBeVisible();
+  const supportHref = await support.getAttribute("href");
+  expect(supportHref?.startsWith("https://boosty.to/")).toBe(true);
 });
 
 test("the display is drawn in the font carried by the file", async ({

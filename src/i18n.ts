@@ -78,7 +78,7 @@ const ru = {
   telegram: "Telegram",
   email: "Почта",
   github: "Исходный код и пожелания",
-  donate: "Поблагодарить автора",
+  donate: "Поддержать проект",
   aboutHint:
     "Напишите, если что-то не работает или нужна доработка — отвечу и учту в следующих версиях.",
   customWork:
@@ -148,7 +148,7 @@ const en: typeof ru = {
   telegram: "Telegram",
   email: "Email",
   github: "Source code and feature requests",
-  donate: "Support the author",
+  donate: "Support the project",
   aboutHint:
     "Tell me if something is broken or you need a change — I answer and take it into the next releases.",
   customWork:
