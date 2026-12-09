@@ -13,8 +13,9 @@ not tracked here.
 
 - The About screen: the app's own mark at the top — the same dark square, play triangle and progress bar the phone
   shows — the line under the name now following the reader's language like everything else on that screen, the
-  invitation to write shown only when there is an address to write to, and the licence block turned round: the copyright
-  line is the author's, and the project this one derives from is named as what it is, a part of the work.
+  invitation to write shown only when there is an address to write to, the author's name leading to the profile he
+  publishes under, and the licence block turned round: the copyright line is the author's, and the project this one
+  derives from is named as what it is, a part of the work.
 - Blocks of the programme. A song in the editor can be marked as the beginning of a block: the list then shows a
   header over it and "End of block" on the last song of the block, and once that song is the one playing, the row under
   the screen says LAST TRACK — the break is next. The header does nothing when tapped — it is a signpost, not a control.

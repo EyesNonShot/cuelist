@@ -19,6 +19,8 @@ export interface Brand {
     name: string;
     role: string;
     email: string;
+    /** Where the author's name leads when it is tapped: the profile they publish under. */
+    url: string;
   };
   links: {
     /** Landing page or documentation. */
@@ -47,6 +49,11 @@ export const BRAND: Brand = {
 
 /** The notice that must appear in every copy of the code and in every build. */
 export function licenceNotice(): string {
+  const author =
+    BRAND.author.url === ""
+      ? BRAND.author.name
+      : `${BRAND.author.name} (${BRAND.author.url})`;
   return `${BRAND.name} ${BRAND.version} — ${BRAND.description}
+© ${BRAND.build.slice(0, 4)} ${author}
 Based on ${BRAND.upstream.name} (${BRAND.upstream.url}), ${BRAND.upstream.copyright}, ${BRAND.upstream.licence} licence.`;
 }

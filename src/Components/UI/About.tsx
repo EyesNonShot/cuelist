@@ -78,7 +78,18 @@ export function About(p: { onClose: () => void }) {
           <div class="flex justify-between gap-3">
             <dt class="text-gray-500">{t("author")}</dt>
             <dd>
-              {BRAND.author.name}
+              {/* The name leads to the profile he publishes under — the same one the licence line and the commits carry.
+                  Where it is missing the name stands on its own, so an empty brand.json never makes a dead link. */}
+              <Show when={BRAND.author.url !== ""} fallback={BRAND.author.name}>
+                <a
+                  href={BRAND.author.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="underline hover:text-gray-100"
+                >
+                  {BRAND.author.name}
+                </a>
+              </Show>
               {BRAND.author.role !== "" && ` — ${BRAND.author.role}`}
             </dd>
           </div>
