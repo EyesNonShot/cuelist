@@ -1,18 +1,15 @@
 name: Release
 
-# Tags the current main with the next version and publishes the built app: the single HTML file, the manifest and
+# Publishes the version that is in package.json: a git tag, and the files — the single HTML file, the manifest and
 # icons, the manual, the example REAPER project and the licence, as a folder and as a zip with SHA256SUMS.
+#
+# The version is deliberately not chosen here. It is bumped by hand first, in package.json and in CHANGELOG.md, and
+# this workflow releases exactly what it finds. That is what keeps the tag, the release notes and the version printed
+# inside the built app the same number. When this workflow did the arithmetic itself they could disagree: it would
+# compute v3.1.1 from package.json 3.1.0, and the app inside would still say 3.1.0.
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        type: choice
-        description: Version update
-        options:
-          - patch
-          - minor
-          - major
 
 permissions:
   contents: read
@@ -40,22 +37,24 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-          BUMP: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          # With no release yet, the version in package.json is the baseline.
-          base="v$(node -p "require('./package.json').version")"
-          last=$(gh release view --json tagName --jq .tagName 2>/dev/null || echo "$base")
-          IFS=. read -r major minor patch <<<"${last#v}"
-          case "$BUMP" in
-            major) tag="v$((major + 1)).0.0" ;;
-            minor) tag="v$major.$((minor + 1)).0" ;;
-            patch) tag="v$major.$minor.$((patch + 1))" ;;
-          esac
-          echo "Releasing $tag (after $last)"
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          echo "Releasing $version"
+
+          # Refuse to release a version nobody wrote down: the notes would be empty and the changelog would not
+          # mention the release at all.
+          grep -q "^## \[$version\]" CHANGELOG.md || {
+            echo "::error::CHANGELOG.md has no '## [$version]' section"; exit 1; }
+
+          # And refuse to tread on a tag that already exists: a release is a promise, not a draft.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::release $tag already exists"; exit 1; fi
+
           npm run build
-          node scripts/pack-release.mjs "${tag#v}"
+          node scripts/pack-release.mjs "$version"
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes \
-            "dist/cuelist-${tag#v}.zip" dist/SHA256SUMS \
+            "dist/cuelist-$version.zip" dist/SHA256SUMS \
             dist/cuelist.html dist/cuelist.webmanifest \
             docs/MANUAL.ru.md templates/Playback-Template.RPP LICENSE
