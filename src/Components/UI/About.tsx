@@ -74,20 +74,33 @@ function describeBrowser(): string {
   return parts.join(" · ");
 }
 
-/**
- * The letter the report button opens. The user says what happened at the top; the app adds what it knows about itself
- * at the bottom, after a separator, so the message arrives useful without anyone having to look the version up.
- */
-function reportHref(): string {
-  const details = [
+/** What the app can say about itself, so a letter arrives useful without anyone having to look the version up. */
+function techDetails(): string {
+  return [
     `${BRAND.name} ${BRAND.version} · ${BRAND.build}`,
     describeBrowser(),
     `${window.innerWidth}×${window.innerHeight}`,
   ]
     .filter((part) => part !== "")
     .join(" · ");
-  const body = [t("reportIntro"), "", "---", details].join("\n");
-  return `mailto:${BRAND.author.email}?subject=${encodeURIComponent(t("reportSubject"))}&body=${encodeURIComponent(body)}`;
+}
+
+/** A letter to the project's address: the user's own words at the top, the app's details below a separator. */
+function letterHref(subject: string, intro: string): string {
+  const body = [intro, "", "---", techDetails()].join("\n");
+  return `mailto:${BRAND.author.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function reportHref(): string {
+  return letterHref(t("reportSubject"), t("reportIntro"));
+}
+
+/**
+ * The same letter, but about paid work rather than about a problem. Its own subject and its own opening line, so the
+ * author sees at a glance which of the two arrived.
+ */
+function workHref(): string {
+  return letterHref(t("customWorkSubject"), t("customWorkIntro"));
 }
 
 /** Who wrote the app and how to reach them: the whole point of this screen is the list of contacts. */
@@ -194,7 +207,7 @@ export function About(p: { onClose: () => void }) {
                 href={BRAND.links.donate}
                 target="_blank"
                 rel="noreferrer noopener"
-                class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-500/25"
+                class="flex items-center justify-center rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-500/25"
               >
                 {t("donate")}
               </a>
@@ -205,7 +218,7 @@ export function About(p: { onClose: () => void }) {
                   href={link.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  class="rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white hover:bg-gray-600"
+                  class="flex items-center justify-center rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white hover:bg-gray-600"
                 >
                   {link.label}
                 </a>
@@ -214,12 +227,21 @@ export function About(p: { onClose: () => void }) {
           </div>
         </Show>
 
-        {/* The services box shows wherever the project can be written to, which is not the same as having a link: a
-            website is not somebody to write to. */}
+        {/* Paid work: the app is free and stays free, and this is what pays for it. ALEX asked for a clear action
+            rather than a "write to me as well", so the box carries its own button and its own letter. */}
         <Show when={canWrite()}>
-          <p class="mb-4 rounded-lg border border-gray-600 bg-gray-700/50 px-3 py-2 text-sm text-gray-200">
-            {t("customWork")}
-          </p>
+          <div class="mb-4 rounded-lg border border-gray-600 bg-gray-700/50 px-3 py-2">
+            <p class="text-sm text-gray-200">{t("customWork")}</p>
+            <Show when={BRAND.author.email !== ""}>
+              <a
+                data-custom-work
+                href={workHref()}
+                class="mt-2 flex items-center justify-center rounded-lg border border-gray-500 bg-gray-600 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-500"
+              >
+                {t("customWorkAction")}
+              </a>
+            </Show>
+          </div>
         </Show>
 
         <p class="mt-4 mb-4 text-xs text-gray-500">{t("privacy")}</p>

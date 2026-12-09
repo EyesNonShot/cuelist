@@ -281,6 +281,24 @@ test("the About screen offers to report a problem, with the details already in t
   await expect(support).toBeVisible();
   const supportHref = await support.getAttribute("href");
   expect(supportHref?.startsWith("https://boosty.to/")).toBe(true);
+
+  // Paid work has an action of its own: the box used to end with "write to me as well", which named neither what the
+  // work was nor where to write. The button opens its own letter, so the author sees it is a job and not a bug report.
+  const work = page.locator("[data-custom-work]");
+  await expect(work).toBeVisible();
+  const workHref = await work.getAttribute("href");
+  expect(workHref?.startsWith("mailto:support@cuelist.ru?")).toBe(true);
+
+  // The letter is the paid-work one and not the report one. Compared as subjects rather than by looking for a word:
+  // the app is bilingual and a letter follows the reader's language, so a Russian word would only ever pass in one.
+  const subjectOf = (href: string | null) =>
+    decodeURIComponent(href ?? "")
+      .split("subject=")[1]
+      ?.split("&")[0] ?? "";
+  expect(subjectOf(workHref)).not.toBe("");
+  expect(subjectOf(workHref)).not.toBe(
+    subjectOf(await report.getAttribute("href")),
+  );
 });
 
 test("the display is drawn in the font carried by the file", async ({

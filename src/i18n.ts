@@ -78,11 +78,14 @@ const ru = {
   telegram: "Telegram",
   email: "Почта",
   github: "Исходный код и пожелания",
-  donate: "Поддержать проект",
+  donate: "Поддержать автора",
   aboutHint:
     "Напишите, если что-то не работает или нужна доработка — отвечу и учту в следующих версиях.",
   customWork:
-    "Нужна настройка под вашу группу, брендирование или обучение — тоже напишите.",
+    "Собрать и настроить приложение под вашу группу, сделать шаблон проекта или обучить работе с ним — это ко мне, работа платная. Напишите — расскажу, что входит и сколько стоит.",
+  customWorkAction: "Написать о настройке",
+  customWorkSubject: "CueList — настройка под группу",
+  customWorkIntro: "Что нужно сделать и для какой группы:",
   privacy:
     "Программа работает только в вашей локальной сети: она обращается к REAPER на вашем компьютере и ничего никуда не отправляет.",
   basedOn: "Основано на",
@@ -148,11 +151,14 @@ const en: typeof ru = {
   telegram: "Telegram",
   email: "Email",
   github: "Source code and feature requests",
-  donate: "Support the project",
+  donate: "Support the author",
   aboutHint:
     "Tell me if something is broken or you need a change — I answer and take it into the next releases.",
   customWork:
-    "Need this set up for your band, branded, or taught to your crew — write to me as well.",
+    "Building the app around your band, making a project template, or teaching your crew to run it — that is me, and it is paid work. Write, and I will say what it covers and what it costs.",
+  customWorkAction: "Ask about setting it up",
+  customWorkSubject: "CueList — setting up for a band",
+  customWorkIntro: "What you need done, and for which band:",
   privacy:
     "The app works inside your local network only: it talks to REAPER on your computer and sends nothing anywhere.",
   basedOn: "Based on",

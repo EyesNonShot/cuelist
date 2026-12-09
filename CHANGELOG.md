@@ -11,9 +11,13 @@ not tracked here.
 
 ### Added
 
-- "Support the project" in the About screen, opening the author's Boosty page. It leads the list of ways to reach the
+- "Support the author" in the About screen, opening the author's Boosty page. It leads the list of ways to reach the
   project and is the only coloured row in that list, in the app's own amber — the colour the repeat marker uses — rather
-  than in a third party's brand colour, which would fight the green of the report button just above.
+  than in a third party's brand colour, which would fight the green of the report button just above. Every row in that
+  list is centred now, so the screen reads as one column of buttons rather than as two columns of two kinds.
+- Paid work stated as such, with its own button. The services box used to end with "write to me as well", which said
+  neither what was on offer nor where to write; it now says what the work is and that it is paid, and opens a letter of
+  its own with its own subject — so the author sees at a glance whether this is a bug report or a request for work.
 - "Report a problem" in the About screen: one tap opens a letter to the project's address with the version, the build,
   the system, the browser and the screen size already written in, so a report arrives useful without the reader having to
   look anything up. The system and the browser are read out of the user agent rather than pasted whole: the rest of that
