@@ -61,6 +61,10 @@ const ru = {
 
   // About
   about: "О программе",
+  // The line under the name. Kept in the dictionary rather than in brand.json, so that it follows the language of the
+  // reader like everything else on this screen.
+  tagline: "Плейбэк и треклист REAPER из браузера телефона",
+  includes: "Включает код",
   close: "Закрыть",
   version: "Версия",
   author: "Автор",
@@ -126,6 +130,8 @@ const en: typeof ru = {
     "Leaving the editor saves the project: the order, the skipped songs and the blocks stay in the file",
 
   about: "About",
+  tagline: "Control REAPER playback and the setlist from a phone browser",
+  includes: "Includes code from",
   close: "Close",
   version: "Version",
   author: "Author",

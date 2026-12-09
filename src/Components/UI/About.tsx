@@ -1,6 +1,7 @@
 import { For, onCleanup, onMount, Show } from "solid-js";
 import { BRAND } from "../../brand";
 import { t } from "../../i18n";
+import { Logo } from "./Logo";
 
 interface Link {
   label: string;
@@ -46,18 +47,25 @@ export function About(p: { onClose: () => void }) {
         aria-modal="true"
         aria-label={t("about")}
       >
-        <div class="mb-1 flex items-baseline justify-between gap-3">
-          <h2 class="text-lg font-semibold text-white">{BRAND.name}</h2>
+        {/* The mark the app wears on the phone, then the name and the one line that says what it is. The tagline comes
+            from the dictionary, not from brand.json: ALEX asked for every word on this screen to follow the reader's
+            language, and a single-language line in a bilingual screen was the one thing that did not. */}
+        <div class="mb-3 flex items-start gap-3">
+          <Logo class="h-12 w-12 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <h2 class="truncate text-lg font-semibold text-white">
+              {BRAND.name}
+            </h2>
+            <p class="text-sm text-gray-400">{t("tagline")}</p>
+          </div>
           <button
             type="button"
             onClick={p.onClose}
-            class="rounded-md px-2 py-1 text-sm text-gray-300 hover:bg-gray-700 hover:text-white"
+            class="shrink-0 rounded-md px-2 py-1 text-sm text-gray-300 hover:bg-gray-700 hover:text-white"
           >
             {t("close")}
           </button>
         </div>
-
-        <p class="mb-3 text-sm text-gray-400">{BRAND.description}</p>
 
         <dl class="mb-4 space-y-1 text-sm text-gray-300">
           <div class="flex justify-between gap-3">
@@ -76,9 +84,11 @@ export function About(p: { onClose: () => void }) {
           </div>
         </dl>
 
-        <p class="mb-2 text-sm text-gray-200">{t("aboutHint")}</p>
-
+        {/* The invitation to write appears only when there is somewhere to write: a screen that asks for a message and
+            offers no address is a dead end, and ALEX spotted exactly that. */}
         <Show when={links().length > 0}>
+          <p class="mb-2 text-sm text-gray-200">{t("aboutHint")}</p>
+
           <h3 class="mt-4 mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">
             {t("contacts")}
           </h3>
@@ -106,12 +116,15 @@ export function About(p: { onClose: () => void }) {
 
         <p class="mt-4 mb-4 text-xs text-gray-500">{t("privacy")}</p>
 
+        {/* His own line first, and the upstream as what it is: a part of this work. MIT asks for the original notice to
+            be kept, not for it to be the headline — the old wording read as if the app were somebody else's. */}
         <div class="border-t border-gray-700 pt-3 text-xs text-gray-500">
           <p>
-            {t("licence")}: {BRAND.upstream.licence}
+            {t("licence")}: {BRAND.upstream.licence} · ©{" "}
+            {BRAND.build.slice(0, 4)} {BRAND.author.name}
           </p>
           <p>
-            {t("basedOn")}{" "}
+            {t("includes")}{" "}
             <a
               href={BRAND.upstream.url}
               target="_blank"
@@ -120,7 +133,7 @@ export function About(p: { onClose: () => void }) {
             >
               {BRAND.upstream.name}
             </a>
-            , {BRAND.upstream.copyright}
+            , {BRAND.upstream.copyright} ({BRAND.upstream.licence})
           </p>
         </div>
       </div>
