@@ -2,7 +2,7 @@
 """Draws the app icon in the sizes the web app manifest and the phone home screens need.
 
 The icon is a dark rounded square with a play triangle and a progress bar: what the app is, readable at 48 px.
-Run with the bundled Python (`Pillow` is part of it): python scripts/make-icons.py
+Run with a Python that has Pillow (pip install pillow): python scripts/make-icons.py
 """
 
 from pathlib import Path

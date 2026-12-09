@@ -2,7 +2,7 @@
 """Draws the social preview card (1200×630) for links shared in messengers and on social networks.
 
 Reads the same brand.json the app uses, so the name and the description never drift apart.
-Run with the bundled Python (Pillow is part of it): python scripts/make-og.py
+Run with a Python that has Pillow (pip install pillow): python scripts/make-og.py
 """
 
 import json
