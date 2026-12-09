@@ -271,6 +271,9 @@ test("the About screen offers to report a problem, with the details already in t
   const body = decodeURIComponent(href?.split("&body=")[1] ?? "");
   expect(body).toContain("CueList 3.");
   expect(body).toMatch(/\d{4}-\d{2}-\d{2}/);
+  // And nothing more: the raw user agent is a museum of compatibility relics, and half of it says nothing at all.
+  expect(body).not.toContain("Mozilla");
+  expect(body).not.toContain("AppleWebKit");
 });
 
 test("the display is drawn in the font carried by the file", async ({

@@ -12,8 +12,10 @@ not tracked here.
 ### Added
 
 - "Report a problem" in the About screen: one tap opens a letter to the project's address with the version, the build,
-  the browser and the screen size already written in, so a report arrives useful without the reader having to look
-  anything up. The app itself still sends nothing — the message leaves from their own mail program.
+  the system, the browser and the screen size already written in, so a report arrives useful without the reader having to
+  look anything up. The system and the browser are read out of the user agent rather than pasted whole: the rest of that
+  string is a museum of compatibility relics, and a full one is a fingerprint of the reader's device. The app itself
+  still sends nothing — the message leaves from their own mail program.
 - The About screen: the app's own mark at the top — the same dark square, play triangle and progress bar the phone
   shows — the line under the name now following the reader's language like everything else on that screen, the
   invitation to write shown only when there is an address to write to, the author's name leading to the profile he

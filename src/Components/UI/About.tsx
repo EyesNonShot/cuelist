@@ -31,15 +31,62 @@ function canWrite(): boolean {
 }
 
 /**
+ * The two facts worth having out of the user-agent string, which is otherwise a museum of compatibility relics:
+ * "Mozilla/5.0" from the nineties, "AppleWebKit ... like Gecko", and "Safari" inside Chrome. What is left is the
+ * system and the browser, which is what a report actually needs — and the shorter string is also the politer one,
+ * since a full user agent is a fingerprint of the reader's device.
+ */
+function describeBrowser(): string {
+  const ua = navigator.userAgent;
+  const parts: string[] = [];
+
+  const android = /Android (\d+(?:\.\d+)?)/.exec(ua);
+  const ios = /OS (\d+[_.]\d+)/.exec(ua);
+  if (android) {
+    parts.push(`Android ${android[1]}`);
+  } else if (/iPhone|iPad|iPod/.test(ua)) {
+    parts.push(ios ? `iOS ${ios[1].replace("_", ".")}` : "iOS");
+  } else if (/Windows/.test(ua)) {
+    parts.push("Windows");
+  } else if (/Mac OS X/.test(ua)) {
+    parts.push("macOS");
+  } else if (/Linux/.test(ua)) {
+    parts.push("Linux");
+  }
+
+  // Edge and Opera carry "Chrome" in their user agents, so they have to be asked about first.
+  const edge = /Edg\/(\d+)/.exec(ua);
+  const opera = /OPR\/(\d+)/.exec(ua);
+  const chrome = /Chrome\/(\d+)/.exec(ua);
+  const firefox = /Firefox\/(\d+)/.exec(ua);
+  const safari = /Version\/(\d+)[.\d]* Safari/.exec(ua);
+  if (edge) {
+    parts.push(`Edge ${edge[1]}`);
+  } else if (opera) {
+    parts.push(`Opera ${opera[1]}`);
+  } else if (chrome) {
+    parts.push(`Chrome ${chrome[1]}`);
+  } else if (firefox) {
+    parts.push(`Firefox ${firefox[1]}`);
+  } else if (safari) {
+    parts.push(`Safari ${safari[1]}`);
+  }
+
+  return parts.join(" · ");
+}
+
+/**
  * The letter the report button opens. The user says what happened at the top; the app adds what it knows about itself
  * at the bottom, after a separator, so the message arrives useful without anyone having to look the version up.
  */
 function reportHref(): string {
   const details = [
     `${BRAND.name} ${BRAND.version} · ${BRAND.build}`,
-    navigator.userAgent,
+    describeBrowser(),
     `${window.innerWidth}×${window.innerHeight}`,
-  ].join(" · ");
+  ]
+    .filter((part) => part !== "")
+    .join(" · ");
   const body = [t("reportIntro"), "", "---", details].join("\n");
   return `mailto:${BRAND.author.email}?subject=${encodeURIComponent(t("reportSubject"))}&body=${encodeURIComponent(body)}`;
 }
