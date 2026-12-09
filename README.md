@@ -156,8 +156,8 @@ from across a stage. The licence text lives in
   problem privately.
 - [CHANGELOG.md](CHANGELOG.md) — what changed in each release.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the short version: be decent to each other.
-- [docs/PUBLISHING.md](docs/PUBLISHING.md) — the step-by-step of putting this online: repository settings, GitHub
-  Pages, the domain, the first release and the announcement (Russian).
+- [docs/PUBLISHING.md](docs/PUBLISHING.md) — the step-by-step of putting this online: repository settings, the domain,
+  the first release and the announcement (Russian).
 
 ## Contacts
 

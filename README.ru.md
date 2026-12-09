@@ -153,8 +153,8 @@ Copyright (c) 2023 Nikolay Arhipov, MIT. Уведомление об автор�
   проблеме приватно.
 - [CHANGELOG.md](CHANGELOG.md) — что менялось в каждой версии.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — коротко: ведите себя по-человечески.
-- [docs/PUBLISHING.md](docs/PUBLISHING.md) — пошагово, как выложить проект: настройки репозитория, GitHub Pages,
-  домен, первый релиз и анонс.
+- [docs/PUBLISHING.md](docs/PUBLISHING.md) — пошагово, как выложить проект: настройки репозитория, домен, первый
+  релиз и анонс.
 
 ## Контакты
 
