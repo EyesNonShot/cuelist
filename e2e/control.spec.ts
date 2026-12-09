@@ -257,38 +257,85 @@ test("the panel says when a track is soloed in REAPER, and offers no control for
   expect(missing).toBe(0);
 });
 
-test("the About screen offers to report a problem, with the details already in the letter", async ({
+test("the About screen offers every road to the author, with the details already written in", async ({
   page,
 }) => {
   await page.locator('[data-action="about"]').click();
 
-  const report = page.locator("[data-report-problem]");
-  await expect(report).toBeVisible();
+  const brand = JSON.parse(readFileSync("brand.json", "utf8"));
 
-  const href = await report.getAttribute("href");
-  expect(href?.startsWith("mailto:support@cuelist.ru?")).toBe(true);
+  // Telegram is opened through its own scheme rather than through a universal link: on ALEX's phone the https one landed
+  // in a browser tab on the t.me page, and whether the phone hands it to the app is a matter of its settings.
+  const deepLink = brand.links.telegram.replace(
+    "https://t.me/",
+    "tg://resolve?domain=",
+  );
 
-  // The letter carries what the author needs to know, so nobody has to look the version up before writing.
-  const body = decodeURIComponent(href?.split("&body=")[1] ?? "");
+  // The order of the screen, which ALEX set out himself: the author, then support right under the name, then the
+  // contacts, and only then the two reasons to write. Support used to be one more row among the contacts, where it read
+  // as another way to write rather than as what keeps the app free.
+  const order = await page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll(
+        "[data-about] [data-support-project], [data-about] [data-contact-email], [data-about] [data-report-box]",
+      ),
+    ).map((element) =>
+      element.hasAttribute("data-support-project")
+        ? "support"
+        : element.hasAttribute("data-contact-email")
+          ? "contacts"
+          : "report",
+    ),
+  );
+  expect(order).toEqual(["support", "contacts", "report"]);
+
+  // The button opens the roads rather than jumping straight into a letter. One letter is a promise a desktop without a
+  // mail program cannot keep: ALEX pressed it there and the browser came up and sat there doing nothing at all.
+  const reportOpen = page.locator('[data-write-open="report-problem"]');
+  await expect(reportOpen).toBeVisible();
+  await reportOpen.click();
+
+  const reportBox = page.locator("[data-report-box]");
+  await expect(reportBox.locator('[data-write="telegram"]')).toHaveAttribute(
+    "href",
+    deepLink,
+  );
+  const issue = await reportBox
+    .locator('[data-write="github"]')
+    .getAttribute("href");
+  expect(issue?.startsWith(`${brand.links.github}/issues/new?`)).toBe(true);
+
+  // The letter still carries what the author needs, so nobody has to look the version up before writing.
+  const mail = await reportBox
+    .locator('[data-write="email"]')
+    .getAttribute("href");
+  expect(mail?.startsWith(`mailto:${brand.author.email}?`)).toBe(true);
+  const body = decodeURIComponent(mail?.split("&body=")[1] ?? "");
   expect(body).toContain("CueList 3.");
   expect(body).toMatch(/\d{4}-\d{2}-\d{2}/);
   // And nothing more: the raw user agent is a museum of compatibility relics, and half of it says nothing at all.
   expect(body).not.toContain("Mozilla");
   expect(body).not.toContain("AppleWebKit");
 
-  // The support button goes where brand.json says, and it stands apart from the contacts on purpose: the app runs a
-  // show, and the one moment it should not be asking for money is while it runs one.
-  const support = page.locator("[data-support-project]");
-  await expect(support).toBeVisible();
-  const supportHref = await support.getAttribute("href");
-  expect(supportHref?.startsWith("https://boosty.to/")).toBe(true);
+  // The address in full, for the machine where the letter never opens. That is the whole reason the line is there.
+  await expect(reportBox.getByText(brand.author.email)).toBeVisible();
 
-  // Paid work has an action of its own: the box used to end with "write to me as well", which named neither what the
-  // work was nor where to write. The button opens its own letter, so the author sees it is a job and not a bug report.
-  const work = page.locator("[data-custom-work]");
-  await expect(work).toBeVisible();
-  const workHref = await work.getAttribute("href");
-  expect(workHref?.startsWith("mailto:support@cuelist.ru?")).toBe(true);
+  // Paid work opens roads of its own: the box used to end with "write to me as well", which named neither what the work
+  // was nor where to write. Telegram and the post, but no public issue — a job is not a bug.
+  const workOpen = page.locator('[data-write-open="custom-work"]');
+  await expect(workOpen).toBeVisible();
+  await workOpen.click();
+
+  const workBox = page.locator("[data-custom-work-box]");
+  const workMail = await workBox
+    .locator('[data-write="email"]')
+    .getAttribute("href");
+  expect(workMail?.startsWith(`mailto:${brand.author.email}?`)).toBe(true);
+  await expect(workBox.locator('[data-write="telegram"]')).toHaveAttribute(
+    "href",
+    deepLink,
+  );
+  await expect(workBox.locator('[data-write="github"]')).toHaveCount(0);
 
   // The letter is the paid-work one and not the report one. Compared as subjects rather than by looking for a word:
   // the app is bilingual and a letter follows the reader's language, so a Russian word would only ever pass in one.
@@ -296,20 +343,33 @@ test("the About screen offers to report a problem, with the details already in t
     decodeURIComponent(href ?? "")
       .split("subject=")[1]
       ?.split("&")[0] ?? "";
-  expect(subjectOf(workHref)).not.toBe("");
-  expect(subjectOf(workHref)).not.toBe(
-    subjectOf(await report.getAttribute("href")),
+  expect(subjectOf(workMail)).not.toBe("");
+  expect(subjectOf(workMail)).not.toBe(subjectOf(mail));
+
+  // The support button goes where brand.json says.
+  await expect(page.locator("[data-support-project]")).toHaveAttribute(
+    "href",
+    brand.links.donate,
   );
 
-  // The public ways to reach the project stand here too. The addresses are read out of brand.json rather than written
-  // down a second time: a second copy would drift away from the real one, and asking for the exact address is also what
-  // says the row was built from the brand rather than hardcoded. A prefix would not do — the screen carries two GitHub
-  // links, the author's profile and the repository, and a prefix matches both.
-  const brand = JSON.parse(readFileSync("brand.json", "utf8"));
-  const contact = (href: string) =>
-    page.locator(`[data-about] a[href="${href}"]`);
-  await expect(contact(brand.links.telegram)).toBeVisible();
-  await expect(contact(brand.links.github)).toBeVisible();
+  // The website as its own address, and the three marks in a row. ALEX asked for both: the words "site and manual" gave
+  // way to the address a reader recognises, and four full-width rows gave way to one row of marks, because a column of
+  // four heavy buttons on a screen that is mostly buttons read as a wall.
+  await expect(page.locator("[data-contact-site]")).toHaveText(
+    brand.links.site.replace(/^https?:\/\//, ""),
+  );
+  await expect(page.locator("[data-contact-telegram]")).toHaveAttribute(
+    "href",
+    deepLink,
+  );
+  await expect(page.locator("[data-contact-github]")).toHaveAttribute(
+    "href",
+    brand.links.github,
+  );
+  await expect(page.locator("[data-contact-email]")).toHaveAttribute(
+    "href",
+    `mailto:${brand.links.email}`,
+  );
 
   // Centre-aligned throughout, prose included. ALEX asked for the buttons to be centred and the paragraphs followed, so
   // this keeps the next paragraph added to that screen from quietly going back to the left edge.

@@ -1,11 +1,11 @@
-# CueList — run REAPER's playback from a phone on stage
+# CueList — run REAPER's playback on stage
 
 [Русская версия](README.ru.md)
 
-A single HTML file that gives a band's drummer a phone screen to run REAPER's playback: play and stop on one key,
-previous and next song, the setlist built from the project's regions, search, songs switched out of the programme and
-the time left in the current song. It talks to REAPER's built-in web interface over Wi-Fi — nothing to install on the
-computer or the phone, and it works on iPhone/iPad as well as Android.
+A single HTML file that gives a band's drummer a screen to run REAPER's playback: play and stop on one key, previous and
+next song, the setlist built from the project's regions, search, songs switched out of the programme and the time left in
+the current song. It talks to REAPER's built-in web interface over Wi-Fi — nothing to install on any device. It opens on
+a phone, a tablet or a laptop: on iPhone/iPad and Android, and in any desktop browser.
 
 The laptop with REAPER stays next to the sound engineer; the drummer runs the show from the stage.
 
@@ -161,5 +161,10 @@ from across a stage. The licence text lives in
 
 ## Contacts
 
-Filled in `brand.json`: website and manual, Telegram, email, source code, and a link to support the author. Once
-filled in, the contacts appear in the app under "About" and inside the delivered file.
+- **Telegram**: [@CueListBot](https://t.me/CueListBot) — a message reaches the author, and the answer comes back into the
+  same chat. The quickest of the three.
+- **Email**: support@cuelist.ru for problems and bugs, info@cuelist.ru for everything else.
+- **GitHub**: issues and feature requests are welcome here.
+- **Website**: [www.cuelist.ru](https://www.cuelist.ru) — the manual lives there.
+
+All of these are read from `brand.json`, so they appear in the app under "About" and inside the delivered file as well.

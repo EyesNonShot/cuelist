@@ -63,13 +63,18 @@ const ru = {
   about: "О программе",
   // The line under the name. Kept in the dictionary rather than in brand.json, so that it follows the language of the
   // reader like everything else on this screen.
-  tagline: "Плейбэк и треклист REAPER из браузера телефона",
+  tagline:
+    "Плейбэк и треклист REAPER из браузера телефона, планшета или ноутбука",
   includes: "Включает код",
   // The report button and the letter it opens. The letter carries the version, the build, the browser and the screen
   // size, so a report arrives useful; the user only has to describe the problem or what they are missing.
   reportProblem: "Сообщить о проблеме",
   reportSubject: "CueList — сообщение",
   reportIntro: "Опишите проблему или пожелание:",
+  // Writing has three roads, and one button opens them. A single letter was the whole of it until ALEX pointed out what
+  // that means on a desktop with no mail program: the browser opens, and then nothing happens at all.
+  emailFallback: "Или напишите на:",
+  copied: "Детали скопированы — вставьте в сообщение",
   close: "Закрыть",
   version: "Версия",
   author: "Автор",
@@ -77,7 +82,7 @@ const ru = {
   site: "Сайт и инструкция",
   telegram: "Telegram",
   email: "Почта",
-  github: "Исходный код и пожелания",
+  github: "GitHub",
   donate: "Поддержать автора",
   aboutHint:
     "Напишите, если что-то не работает или нужна доработка — отвечу и учту в следующих версиях.",
@@ -138,11 +143,14 @@ const en: typeof ru = {
     "Leaving the editor saves the project: the order, the skipped songs and the blocks stay in the file",
 
   about: "About",
-  tagline: "Control REAPER playback and the setlist from a phone browser",
+  tagline:
+    "Control REAPER playback and the setlist from a phone, tablet or laptop browser",
   includes: "Includes code from",
   reportProblem: "Report a problem",
   reportSubject: "CueList — a message",
   reportIntro: "Describe the problem or what you would like to see:",
+  emailFallback: "Or write to:",
+  copied: "The details are copied — paste them into the message",
   close: "Close",
   version: "Version",
   author: "Author",
@@ -150,7 +158,7 @@ const en: typeof ru = {
   site: "Website and manual",
   telegram: "Telegram",
   email: "Email",
-  github: "Source code and feature requests",
+  github: "GitHub",
   donate: "Support the author",
   aboutHint:
     "Tell me if something is broken or you need a change — I answer and take it into the next releases.",

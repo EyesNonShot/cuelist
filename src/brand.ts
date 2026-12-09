@@ -18,6 +18,7 @@ export interface Brand {
   author: {
     name: string;
     role: string;
+    /** Where reports and letters are sent. */
     email: string;
     /** Where the author's name leads when it is tapped: the profile they publish under. */
     url: string;
@@ -29,6 +30,8 @@ export interface Brand {
     telegram: string;
     /** Source code, issues and feature requests. */
     github: string;
+    /** Public contact address, shown in the About screen. Letters go to the author's own address instead. */
+    email: string;
     /** Where users can thank the author. */
     donate: string;
   };

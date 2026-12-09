@@ -191,7 +191,7 @@ try {
   const declared = [
     ["website", brand.links?.site],
     ["Telegram", brand.links?.telegram],
-    ["email", brand.author?.email],
+    ["email", brand.links?.email],
     ["source code", brand.links?.github],
     ["donations", brand.links?.donate],
   ].filter(([, value]) => typeof value === "string" && value !== "");

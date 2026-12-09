@@ -34,7 +34,7 @@ const values = {
   CHECKSUMS: checksums,
   SITE: brand.links.site ?? "",
   TELEGRAM: brand.links.telegram ?? "",
-  EMAIL: brand.author?.email ?? "",
+  EMAIL: brand.links?.email ?? "",
   GITHUB: brand.links.github ?? "",
   DONATE: brand.links.donate ?? "",
 };

@@ -7,6 +7,31 @@ This is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote
 Nikolay Arhipov, MIT), cut down to playback control for live shows. Changes made upstream after the fork point are
 not tracked here.
 
+## [3.2.0] — 2026-12-09
+
+### Changed
+
+- The About screen, rebuilt in the order ALEX set out: the author's name, then "Support the author" straight under it, then
+  the contacts, and only then the two reasons to write. Support used to be one more row among the contacts, where it read
+  as another way to write rather than as what keeps the app free.
+- Reporting a problem offers three roads instead of one letter — Telegram, email or GitHub — opened by a button rather than
+  jumped into. A single mailto was a promise a desktop with no mail program cannot keep: ALEX pressed it there and the
+  browser came up and sat there doing nothing. The address is now shown in full under the three, and Telegram copies the
+  version, the browser and the screen size into the clipboard, since a report without them is one the author has to write
+  back about.
+- Telegram is opened through its own scheme (`tg://`) rather than through a universal link, which on ALEX's phone landed in
+  a browser tab on the t.me page. Where no app takes it, the ordinary link is followed a moment later, so nothing breaks
+  on a desktop.
+- The contacts are one row of marks — Telegram, GitHub and an envelope — instead of four full-width rows, and the website
+  is shown as its own address rather than as the words "site and manual". A column of four heavy buttons on a screen that
+  is mostly buttons read as a wall.
+- Two addresses, both from `brand.json`: `info@cuelist.ru` is the public contact in the app and on the landing page, while
+  letters about problems and about paid work still go to `support@cuelist.ru`.
+- The app says out loud that it opens on a phone, a tablet or a laptop. ALEX asked for that everywhere, and it is now in
+  the line under the name, in both READMEs, in the manual, in the announcement drafts and in the repository description.
+- GitHub is called GitHub in the app and on the landing page. "Source code and feature requests" was a description where a
+  name was wanted.
+
 ## [3.1.1] — 2026-12-09
 
 ### Added
@@ -17,6 +42,11 @@ not tracked here.
   each by the exact address out of that file: a prefix would have matched two GitHub links, the author's profile and the
   repository, and matching both is a question Playwright refuses to answer — which is how the first version of the test
   failed.
+
+### Fixed
+
+- The landing builder clears the release archives of earlier versions before it writes the current one. They are written
+  there and nowhere else, and nothing links to them: 3.0.0 and 3.1.0 were still downloadable next to 3.1.1.
 
 ## [3.1.0] — 2026-12-09
 
