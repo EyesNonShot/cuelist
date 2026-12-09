@@ -65,7 +65,9 @@ test("the block name is written above the song that opens it", async ({
   await expect(field).toBeVisible();
   const fieldBox = await field.boundingBox();
   const songBox = await page.locator('[data-region-id="5"]').boundingBox();
-  expect(fieldBox!.y).toBeLessThan(songBox!.y);
+  if (!fieldBox || !songBox)
+    throw new Error("the editor did not lay out the block header");
+  expect(fieldBox.y).toBeLessThan(songBox.y);
 
   await field.fill("Первое отделение");
   await field.blur();
