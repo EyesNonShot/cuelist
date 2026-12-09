@@ -117,6 +117,7 @@ restores it) — if you take the zip, save the project under your own name anywa
 | The order broke, songs disappeared from the list | Someone switched them off in the editor. Tap Edit → Select all. |
 | The list does not follow edits made in REAPER | The app re-reads the regions every four seconds; wait a moment or reload the page. |
 | The phone shows an old version of the app | Reload the page with a cache refresh (or close and open the installed app again). |
+| You found a bug, or something is missing | About → **"Report a problem"**: a letter opens with the version, the build, the browser and the screen size already written in — you only describe what happened. The app sends nothing by itself: the message goes out from your own mail program. |
 
 ## 7. Updating the app
 

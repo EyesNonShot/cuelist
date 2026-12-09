@@ -256,6 +256,23 @@ test("the panel says when a track is soloed in REAPER, and offers no control for
   expect(missing).toBe(0);
 });
 
+test("the About screen offers to report a problem, with the details already in the letter", async ({
+  page,
+}) => {
+  await page.locator('[data-action="about"]').click();
+
+  const report = page.locator("[data-report-problem]");
+  await expect(report).toBeVisible();
+
+  const href = await report.getAttribute("href");
+  expect(href?.startsWith("mailto:support@cuelist.ru?")).toBe(true);
+
+  // The letter carries what the author needs to know, so nobody has to look the version up before writing.
+  const body = decodeURIComponent(href?.split("&body=")[1] ?? "");
+  expect(body).toContain("CueList 3.");
+  expect(body).toMatch(/\d{4}-\d{2}-\d{2}/);
+});
+
 test("the display is drawn in the font carried by the file", async ({
   page,
 }) => {

@@ -15,12 +15,33 @@ function links(): Link[] {
 
   if (site !== "") links.push({ label: t("site"), href: site });
   if (telegram !== "") links.push({ label: t("telegram"), href: telegram });
-  if (BRAND.author.email !== "")
-    links.push({ label: t("email"), href: `mailto:${BRAND.author.email}` });
   if (github !== "") links.push({ label: t("github"), href: github });
   if (donate !== "") links.push({ label: t("donate"), href: donate });
 
   return links;
+}
+
+/** Whether there is anywhere to send a message at all. A link to a website is not one, so the guard asks for an address. */
+function canWrite(): boolean {
+  return (
+    BRAND.author.email !== "" ||
+    BRAND.links.telegram !== "" ||
+    BRAND.links.github !== ""
+  );
+}
+
+/**
+ * The letter the report button opens. The user says what happened at the top; the app adds what it knows about itself
+ * at the bottom, after a separator, so the message arrives useful without anyone having to look the version up.
+ */
+function reportHref(): string {
+  const details = [
+    `${BRAND.name} ${BRAND.version} · ${BRAND.build}`,
+    navigator.userAgent,
+    `${window.innerWidth}×${window.innerHeight}`,
+  ].join(" · ");
+  const body = [t("reportIntro"), "", "---", details].join("\n");
+  return `mailto:${BRAND.author.email}?subject=${encodeURIComponent(t("reportSubject"))}&body=${encodeURIComponent(body)}`;
 }
 
 /** Who wrote the app and how to reach them: the whole point of this screen is the list of contacts. */
@@ -95,11 +116,24 @@ export function About(p: { onClose: () => void }) {
           </div>
         </dl>
 
-        {/* The invitation to write appears only when there is somewhere to write: a screen that asks for a message and
-            offers no address is a dead end, and ALEX spotted exactly that. */}
-        <Show when={links().length > 0}>
+        {/* The invitation to write appears only when there is somewhere to write. A site link is not a place to send a
+            message, so the guard asks for an address rather than for any link at all. */}
+        <Show when={canWrite()}>
           <p class="mb-2 text-sm text-gray-200">{t("aboutHint")}</p>
 
+          {/* One tap, and the letter opens with the version, the build, the browser and the screen already written in:
+              a report is useful without the user hunting for any of it. Nothing leaves the app by itself — the message
+              goes out from their own mail program, which is exactly what the privacy line promises. */}
+          <a
+            data-report-problem
+            href={reportHref()}
+            class="mb-4 flex items-center justify-center rounded-lg border border-emerald-500/60 bg-emerald-500/15 px-3 py-2 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/25"
+          >
+            {t("reportProblem")}
+          </a>
+        </Show>
+
+        <Show when={links().length > 0}>
           <h3 class="mt-4 mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">
             {t("contacts")}
           </h3>
