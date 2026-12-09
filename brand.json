@@ -10,8 +10,8 @@
   },
   "links": {
     "site": "https://cuelist.ru",
-    "telegram": "",
-    "github": "",
+    "telegram": "https://t.me/CueListBot",
+    "github": "https://github.com/EyesNonShot/cuelist",
     "donate": "https://boosty.to/eyesnonshot/donate"
   },
   "upstream": {

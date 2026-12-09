@@ -7,6 +7,17 @@ This is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote
 Nikolay Arhipov, MIT), cut down to playback control for live shows. Changes made upstream after the fork point are
 not tracked here.
 
+## [3.1.1] — 2026-12-09
+
+### Added
+
+- The About screen now carries the two public ways to reach the project: the Telegram bot, which passes a message to the
+  author and brings the answer back into the same chat, and the repository the work lives in. Both come from `brand.json`
+  like the site and the donation row, so the landing page and the app cannot drift apart. The end-to-end test asks for
+  each by the exact address out of that file: a prefix would have matched two GitHub links, the author's profile and the
+  repository, and matching both is a question Playwright refuses to answer — which is how the first version of the test
+  failed.
+
 ## [3.1.0] — 2026-12-09
 
 ### Added

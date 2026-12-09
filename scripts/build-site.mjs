@@ -8,7 +8,9 @@
 import {
   copyFileSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -96,6 +98,14 @@ for (const name of images) {
 }
 
 copyFileSync("public/og.png", `${site}og.png`);
+
+// Archives of earlier versions are cleared out first. They are written here and nowhere else, and one left behind is one
+// more file sitting on the site that nothing links to: 3.0.0 and 3.1.0 were still downloadable next to 3.1.1.
+for (const name of readdirSync(`${site}download`)) {
+  if (/^cuelist-.*\.zip$/.test(name) && name !== zip) {
+    rmSync(`${site}download/${name}`);
+  }
+}
 
 const downloads = [
   [`dist/${html}`, `${site}download/${html}`],

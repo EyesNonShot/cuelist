@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { mockState, reaper, reset } from "./helpers";
 
@@ -299,6 +300,16 @@ test("the About screen offers to report a problem, with the details already in t
   expect(subjectOf(workHref)).not.toBe(
     subjectOf(await report.getAttribute("href")),
   );
+
+  // The public ways to reach the project stand here too. The addresses are read out of brand.json rather than written
+  // down a second time: a second copy would drift away from the real one, and asking for the exact address is also what
+  // says the row was built from the brand rather than hardcoded. A prefix would not do — the screen carries two GitHub
+  // links, the author's profile and the repository, and a prefix matches both.
+  const brand = JSON.parse(readFileSync("brand.json", "utf8"));
+  const contact = (href: string) =>
+    page.locator(`[data-about] a[href="${href}"]`);
+  await expect(contact(brand.links.telegram)).toBeVisible();
+  await expect(contact(brand.links.github)).toBeVisible();
 
   // Centre-aligned throughout, prose included. ALEX asked for the buttons to be centred and the paragraphs followed, so
   // this keeps the next paragraph added to that screen from quietly going back to the left edge.
