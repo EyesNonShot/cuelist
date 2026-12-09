@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { executablePath } from "./chromium.mjs";
 
 const site = fileURLToPath(new URL("../site/", import.meta.url));
 const brand = JSON.parse(
@@ -22,14 +23,6 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
   "": "application/octet-stream",
 };
-
-const candidates = [
-  process.env.PLAYWRIGHT_CHROMIUM,
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "/usr/bin/chromium",
-  "/usr/bin/google-chrome",
-];
-const executablePath = candidates.find((p) => p != null && p !== "");
 
 /** Width and height out of a PNG header, to prove a picture is the size the page claims. */
 function pngSize(buffer) {

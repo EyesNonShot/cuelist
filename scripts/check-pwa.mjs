@@ -4,27 +4,15 @@
 //
 //   npm run build && npm run check:pwa
 
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { executablePath } from "./chromium.mjs";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const entry = "cuelist.html";
-
-// The first candidate that is really there. The paths differ between a Windows machine and a Linux runner, so each one
-// is checked rather than trusted. Taking the first non-empty string instead meant that on GitHub a Windows path was
-// handed to Playwright, and the whole check failed with "executable doesn't exist" while passing at home.
-const candidates = [
-  process.env.PLAYWRIGHT_CHROMIUM,
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "/usr/bin/chromium",
-  "/usr/bin/google-chrome",
-];
-const executablePath = candidates.find(
-  (path) => path != null && path !== "" && existsSync(path),
-);
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",

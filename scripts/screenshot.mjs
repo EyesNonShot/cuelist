@@ -6,19 +6,12 @@
 // SCREENSHOT_URL points at another instance (the default is the mock on 3100 used by the tests) and
 // PLAYWRIGHT_CHROMIUM at the browser to drive.
 
-import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { executablePath } from "./chromium.mjs";
 
 const url = process.env.SCREENSHOT_URL ?? "http://127.0.0.1:3100/";
-const candidates = [
-  process.env.PLAYWRIGHT_CHROMIUM,
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "/usr/bin/chromium",
-  "/usr/bin/google-chrome",
-];
-const executablePath = candidates.find((p) => p != null && existsSync(p));
 
 const out = new URL("../docs/screenshots/", import.meta.url);
 await mkdir(out, { recursive: true });
