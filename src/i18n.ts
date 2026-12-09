@@ -66,10 +66,10 @@ const ru = {
   tagline: "Плейбэк и треклист REAPER из браузера телефона",
   includes: "Включает код",
   // The report button and the letter it opens. The letter carries the version, the build, the browser and the screen
-  // size, so a report arrives useful; the user only has to say what happened.
+  // size, so a report arrives useful; the user only has to describe the problem or what they are missing.
   reportProblem: "Сообщить о проблеме",
   reportSubject: "CueList — сообщение",
-  reportIntro: "Что случилось или чего не хватает:",
+  reportIntro: "Опишите проблему или пожелание:",
   close: "Закрыть",
   version: "Версия",
   author: "Автор",
@@ -139,7 +139,7 @@ const en: typeof ru = {
   includes: "Includes code from",
   reportProblem: "Report a problem",
   reportSubject: "CueList — a message",
-  reportIntro: "What happened, or what is missing:",
+  reportIntro: "Describe the problem or what you would like to see:",
   close: "Close",
   version: "Version",
   author: "Author",
