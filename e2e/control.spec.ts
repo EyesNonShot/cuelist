@@ -299,6 +299,17 @@ test("the About screen offers to report a problem, with the details already in t
   expect(subjectOf(workHref)).not.toBe(
     subjectOf(await report.getAttribute("href")),
   );
+
+  // Centre-aligned throughout, prose included. ALEX asked for the buttons to be centred and the paragraphs followed, so
+  // this keeps the next paragraph added to that screen from quietly going back to the left edge.
+  const ragged = await page.evaluate(() => {
+    const dialog = document.querySelector("[data-about]");
+    if (!dialog) return -1;
+    return Array.from(dialog.querySelectorAll("p, dt, dd, h2, h3")).filter(
+      (element) => getComputedStyle(element).textAlign !== "center",
+    ).length;
+  });
+  expect(ragged).toBe(0);
 });
 
 test("the display is drawn in the font carried by the file", async ({

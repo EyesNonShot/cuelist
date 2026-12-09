@@ -122,40 +122,42 @@ export function About(p: { onClose: () => void }) {
         onClick={p.onClose}
       />
       <div
-        class="relative max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-gray-700 bg-gray-800 p-4 shadow-xl"
+        data-about
+        class="relative max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-gray-700 bg-gray-800 p-4 pt-10 shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-label={t("about")}
       >
+        {/* Out of the flow, in the corner: the screen below is centre-aligned, and a Close button sitting in the header
+            row would have pushed the mark and the name off centre. */}
+        <button
+          type="button"
+          onClick={p.onClose}
+          class="absolute top-3 right-3 rounded-md px-2 py-1 text-sm text-gray-400 hover:bg-gray-700 hover:text-white"
+        >
+          {t("close")}
+        </button>
         {/* The mark the app wears on the phone, then the name and the one line that says what it is. The tagline comes
             from the dictionary, not from brand.json: ALEX asked for every word on this screen to follow the reader's
-            language, and a single-language line in a bilingual screen was the one thing that did not. */}
-        <div class="mb-3 flex items-start gap-3">
-          <Logo class="h-12 w-12 shrink-0" />
-          <div class="min-w-0 flex-1">
-            <h2 class="truncate text-lg font-semibold text-white">
-              {BRAND.name}
-            </h2>
-            <p class="text-sm text-gray-400">{t("tagline")}</p>
-          </div>
-          <button
-            type="button"
-            onClick={p.onClose}
-            class="shrink-0 rounded-md px-2 py-1 text-sm text-gray-300 hover:bg-gray-700 hover:text-white"
-          >
-            {t("close")}
-          </button>
+            language, and a single-language line in a bilingual screen was the one thing that did not.
+
+            Centre-aligned from here down, licence included. ALEX asked for the buttons to be centred and the prose to
+            follow: buttons in the middle with text ragged on the left read as an accident, not as a decision. */}
+        <div class="mb-4 flex flex-col items-center gap-2 text-center">
+          <Logo class="h-12 w-12" />
+          <h2 class="text-lg font-semibold text-white">{BRAND.name}</h2>
+          <p class="text-sm text-gray-400">{t("tagline")}</p>
         </div>
 
-        <dl class="mb-4 space-y-1 text-sm text-gray-300">
-          <div class="flex justify-between gap-3">
+        <dl class="mb-4 space-y-1 text-center text-sm text-gray-300">
+          <div class="flex flex-wrap items-baseline justify-center gap-x-2">
             <dt class="text-gray-500">{t("version")}</dt>
             <dd class="font-mono">
               {BRAND.version}
               <span class="text-gray-500"> · {BRAND.build}</span>
             </dd>
           </div>
-          <div class="flex justify-between gap-3">
+          <div class="flex flex-wrap items-baseline justify-center gap-x-2">
             <dt class="text-gray-500">{t("author")}</dt>
             <dd>
               {/* The name leads to the profile he publishes under — the same one the licence line and the commits carry.
@@ -178,7 +180,7 @@ export function About(p: { onClose: () => void }) {
         {/* The invitation to write appears only when there is somewhere to write. A site link is not a place to send a
             message, so the guard asks for an address rather than for any link at all. */}
         <Show when={canWrite()}>
-          <p class="mb-2 text-sm text-gray-200">{t("aboutHint")}</p>
+          <p class="mb-2 text-center text-sm text-gray-200">{t("aboutHint")}</p>
 
           {/* One tap, and the letter opens with the version, the build, the browser and the screen already written in:
               a report is useful without the user hunting for any of it. Nothing leaves the app by itself — the message
@@ -193,7 +195,7 @@ export function About(p: { onClose: () => void }) {
         </Show>
 
         <Show when={links().length > 0 || BRAND.links.donate !== ""}>
-          <h3 class="mt-4 mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">
+          <h3 class="mt-4 mb-2 text-center text-xs font-semibold tracking-wide text-gray-500 uppercase">
             {t("contacts")}
           </h3>
           <div class="mb-4 flex flex-col gap-2">
@@ -231,7 +233,7 @@ export function About(p: { onClose: () => void }) {
             rather than a "write to me as well", so the box carries its own button and its own letter. */}
         <Show when={canWrite()}>
           <div class="mb-4 rounded-lg border border-gray-600 bg-gray-700/50 px-3 py-2">
-            <p class="text-sm text-gray-200">{t("customWork")}</p>
+            <p class="text-center text-sm text-gray-200">{t("customWork")}</p>
             <Show when={BRAND.author.email !== ""}>
               <a
                 data-custom-work
@@ -244,11 +246,13 @@ export function About(p: { onClose: () => void }) {
           </div>
         </Show>
 
-        <p class="mt-4 mb-4 text-xs text-gray-500">{t("privacy")}</p>
+        <p class="mt-4 mb-4 text-center text-xs text-gray-500">
+          {t("privacy")}
+        </p>
 
         {/* His own line first, and the upstream as what it is: a part of this work. MIT asks for the original notice to
             be kept, not for it to be the headline — the old wording read as if the app were somebody else's. */}
-        <div class="border-t border-gray-700 pt-3 text-xs text-gray-500">
+        <div class="border-t border-gray-700 pt-3 text-center text-xs text-gray-500">
           <p>
             {t("licence")}: {BRAND.upstream.licence} · ©{" "}
             {BRAND.build.slice(0, 4)} {BRAND.author.name}
