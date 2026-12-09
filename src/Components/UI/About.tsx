@@ -179,11 +179,26 @@ export function About(p: { onClose: () => void }) {
           </a>
         </Show>
 
-        <Show when={links().length > 0}>
+        <Show when={links().length > 0 || BRAND.links.donate !== ""}>
           <h3 class="mt-4 mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">
             {t("contacts")}
           </h3>
           <div class="mb-4 flex flex-col gap-2">
+            {/* First in the list, and the only coloured row in it: everything else here is a way to reach the project,
+                while this one is about money. ALEX asked for it to stand above the grey buttons, in the app's own
+                amber — the colour of the repeat marker — rather than in Boosty's orange, which would fight the green
+                of the report button two blocks up. */}
+            <Show when={BRAND.links.donate !== ""}>
+              <a
+                data-support-project
+                href={BRAND.links.donate}
+                target="_blank"
+                rel="noreferrer noopener"
+                class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-500/25"
+              >
+                {t("donate")}
+              </a>
+            </Show>
             <For each={links()}>
               {(link) => (
                 <a
@@ -199,25 +214,12 @@ export function About(p: { onClose: () => void }) {
           </div>
         </Show>
 
-        {/* The services box and the support button both speak of money, so they stand together and away from the
-            contacts. Quiet styling on purpose: this screen gets opened between songs, and the one moment an app that
-            runs a show should not be asking for money is while it runs one. */}
+        {/* The services box shows wherever the project can be written to, which is not the same as having a link: a
+            website is not somebody to write to. */}
         <Show when={canWrite()}>
           <p class="mb-4 rounded-lg border border-gray-600 bg-gray-700/50 px-3 py-2 text-sm text-gray-200">
             {t("customWork")}
           </p>
-        </Show>
-
-        <Show when={BRAND.links.donate !== ""}>
-          <a
-            data-support-project
-            href={BRAND.links.donate}
-            target="_blank"
-            rel="noreferrer noopener"
-            class="mb-4 flex items-center justify-center rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white hover:bg-gray-600"
-          >
-            {t("donate")}
-          </a>
         </Show>
 
         <p class="mt-4 mb-4 text-xs text-gray-500">{t("privacy")}</p>

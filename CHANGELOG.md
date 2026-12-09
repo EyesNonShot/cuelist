@@ -11,9 +11,9 @@ not tracked here.
 
 ### Added
 
-- "Support the project" in the About screen, pointing at the author's Boosty page. It stands apart from the contacts and
-  is deliberately quiet: this screen is opened between songs, and the one moment an app that runs a show should not be
-  asking for money is while it runs one.
+- "Support the project" in the About screen, opening the author's Boosty page. It leads the list of ways to reach the
+  project and is the only coloured row in that list, in the app's own amber — the colour the repeat marker uses — rather
+  than in a third party's brand colour, which would fight the green of the report button just above.
 - "Report a problem" in the About screen: one tap opens a letter to the project's address with the version, the build,
   the system, the browser and the screen size already written in, so a report arrives useful without the reader having to
   look anything up. The system and the browser are read out of the user agent rather than pasted whole: the rest of that
