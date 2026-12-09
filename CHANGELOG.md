@@ -7,7 +7,7 @@ This is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote
 Nikolay Arhipov, MIT), cut down to playback control for live shows. Changes made upstream after the fork point are
 not tracked here.
 
-## [Unreleased]
+## [3.1.0] — 2026-12-09
 
 ### Added
 
