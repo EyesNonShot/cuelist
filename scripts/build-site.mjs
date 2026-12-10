@@ -27,6 +27,7 @@ const checksums = "SHA256SUMS";
 
 const values = {
   NAME: brand.name,
+  AUTHOR: brand.author.name,
   VERSION: pkg.version,
   BUILD: new Date().toISOString().slice(0, 10),
   HTML_FILE: html,

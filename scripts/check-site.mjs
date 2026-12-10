@@ -126,7 +126,7 @@ try {
   }
 
   const text = await page.evaluate(() => document.body.textContent ?? "");
-  for (const expected of ["Nikolay Arhipov", "MIT", "REAPER"]) {
+  for (const expected of ["EyesNonShot", "Nikolay Arhipov", "MIT", "REAPER"]) {
     if (!text.includes(expected))
       problems.push(`the page never mentions ${expected}`);
   }

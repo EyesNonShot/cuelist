@@ -19,9 +19,9 @@ own network. In practice:
 - It sends **nothing** anywhere except to REAPER on your own computer: no analytics, no telemetry, no external
   services, no cookies, no local storage.
 - It does **not** write files, does **not** record and does **not** delete anything. The only project state it
-  changes is the setlist order and the skipped songs in `PROJEXTSTATE → BANDUI/regions`, plus the cursor position
-  and the transport.
-- It reads region and marker names out of your project and shows them. They are inserted as text, never as HTML.
+  changes is the setlist order, the skipped songs and the block marks in `PROJEXTSTATE → BANDUI/`, plus the cursor
+  position and the transport.
+- It reads region names out of your project and shows them. They are inserted as text, never as HTML.
 
 ## Reporting a vulnerability
 

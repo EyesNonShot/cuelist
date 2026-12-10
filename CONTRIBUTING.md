@@ -23,12 +23,12 @@ To try it on a phone, `npm run dev:mock` prints the address it listens on and bi
 ```sh
 npm run check        # biome: lint and formatting
 npm run tsc          # types
-npm run test:e2e     # 36 end-to-end tests against the mock REAPER, desktop and phone viewports
+npm run test:e2e     # 98 end-to-end tests against the mock REAPER, desktop and phone viewports
 npm run build        # the single file
 npm run check:pwa    # asks Chrome whether the built file can be installed
 npm run site         # the landing page from brand.json
 npm run check:site   # loads the landing page and checks its links, images and layout
-npm run check:docs   # every relative link in the documentation points at a file that exists
+npm run check:repo   # documentation links, workflow pins, issue forms, the version in the changelog
 ```
 
 All of them run in CI. If a browser is already installed, point the tests at it instead of downloading Chromium:

@@ -1,7 +1,7 @@
 {
   "name": "CueList",
   "fileName": "cuelist.html",
-  "description": "Control REAPER playback and the setlist from a phone browser",
+  "description": "REAPER playback from a phone or tablet — the laptop stays at the sound desk",
   "author": {
     "name": "EyesNonShot",
     "role": "",

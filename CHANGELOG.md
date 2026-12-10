@@ -28,7 +28,7 @@ not tracked here.
 - Two addresses, both from `brand.json`: `info@cuelist.ru` is the public contact in the app and on the landing page, while
   letters about problems and about paid work still go to `support@cuelist.ru`.
 - The app says out loud that it opens on a phone, a tablet or a laptop. ALEX asked for that everywhere, and it is now in
-  the line under the name, in both READMEs, in the manual, in the announcement drafts and in the repository description.
+  the manual, in the requirements table of both READMEs, in the announcement drafts and in the repository description.
 - GitHub is called GitHub in the app and on the landing page. "Source code and feature requests" was a description where a
   name was wanted.
 

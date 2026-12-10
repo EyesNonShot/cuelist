@@ -44,6 +44,8 @@ const banner = [
     .filter(([, url]) => url !== "")
     .map(([name, url]) => `  ${name}: ${url}`),
   "",
+  `  Copyright (c) 2026 ${brand.author.name} — приложение CueList: интерфейс, документация`,
+  "  и изменения в том, от чего оно произошло.",
   `  Основано на ${brand.upstream.name} — ${brand.upstream.url}`,
   `  ${brand.upstream.copyright}, ${brand.upstream.licence} licence.`,
   "  Экран набран шрифтом Roboto Mono, (c) 2015 The Roboto Mono Project Authors,",

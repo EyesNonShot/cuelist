@@ -3,6 +3,9 @@
 How to put playback on stage so the drummer runs it from the stage and you keep it from the desk.
 Step by step, with what to do when something goes wrong.
 
+The app opens on any device with a browser — a phone, a tablet or a laptop. The steps below are written for the
+drummer's phone, but a tablet or a laptop is exactly the same.
+
 ## 1. What the REAPER project has to look like
 
 - **Every song is a region** from its start to its end, with a name. The region name is the song title in the app.
@@ -117,7 +120,7 @@ restores it) — if you take the zip, save the project under your own name anywa
 | The order broke, songs disappeared from the list | Someone switched them off in the editor. Tap Edit → Select all. |
 | The list does not follow edits made in REAPER | The app re-reads the regions every four seconds; wait a moment or reload the page. |
 | The phone shows an old version of the app | Reload the page with a cache refresh (or close and open the installed app again). |
-| You found a bug, or something is missing | About → **"Report a problem"**: a letter opens with the version, the build, the browser and the screen size already written in — you only describe what happened. The app sends nothing by itself: the message goes out from your own mail program. |
+| You found a bug, or something is missing | About → **"Report a problem"**: a choice opens — Telegram, email or GitHub. The letter and the GitHub issue already carry the version, the build, the browser and the screen size — you only describe what happened. The app sends nothing by itself. |
 
 ## 7. Updating the app
 
@@ -127,6 +130,16 @@ untouched. To go back to an earlier version, keep the old file under another nam
 ## 8. What the app does not do
 
 - It does not mix: it is not a desk and not personal in-ear mixes. Mixing stays in REAPER or on the console.
-- It does not record and does not delete: the only thing it changes in the project is the order and the skipped
-  songs in `BANDUI/regions`, plus the cursor position and the transport.
+- It does not record and does not delete: the only thing it changes in the project is the order of the songs, the
+  skipped songs and the block marks, plus the cursor position and the transport.
 - It does not keep anything on the internet: the phone and REAPER talk to each other inside your network.
+
+## 9. Where to write
+
+- **Telegram**: [@CueListBot](https://t.me/CueListBot) — a message reaches the author and the answer comes back into
+  the same chat. The quickest of the three.
+- **Email**: support@cuelist.ru for problems and bugs, info@cuelist.ru for everything else.
+- **GitHub**: [github.com/EyesNonShot/cuelist](https://github.com/EyesNonShot/cuelist) — source code and feature
+  requests.
+
+All of these are also in the app itself: About → Contacts.

@@ -63,8 +63,7 @@ const ru = {
   about: "О программе",
   // The line under the name. Kept in the dictionary rather than in brand.json, so that it follows the language of the
   // reader like everything else on this screen.
-  tagline:
-    "Плейбэк и треклист REAPER из браузера телефона, планшета или ноутбука",
+  tagline: "Управление плейбэками с телефона или планшета",
   includes: "Включает код",
   // The report button and the letter it opens. The letter carries the version, the build, the browser and the screen
   // size, so a report arrives useful; the user only has to describe the problem or what they are missing.
@@ -143,8 +142,7 @@ const en: typeof ru = {
     "Leaving the editor saves the project: the order, the skipped songs and the blocks stay in the file",
 
   about: "About",
-  tagline:
-    "Control REAPER playback and the setlist from a phone, tablet or laptop browser",
+  tagline: "Control playback from a phone or tablet",
   includes: "Includes code from",
   reportProblem: "Report a problem",
   reportSubject: "CueList — a message",
