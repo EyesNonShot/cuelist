@@ -41,10 +41,10 @@ restores it) — if you take the zip, save the project under your own name anywa
    Clear the ticks from other control surfaces you do not use.
 2. **Put the file** `cuelist.html` into REAPER's web root: *Options → Show REAPER resource path*, folder
    `reaper_www_root`.
-3. **Make it the default page**: set "Default HTML file" to `cuelist.html` in the web interface settings.
-   The address then becomes short: `http://192.168.x.x:8080/`.
-4. **Find the laptop's IP**: `ipconfig` (Windows), `ifconfig` or `ip addr` (macOS, Linux). For stability, reserve it
-   in the router or set up a hotspot with a fixed address.
+3. **Make it the default page**: choose `cuelist.html` in the "Default interface" field of the web interface
+   settings.
+4. **The address** is shown by REAPER itself, in the same window where the web interface is switched on. For
+   stability, reserve it in the router or set up a hotspot with a fixed address.
 5. **Check from the phone**: open the address and you should see the song title, the list and the buttons.
 
 ## 3. The network on site
@@ -61,7 +61,7 @@ restores it) — if you take the zip, save the project under your own name anywa
 
 ## 4. Five minutes before the show
 
-1. Open `http://<IP>:8080/cuelist.html` on the artist's phone and add the page to the home screen:
+1. Open `http://<IP>:8080/` on the artist's phone and add the page to the home screen:
    iOS — Share → Add to Home Screen; Android — menu ⋮ → Add to Home screen. After that it starts like a normal app,
    without the address bar.
 2. Tap **Edit** in the app and build the programme **by tapping the songs in the order you want them**: "reset all"

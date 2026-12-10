@@ -32,6 +32,25 @@ const shot = async (name) => {
   console.log(`docs/screenshots/${name}.png`);
 };
 
+// Two blocks, so that the setlist in the picture carries the headers the landing page and the manual talk about. They
+// are set through the editor, the way a band would set them: the mock starts with no blocks at all, and the tests rely
+// on that, so the blocks cannot simply be put into its initial state.
+await page.locator('label[data-action="edit"]').click();
+// The block button is a switch, and the mock keeps its state between page loads: a block that is already marked must
+// be left alone, or the second run switches it off and the picture comes out with no blocks in it at all.
+const markBlock = async (index) => {
+  const button = page.locator('[data-action="block-start"]').nth(index);
+  const classes = (await button.getAttribute("class")) ?? "";
+  if (!classes.includes("bg-emerald")) {
+    await button.click();
+  }
+};
+await markBlock(0);
+await markBlock(4);
+await page.waitForTimeout(200);
+await page.locator('label[data-action="edit"]').click();
+await page.waitForTimeout(400);
+
 await shot("setlist");
 
 // Playing: the current song fills up, the transport shows the state and the time left.

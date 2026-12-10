@@ -75,7 +75,7 @@ One HTML file, dropped into REAPER's folder. Nothing is installed on the compute
 1. Take `cuelist.html` from the [latest release](../../releases/latest) (or build it yourself).
 2. Put the file into REAPER's web root: in REAPER **Options → Show REAPER resource path**, folder `reaper_www_root`.
 3. Enable the web interface: **Preferences → Control/OSC/web → Add → Web browser interface (HTTP)**, port `8080`.
-   Set "Default interface" to `cuelist.html` — the address is then short, with no file name in it.
+   Set "Default interface" to `cuelist.html`.
 4. On the phone open `http://<laptop IP>:8080` and add the page to the home screen
    (iOS: Share → Add to Home Screen; Chrome: menu ⋮ → Add to Home screen).
 

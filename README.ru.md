@@ -74,7 +74,7 @@ CueList убирает ноутбук со сцены. Ваш playback оста�
 1. Взять `cuelist.html` из [последнего релиза](../../releases/latest) (или собрать самому).
 2. Положить файл в web-корень REAPER: в REAPER **Options → Show REAPER resource path** → папка `reaper_www_root`.
 3. Включить web-интерфейс: **Preferences → Control/OSC/web → Add → Web browser interface (HTTP)**, порт `8080`.
-   В поле «Default interface» выбрать `cuelist.html` — тогда адрес будет коротким, без имени файла.
+   В поле «Default interface» выбрать `cuelist.html`.
 4. На телефоне открыть `http://<IP-ноутбука>:8080` и добавить страницу на домашний экран
    (iOS: «Поделиться» → «На экран „Домой“»; Chrome: меню ⋮ → «Добавить на главный экран»).
 
