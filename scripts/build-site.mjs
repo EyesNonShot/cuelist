@@ -100,6 +100,14 @@ for (const name of images) {
 
 copyFileSync("public/og.png", `${site}og.png`);
 
+// The landing page wears the app's own icons: one for the browser tab and one for a phone that saves the page to its
+// home screen. They are taken from the same files the app itself is built with, so there is nothing to draw twice.
+mkdirSync(`${site}icons`, { recursive: true });
+const icons = ["icon-32.png", "icon-180.png"];
+for (const name of icons) {
+  copyFileSync(`public/icons/${name}`, `${site}icons/${name}`);
+}
+
 // Archives of earlier versions are cleared out first. They are written here and nowhere else, and one left behind is one
 // more file sitting on the site that nothing links to: 3.0.0 and 3.1.0 were still downloadable next to 3.1.1.
 for (const name of readdirSync(`${site}download`)) {

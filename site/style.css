@@ -365,3 +365,58 @@ footer {
 footer p:last-child {
   margin-bottom: 0;
 }
+
+/* The bar at the top: whose site this is, and the two things a visitor may want without reading a word. It stays in
+   place while the page scrolls, so the way to the download is always one tap away. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(17, 24, 39, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.brand img {
+  border-radius: 0.4rem;
+}
+
+.topbar-links {
+  display: flex;
+  gap: 1.1rem;
+}
+
+.topbar-links a {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.85;
+  font-size: 0.95rem;
+}
+
+.topbar-links a:hover {
+  opacity: 1;
+}
+
+@media (max-width: 520px) {
+  .topbar-links {
+    gap: 0.8rem;
+    font-size: 0.85rem;
+  }
+}

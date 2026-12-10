@@ -9,7 +9,9 @@
       content="Артист запускает и переключает плейбэки в REAPER со своего телефона или планшета. Ноутбук с проектом остаётся у звукорежиссёра. Один HTML-файл, ничего не устанавливать, работает по Wi-Fi."
     />
     <meta name="theme-color" content="#111827" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="icons/icon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="stylesheet" href="style.css?v={{VERSION}}" />
     <meta property="og:title" content="{{NAME}}: плейбэки — артисту, ноутбук — звукорежиссёру" />
     <meta
       property="og:description"
@@ -23,7 +25,20 @@
     <!--if:SITE--><link rel="canonical" href="{{SITE}}" /><!--/if-->
   </head>
   <body>
-    <header class="hero">
+    <nav class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#top">
+          <img src="icons/icon-32.png" alt="" width="28" height="28" />
+          <span>{{NAME}}</span>
+        </a>
+        <div class="topbar-links">
+          <a href="#download">Скачать</a>
+          <!--if:DONATE--><a href="{{DONATE}}">Поддержать</a><!--/if-->
+          <!--if:TELEGRAM--><a href="{{TELEGRAM}}">Telegram</a><!--/if-->
+        </div>
+      </div>
+    </nav>
+    <header class="hero" id="top">
       <div class="wrap hero-grid">
         <div>
           <p class="eyebrow">Для живых концертов</p>
@@ -45,7 +60,7 @@
         </div>
         <div class="phone">
           <img
-            src="img/playing.png"
+            src="img/playing.png?v={{VERSION}}"
             width="412"
             height="915"
             alt="Экран приложения: кнопки транспорта, текущая песня с остатком времени и треклист"
@@ -111,18 +126,18 @@
         <h2>Как это выглядит</h2>
         <div class="shots">
           <figure>
-            <img src="img/setlist.png" alt="Треклист: песни из проекта, текущая подсвечена" />
+            <img src="img/setlist.png?v={{VERSION}}" alt="Треклист: песни из проекта, текущая подсвечена" />
             <figcaption>Треклист на сцене</figcaption>
           </figure>
           <figure>
             <img
-              src="img/editor.png"
+              src="img/editor.png?v={{VERSION}}"
               alt="Редактор треклиста с поиском и кнопками «Выбрать всё» и «Сбросить всё»"
             />
             <figcaption>Сборка программы с поиском</figcaption>
           </figure>
           <figure>
-            <img src="img/about.png" alt="Окно «О программе» с версией и контактами" />
+            <img src="img/about.png?v={{VERSION}}" alt="Окно «О программе» с версией и контактами" />
             <figcaption>Версия и контакты — внутри приложения</figcaption>
           </figure>
         </div>
@@ -132,8 +147,9 @@
         <h2>Как поставить</h2>
         <ol class="steps">
           <li>
-            <strong>Скачайте файл</strong> и положите его в web-корень REAPER: в REAPER
-            <em>Options → Show REAPER resource path</em> → папка <code>reaper_www_root</code>.
+            <strong>Скачайте <a href="download/{{HTML_FILE}}" download>{{HTML_FILE}}</a></strong> и положите
+            его в web-корень REAPER: в REAPER <em>Options → Show REAPER resource path</em> → папка
+            <code>reaper_www_root</code>.
           </li>
           <li>
             <strong>Включите web-интерфейс</strong>: <em>Preferences → Control/OSC/web → Add → Web
@@ -141,8 +157,8 @@
             <code>{{HTML_FILE}}</code>.
           </li>
           <li>
-            <strong>Откройте с телефона</strong> <code>http://IP-ноутбука:8080/</code> — адрес REAPER
-            покажет сам в этом же окне. Добавьте страницу на домашний экран.
+            <strong>Откройте с телефона</strong> <code>http://IP-ноутбука:8080</code> — адрес REAPER
+            покажет сам в этом же окне. Добавьте страницу на домашний экран, если хотите.
           </li>
         </ol>
         <p class="hint">
