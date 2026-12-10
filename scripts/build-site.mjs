@@ -35,10 +35,19 @@ const values = {
   CHECKSUMS: checksums,
   SITE: brand.links.site ?? "",
   TELEGRAM: brand.links.telegram ?? "",
+  // The bot's address as Telegram itself understands it, for the link that should open the app rather than a browser
+  // tab on the t.me page. The app has done this since 3.2.0; the landing page did not, and ALEX noticed.
+  TELEGRAM_DEEP: telegramDeepLink(brand.links.telegram ?? ""),
   EMAIL: brand.links?.email ?? "",
   GITHUB: brand.links.github ?? "",
   DONATE: brand.links.donate ?? "",
 };
+
+/** "https://t.me/CueListBot" becomes "tg://resolve?domain=CueListBot"; anything else is left alone. */
+function telegramDeepLink(url) {
+  const name = /t\.me\/([^/?#]+)/.exec(url)?.[1];
+  return name === undefined ? url : `tg://resolve?domain=${name}`;
+}
 
 values.CONTACTS = [
   values.TELEGRAM,

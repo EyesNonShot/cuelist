@@ -265,7 +265,7 @@
           <li>Обучение за 30–40 минут: артист и звукорежиссёр дальше работают сами</li>
         </ul>
         <p class="cta">
-          <!--if:TELEGRAM--><a class="btn" href="{{TELEGRAM}}">Написать в Telegram</a><!--/if-->
+          <!--if:TELEGRAM--><a class="btn" href="{{TELEGRAM_DEEP}}" data-telegram="{{TELEGRAM}}">Написать в Telegram</a><!--/if-->
           <!--if:EMAIL--><a class="btn btn-ghost" href="mailto:{{EMAIL}}">Написать на почту</a><!--/if-->
         </p>
       </section>
@@ -289,7 +289,7 @@
           Что-то не работает, нужна доработка под вашу схему или хотите помочь с тестами — напишите.
         </p>
         <ul class="contacts">
-          <!--if:TELEGRAM--><li><a href="{{TELEGRAM}}">Telegram</a></li><!--/if-->
+          <!--if:TELEGRAM--><li><a href="{{TELEGRAM_DEEP}}" data-telegram="{{TELEGRAM}}">Telegram</a></li><!--/if-->
           <!--if:EMAIL--><li><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li><!--/if-->
           <!--if:GITHUB--><li><a href="{{GITHUB}}">GitHub</a></li><!--/if-->
         </ul>
@@ -313,5 +313,20 @@
         </p>
       </div>
     </footer>
+    <script>
+      // Telegram links go through the tg:// scheme so that the app opens instead of a browser tab showing the t.me
+      // page. Where no app takes the scheme nothing happens at all, so if the page is still in front of the reader a
+      // moment later, the ordinary link is followed — the same two steps the app itself takes.
+      for (const link of document.querySelectorAll("[data-telegram]")) {
+        link.addEventListener("click", () => {
+          const started = Date.now();
+          setTimeout(() => {
+            if (document.visibilityState === "visible" && Date.now() - started < 2500) {
+              window.location.href = link.dataset.telegram;
+            }
+          }, 1200);
+        });
+      }
+    </script>
   </body>
 </html>

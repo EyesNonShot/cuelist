@@ -204,13 +204,17 @@ try {
 
   // A link is not the only way for a value to be on the page. The site's own address belongs in the canonical link in
   // the head rather than in something to click: a page that offers itself to a visitor who is already reading it is a
-  // dead end.
+  // dead end. Telegram is the other way round: its href carries the tg:// scheme so the app opens, and the ordinary
+  // address lives beside it in data-telegram, which is what this looks at.
   const hrefs = await page.evaluate(() => [
     ...Array.from(document.querySelectorAll("a")).map(
       (a) => a.getAttribute("href") ?? "",
     ),
     ...Array.from(document.querySelectorAll('link[rel="canonical"]')).map(
       (link) => link.getAttribute("href") ?? "",
+    ),
+    ...Array.from(document.querySelectorAll("[data-telegram]")).map(
+      (link) => link.getAttribute("data-telegram") ?? "",
     ),
   ]);
   for (const [what, value] of declared) {
