@@ -27,14 +27,14 @@
   "license": "MIT",
   "private": true,
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
-    "@playwright/test": "^1.65.1",
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/deep-equal": "^1.0.4",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4",
     "vite-plugin-solid": "^2.11.17",
     "yaml": "^2.9.1"
