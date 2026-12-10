@@ -202,11 +202,17 @@ try {
     );
   }
 
-  const hrefs = await page.evaluate(() =>
-    Array.from(document.querySelectorAll("a")).map(
+  // A link is not the only way for a value to be on the page. The site's own address belongs in the canonical link in
+  // the head rather than in something to click: a page that offers itself to a visitor who is already reading it is a
+  // dead end.
+  const hrefs = await page.evaluate(() => [
+    ...Array.from(document.querySelectorAll("a")).map(
       (a) => a.getAttribute("href") ?? "",
     ),
-  );
+    ...Array.from(document.querySelectorAll('link[rel="canonical"]')).map(
+      (link) => link.getAttribute("href") ?? "",
+    ),
+  ]);
   for (const [what, value] of declared) {
     const found = hrefs.some((href) => href.includes(value));
     if (!found)
