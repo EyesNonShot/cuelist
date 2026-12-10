@@ -7,6 +7,20 @@ This is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote
 Nikolay Arhipov, MIT), cut down to playback control for live shows. Changes made upstream after the fork point are
 not tracked here.
 
+## [3.2.2] — 2026-12-10
+
+### Fixed
+
+- The install instructions named a field in REAPER's web interface settings that does not exist — "Default HTML file"
+  where REAPER says "Default interface" — and sent the reader hunting for the laptop's address with `ipconfig`, when
+  REAPER shows the address itself. Both are gone from the landing page, both manuals and both READMEs.
+- The landing page's first step said "download the file" without naming it or linking to it, and the address in the
+  instructions carried a slash after the port that nobody needs.
+- The landing page had no icon and nothing at the top of it. There is now a bar that stays in place while the page
+  scrolls, with the app's own icon, the name, and links to the download, the donate page and Telegram.
+- Styles and screenshots carry the version in their address, so a release cannot leave a visitor looking at the
+  previous version's pictures out of their browser cache.
+
 ## [3.2.1] — 2026-12-10
 
 ### Fixed
