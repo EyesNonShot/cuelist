@@ -7,6 +7,20 @@ This is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote
 Nikolay Arhipov, MIT), cut down to playback control for live shows. Changes made upstream after the fork point are
 not tracked here.
 
+## [3.2.1] — 2026-12-10
+
+### Fixed
+
+- The prose overhaul of 3.2.0 left ten contradictions behind, all fixed here: the landing page sold "parts marked by
+  markers" as part of paid work although the app never asks REAPER for markers; `SECURITY.md` described reading marker
+  names the app has not read since markers were dropped; both manuals and `SECURITY.md` listed what the app writes into
+  the project and left out the block marks; the announcement drafts promised that presses are never lost where play and
+  stop are thrown away after two seconds; `CONTRIBUTING.md` pointed contributors at a script that does not exist and
+  counted 36 tests where there are 98; and this file claimed the device wording had reached places it never did.
+- The build now stamps the CueList copyright next to the upstream notice, and the landing page names its author.
+  `check:site` fails if either goes missing.
+- The screenshots were taken again, so the About screen in them shows the current wording.
+
 ## [3.2.0] — 2026-12-09
 
 ### Changed

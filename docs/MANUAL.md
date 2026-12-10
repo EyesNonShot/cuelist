@@ -1,10 +1,10 @@
 # Manual for the sound engineer
 
-How to put playback on stage so the drummer runs it from the stage and you keep it from the desk.
+How to put playback on stage so the artist runs it from the stage and you keep it from the desk.
 Step by step, with what to do when something goes wrong.
 
 The app opens on any device with a browser — a phone, a tablet or a laptop. The steps below are written for the
-drummer's phone, but a tablet or a laptop is exactly the same.
+artist's phone, but a tablet or a laptop is exactly the same.
 
 ## 1. What the REAPER project has to look like
 
@@ -50,7 +50,7 @@ restores it) — if you take the zip, save the project under your own name anywa
 ## 3. The network on site
 
 - A separate Wi-Fi network or a hotspot from the laptop — **no guests and no internet**, only the laptop and the
-  drummer's phone. This is not a precaution for its own sake: REAPER's web interface has no password, so anybody on
+  artist's phone. This is not a precaution for its own sake: REAPER's web interface has no password, so anybody on
   that network could control your project.
 - Turn off mobile data and "smart" switching to it on the phone (iOS: *Settings → Cellular → Wi-Fi Assist*;
   Android: "Switch to mobile data"), otherwise the phone may leave for the internet and lose REAPER.
@@ -61,7 +61,7 @@ restores it) — if you take the zip, save the project under your own name anywa
 
 ## 4. Five minutes before the show
 
-1. Open `http://<IP>:8080/cuelist.html` on the drummer's phone and add the page to the home screen:
+1. Open `http://<IP>:8080/cuelist.html` on the artist's phone and add the page to the home screen:
    iOS — Share → Add to Home Screen; Android — menu ⋮ → Add to Home screen. After that it starts like a normal app,
    without the address bar.
 2. Tap **Edit** in the app and build the programme **by tapping the songs in the order you want them**: "reset all"
