@@ -13,12 +13,14 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { writeZip } from "./zip.mjs";
 
 const root = new URL("../", import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
@@ -76,10 +78,53 @@ try {
   // Nothing to remove.
 }
 
-// `tar -a` picks the format from the extension: bsdtar on Windows and macOS, GNU tar on Linux both do this.
-execFileSync("tar", ["-a", "-c", "-f", zip, "-C", target, "."], {
-  stdio: "inherit",
-});
+// `tar -a` used to build this, and it wrote whatever the machine thought: owner, permission bits, the moment each file
+// was copied and the order the directory listing came back in. The archive on the site and the archive in the GitHub
+// release were therefore different files. ALEX asked for them to match to the byte, so the zip is written by
+// `scripts/zip.mjs` instead, and everything that goes into it is decided here.
+const entries = [];
+const walk = (dir, prefix) => {
+  const names = readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+    a.name < b.name ? -1 : 1,
+  );
+  for (const item of names) {
+    const path = `${dir}${item.name}`;
+    const name = `${prefix}${item.name}`;
+    if (item.isDirectory()) {
+      entries.push({ name: `${name}/`, data: Buffer.alloc(0), mode: 0o755 });
+      walk(`${path}/`, `${name}/`);
+    } else {
+      // The permission bits are set from a rule rather than copied: git carries only the executable bit, so a Windows
+      // checkout and a Linux one hand out different modes for the same file. The example project is the one exception,
+      // and it is the reason the rule exists at all — it ships read-only so that saving it asks for a name.
+      const mode = name === example ? 0o444 : 0o644;
+      entries.push({ name, data: readFileSync(path), mode });
+    }
+  }
+};
+walk(target, "");
+
+writeZip(zip, entries, commitStamp());
+
+/**
+ * The moment written into every entry: the date of the commit being built.
+ *
+ * Both machines have to agree on it, and the commit is the only thing they share. A timestamp taken while packing
+ * would make the archive different on every run; the commit's own date is the same here and in CI. The fallback is for
+ * a checkout with no history to ask, where nothing can be compared anyway.
+ */
+function commitStamp() {
+  try {
+    const iso = execFileSync("git", ["log", "-1", "--format=%cI"], {
+      encoding: "utf8",
+      cwd: fileURLToPath(root),
+    }).trim();
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? new Date(0) : date;
+  } catch {
+    return new Date(0);
+  }
+}
 
 const sha256 = (path) =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -93,12 +138,7 @@ const sums = [
 
 writeFileSync(`${dist}SHA256SUMS`, `${sums}\n`, "utf8");
 
-const list = execFileSync("tar", ["-t", "-f", zip], { encoding: "utf8" })
-  .trim()
-  .split("\n")
-  .map((line) => line.replace(/^\.\//, ""))
-  .filter((line) => line !== "")
-  .sort();
+const list = entries.map((entry) => entry.name).sort();
 
 console.log(
   `dist/cuelist-${version}.zip  ${(statSync(zip).size / 1024).toFixed(0)} KB`,

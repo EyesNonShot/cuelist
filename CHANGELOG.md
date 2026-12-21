@@ -7,6 +7,23 @@ This is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote
 Nikolay Arhipov, MIT), cut down to playback control for live shows. Changes made upstream after the fork point are
 not tracked here.
 
+## [3.2.4] — 2026-12-21
+
+### Fixed
+
+- The screen went to sleep while the app was open. The browser hands the wake lock back on its own — on low battery
+  and in power saving mode — and the app never asked for it again: the only retry hung on the page becoming visible,
+  which never happens when the lock is taken away while the page stays in front. It is now asked for again after every
+  release, backing off while the answer stays no, and again when the window comes back into focus. The API is
+  supported everywhere it is needed — Chrome 84, Safari on iOS 16.4 and later — and the comment claiming otherwise on
+  iOS was three years out of date.
+- The zip in the GitHub release and the zip on the site were different files. The archive was built by `tar`, which
+  writes whatever the machine thinks: the owner, the permission bits, the moment each file was copied, and the order
+  the directory listing came back in. It is now written by `scripts/zip.mjs`, where every one of those is decided in
+  code, so the same commit packs into the same bytes on Windows and in CI. Entries are stored rather than deflated:
+  deflate output depends on the zlib that happens to be linked in, and an archive that is the same everywhere is worth
+  more than one half the size.
+
 ## [3.2.3] — 2026-12-21
 
 Found on two live shows, all of it on a phone.
