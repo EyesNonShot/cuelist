@@ -11,12 +11,11 @@ not tracked here.
 
 ### Fixed
 
-- The screen went to sleep while the app was open. The browser hands the wake lock back on its own — on low battery
-  and in power saving mode — and the app never asked for it again: the only retry hung on the page becoming visible,
-  which never happens when the lock is taken away while the page stays in front. It is now asked for again after every
-  release, backing off while the answer stays no, and again when the window comes back into focus. The API is
-  supported everywhere it is needed — Chrome 84, Safari on iOS 16.4 and later — and the comment claiming otherwise on
-  iOS was three years out of date.
+- The wake lock is asked for again after the browser takes it away, backing off while the answer stays no, and again
+  when the window comes back into focus. It was meant to cure the screen going to sleep with the app open — and **it
+  does not**. The phone still sleeps, so the cause is somewhere else and the search continues in the next version.
+  Asking again is right either way, and the API itself is supported everywhere it is needed: Chrome 84, Safari on iOS
+  16.4 and later. The comment here claiming iOS had none was three years out of date.
 - The zip in the GitHub release and the zip on the site were different files. The archive was built by `tar`, which
   writes whatever the machine thinks: the owner, the permission bits, the moment each file was copied, and the order
   the directory listing came back in. It is now written by `scripts/zip.mjs`, where every one of those is decided in
