@@ -147,6 +147,17 @@ section {
   border: 1px solid var(--line);
 }
 
+/* The release line under the buttons: quiet enough not to compete with them, close enough to be read together. */
+.release {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.release strong {
+  color: var(--text);
+}
+
 .facts {
   list-style: none;
   padding: 0;

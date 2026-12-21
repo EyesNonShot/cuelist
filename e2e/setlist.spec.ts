@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockState, reset, setlist } from "./helpers";
+import { mockState, reaper, reset, setlist } from "./helpers";
 
 const search = 'main input[type="search"]';
 const editToggle = 'label[data-action="edit"]';
@@ -24,6 +24,30 @@ test("the search box belongs to the editor, and leaving it shows every song agai
   await page.locator(editToggle).click();
   await expect(page.locator(search)).toHaveCount(0);
   await expect(page.locator("[data-region-id]")).toHaveCount(18);
+});
+
+test("the setlist opens at the top, not at the song the transport is sitting in", async ({
+  page,
+  request,
+}) => {
+  // A laptop coming back from a soundcheck: the transport is parked at the very end of the programme, so a jump to
+  // the current song would be unmistakable. The song is taken from the mock rather than written down, so the test does
+  // not depend on how long the mock makes each song.
+  const regions = (await mockState(request)).regions;
+  const song = regions[regions.length - 1];
+  await reaper(request, `SET/POS/${song.start + 30}`);
+  await page.goto("/");
+  await expect(page.locator("[data-region-id]")).toHaveCount(18);
+
+  // It really is that song the transport is on, so a jump to it would be plain to see.
+  await expect(page.locator("nav")).toContainText(song.name);
+
+  // And the list still starts where the setlist starts. Opening the app used to drop the drummer halfway down the
+  // programme with no idea what came before — ALEX saw it on a phone. Scrolling to the current song is for when
+  // playback moves on to it, not for the moment the app finds out where the transport is.
+  expect(
+    await page.locator(".overflow-y-scroll").evaluate((e) => e.scrollTop),
+  ).toBe(0);
 });
 
 test("the search filters the setlist and marks the match", async ({ page }) => {

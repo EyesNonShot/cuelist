@@ -1,4 +1,4 @@
-import { onMount } from "solid-js";
+import { createSignal, onMount } from "solid-js";
 import { Playback } from "./Components/Control/Playback";
 import { Regions } from "./Components/Control/Regions";
 import { ReaperProvider } from "./Data/Context";
@@ -22,14 +22,21 @@ function App() {
   // On stage the screen must not go dark between songs; the lock is given back when the app closes.
   onMount(() => keepScreenAwake());
 
+  /*
+   * Whether the setlist editor is open. It lives here because it decides the layout: with the editor open the
+   * transport goes away and the room it took goes to the list, which is what ALEX asked for after the keyboard ate
+   * the search results on a phone. Rearranging the programme is not done with the transport in reach anyway.
+   */
+  const [editing, setEditing] = createSignal(false);
+
   return (
     <ReaperProvider interval={50} subscriptions={SUBSCRIPTIONS}>
       <div class="flex h-full flex-col bg-gray-900 text-gray-100">
-        <Playback />
+        <Playback editing={editing()} />
 
         <main class="safe-bottom grow overflow-y-scroll overscroll-contain">
           <div class="mx-auto w-full max-w-md p-2">
-            <Regions />
+            <Regions editing={editing()} onEditingChange={setEditing} />
           </div>
         </main>
       </div>

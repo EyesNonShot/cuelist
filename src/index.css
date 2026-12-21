@@ -399,4 +399,15 @@
   .btn-round.selected {
     @apply bg-gray-700 text-white;
   }
+
+  /*
+   * A `type="search"` field comes with a clear button drawn by the browser, and the search box draws one of its own
+   * beside it: on a phone that reads as two crosses side by side. ALEX saw exactly that. The browser's goes, ours
+   * stays — it looks the same everywhere and its look is ours to decide.
+   */
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 }

@@ -300,6 +300,24 @@ export function About(p: { onClose: () => void }) {
           </div>
         </dl>
 
+        {/* Whether this copy is the current one is settled by eye, on the site. The app is used on a stage laptop with no
+            internet as often as not, and it promises above to send nothing anywhere: a version check is a request
+            leaving the machine, however small. One tap, and the answer is on the page — the site carries the version
+            and the date of the current release at the top. */}
+        <Show when={BRAND.links.site !== ""}>
+          <p class="mb-4 text-center">
+            <a
+              data-check-updates
+              href={BRAND.links.site}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="text-xs text-gray-400 underline hover:text-gray-200"
+            >
+              {t("checkUpdates")}
+            </a>
+          </p>
+        </Show>
+
         {/* Support sits straight under the author's name, where ALEX asked for it. It used to be one more row in the
             contacts below, where it read as another way to write rather than as what keeps the app free. */}
         <Show when={BRAND.links.donate !== ""}>

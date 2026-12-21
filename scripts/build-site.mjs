@@ -25,11 +25,35 @@ const html = brand.fileName ?? "cuelist.html";
 const zip = `cuelist-${pkg.version}.zip`;
 const checksums = "SHA256SUMS";
 
+/**
+ * The build date as a Russian page writes it: "10 декабря 2026". The ISO form is unambiguous but reads as code on a
+ * landing page, and a spelled-out month is what a reader takes in at a glance. UTC, to match the ISO date beside it.
+ */
+const MONTHS_RU = [
+  "января",
+  "февраля",
+  "марта",
+  "апреля",
+  "мая",
+  "июня",
+  "июля",
+  "августа",
+  "сентября",
+  "октября",
+  "ноября",
+  "декабря",
+];
+
+function readableDate(date) {
+  return `${date.getUTCDate()} ${MONTHS_RU[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
 const values = {
   NAME: brand.name,
   AUTHOR: brand.author.name,
   VERSION: pkg.version,
   BUILD: new Date().toISOString().slice(0, 10),
+  BUILD_RU: readableDate(new Date()),
   HTML_FILE: html,
   ZIP_FILE: zip,
   CHECKSUMS: checksums,

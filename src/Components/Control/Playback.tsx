@@ -45,8 +45,12 @@ function TransportButton(p: {
  *
  * On stage there are three buttons and no pause: a song either plays to its end or is stopped and started over.
  * Previous and next move between songs, not between parts of one song.
+ *
+ * While the setlist editor is open the three keys step aside and the room goes to the list: with the keyboard up a
+ * phone has none to spare, and the programme is not rearranged with the transport in reach. The display stays — it
+ * still says which song the transport is sitting in.
  */
-export function Playback() {
+export function Playback(p: { editing: boolean }) {
   const {
     data: { playState, repeat, soloed, connected, commandLost },
     actions: { play, stop, moveToRegion },
@@ -95,44 +99,46 @@ export function Playback() {
           </button>
         </div>
 
-        <div class="flex items-center justify-center gap-1.5">
-          <TransportButton
-            action="prev"
-            label={t("prev")}
-            disabled={previous() == null}
-            onClick={() => {
-              const song = previous();
-              if (song != null) moveToRegion(song);
-            }}
-          >
-            <Icons.Left class="h-1/2 w-1/2" />
-          </TransportButton>
+        <Show when={!p.editing}>
+          <div class="flex items-center justify-center gap-1.5">
+            <TransportButton
+              action="prev"
+              label={t("prev")}
+              disabled={previous() == null}
+              onClick={() => {
+                const song = previous();
+                if (song != null) moveToRegion(song);
+              }}
+            >
+              <Icons.Left class="h-1/2 w-1/2" />
+            </TransportButton>
 
-          <TransportButton
-            action="playstop"
-            label={playing() ? t("stop") : t("play")}
-            selected={playing()}
-            onClick={() => (playing() ? stop() : play())}
-          >
-            {playing() ? (
-              <Icons.Stop class="h-1/2 w-1/2" />
-            ) : (
-              <Icons.Play class="h-1/2 w-1/2" />
-            )}
-          </TransportButton>
+            <TransportButton
+              action="playstop"
+              label={playing() ? t("stop") : t("play")}
+              selected={playing()}
+              onClick={() => (playing() ? stop() : play())}
+            >
+              {playing() ? (
+                <Icons.Stop class="h-1/2 w-1/2" />
+              ) : (
+                <Icons.Play class="h-1/2 w-1/2" />
+              )}
+            </TransportButton>
 
-          <TransportButton
-            action="next"
-            label={t("next")}
-            disabled={next() == null}
-            onClick={() => {
-              const song = next();
-              if (song != null) moveToRegion(song);
-            }}
-          >
-            <Icons.Right class="h-1/2 w-1/2" />
-          </TransportButton>
-        </div>
+            <TransportButton
+              action="next"
+              label={t("next")}
+              disabled={next() == null}
+              onClick={() => {
+                const song = next();
+                if (song != null) moveToRegion(song);
+              }}
+            >
+              <Icons.Right class="h-1/2 w-1/2" />
+            </TransportButton>
+          </div>
+        </Show>
 
         {!online() && (
           <p class="text-center text-xs text-red-300">{t("offlineHint")}</p>

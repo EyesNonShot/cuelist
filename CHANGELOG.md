@@ -7,6 +7,29 @@ This is a fork of [reaper-remote-bandui](https://github.com/nikarh/reaper-remote
 Nikolay Arhipov, MIT), cut down to playback control for live shows. Changes made upstream after the fork point are
 not tracked here.
 
+## [3.2.3] — 2026-12-21
+
+Found on two live shows, all of it on a phone.
+
+### Fixed
+
+- The search box showed two crosses side by side: the browser draws a clear button inside a `type="search"` field, and
+  the app drew one of its own beside it. The browser's is gone, the app's stays — it looks the same in every browser.
+- Opening the app on a phone dropped the setlist halfway down the programme, at whatever song the transport happened to
+  be sitting in. The list scrolls to the current song when playback moves on to it, which is what it is for, and it did
+  the same on the very first report from REAPER. It now only scrolls when the song actually changes.
+- The version and the date of the release stood only in the download section at the bottom of the landing page. They
+  now stand under the buttons at the top, where somebody checking whether their copy is the current one will see them.
+
+### Changed
+
+- The transport steps aside while the setlist editor is open, and the room it took goes to the list. With the keyboard
+  up a phone has none to spare, and the programme is not rearranged with the transport in reach. The display stays: it
+  still says which song the transport is sitting in.
+- About carries a link to the site for checking whether a newer release is out. The checking is done by eye rather than
+  by the app: it promises above to send nothing anywhere, and it runs on a stage laptop with no internet as often as
+  not. The landing page now answers the question in one glance.
+
 ## [3.2.2] — 2026-12-10
 
 ### Fixed

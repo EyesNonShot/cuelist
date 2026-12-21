@@ -23,7 +23,7 @@ To try it on a phone, `npm run dev:mock` prints the address it listens on and bi
 ```sh
 npm run check        # biome: lint and formatting
 npm run tsc          # types
-npm run test:e2e     # 98 end-to-end tests against the mock REAPER, desktop and phone viewports
+npm run test:e2e     # 102 end-to-end tests against the mock REAPER, desktop and phone viewports
 npm run build        # the single file
 npm run check:pwa    # asks Chrome whether the built file can be installed
 npm run site         # the landing page from brand.json

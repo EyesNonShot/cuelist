@@ -3,6 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { mockState, reaper, reset } from "./helpers";
 
 const playStop = 'nav [data-action="playstop"]';
+const editToggle = 'label[data-action="edit"]';
 
 /** That a song is fully on screen and not behind the playback controls, once scrolling has settled. */
 async function expectVisible(page: Page, song: Locator) {
@@ -40,6 +41,36 @@ test("the three playback controls stay on screen while the setlist scrolls", asy
     await expect(page.locator(`nav [data-action="${action}"]`)).toBeInViewport({
       ratio: 1,
     });
+  }
+});
+
+test("the editor takes the transport away and gives the room to the setlist", async ({
+  page,
+}) => {
+  // On stage the three keys are the whole point, and they are there.
+  for (const action of ["prev", "playstop", "next"]) {
+    await expect(page.locator(`nav [data-action="${action}"]`)).toBeVisible();
+  }
+
+  const listHeight = () =>
+    page.locator(".overflow-y-scroll").evaluate((e) => e.clientHeight);
+  const before = await listHeight();
+
+  await page.locator(editToggle).click();
+
+  // In the editor they step aside: with the keyboard up a phone has no room to spare, and the programme is not
+  // rearranged with the transport in reach. ALEX asked for this after the keyboard covered the search results.
+  for (const action of ["prev", "playstop", "next"]) {
+    await expect(page.locator(`nav [data-action="${action}"]`)).toHaveCount(0);
+  }
+
+  // The room really does go to the list, and the display stays: it still says which song the transport is sitting in.
+  expect(await listHeight()).toBeGreaterThan(before);
+  await expect(page.locator("nav .lcd")).toBeVisible();
+
+  await page.locator(editToggle).click();
+  for (const action of ["prev", "playstop", "next"]) {
+    await expect(page.locator(`nav [data-action="${action}"]`)).toBeVisible();
   }
 });
 

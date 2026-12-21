@@ -164,13 +164,21 @@ function RegionList(p: { rows: SetlistRow[]; query: string }) {
   );
 
   let list: HTMLDivElement | undefined;
+  let lastRegionId: number | undefined;
 
-  // Keep the current song in view when playback moves on to it.
+  /*
+   * Keep the current song in view when playback moves on to it — but not on the first report from REAPER. The setlist
+   * opens at the top; jumping to whatever song the transport happens to be sitting in would lose the drummer's place
+   * before the show has even started, which is what ALEX saw when opening the app on a phone.
+   */
   createEffect(
     on(
       () => currentRegion()?.id,
       (id) => {
         if (id == null) return;
+        const previous = lastRegionId;
+        lastRegionId = id;
+        if (previous === undefined) return;
         list
           ?.querySelector(`[data-region-id="${id}"]`)
           ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -557,8 +565,16 @@ function RegionEditor(p: {
 const SAVE_DELAY_MS = 2000;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-export function Regions() {
-  const [isEditing, setEditing] = createSignal(false);
+/**
+ * Whether the editor is open is owned by `App`: with the editor open the transport steps aside and gives its room to
+ * this list, so the two have to agree, and the layout is the thing that decides.
+ */
+export function Regions(p: {
+  editing: boolean;
+  onEditingChange: (editing: boolean) => void;
+}) {
+  const isEditing = () => p.editing;
+  const setEditing = p.onEditingChange;
   const [query, setQuery] = createSignal("");
 
   /**
