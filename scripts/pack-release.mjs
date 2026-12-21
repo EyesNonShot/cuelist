@@ -6,7 +6,6 @@
 //
 // Takes the version from package.json, or from the first argument (`npm run release:pack -- 3.1.0`).
 
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
@@ -104,26 +103,25 @@ const walk = (dir, prefix) => {
 };
 walk(target, "");
 
-writeZip(zip, entries, commitStamp());
+writeZip(zip, entries, releaseStamp(version));
 
 /**
- * The moment written into every entry: the date of the commit being built.
+ * The moment written into every entry of the archive: the date this version was released, taken from CHANGELOG.md.
  *
- * Both machines have to agree on it, and the commit is the only thing they share. A timestamp taken while packing
- * would make the archive different on every run; the commit's own date is the same here and in CI. The fallback is for
- * a checkout with no history to ask, where nothing can be compared anyway.
+ * It has to be something both machines agree on without being told, and the changelog is the one thing they share
+ * that also does not move. The date of the commit was tried first and is the wrong thing: it makes the archive depend
+ * on whether the packing happened before or after the release commit, and a build made a moment too early is stamped
+ * with the previous commit's date. That is exactly how the release and the site came out different again — same files,
+ * same bytes, a timestamp twenty minutes apart.
  */
-function commitStamp() {
-  try {
-    const iso = execFileSync("git", ["log", "-1", "--format=%cI"], {
-      encoding: "utf8",
-      cwd: fileURLToPath(root),
-    }).trim();
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? new Date(0) : date;
-  } catch {
-    return new Date(0);
-  }
+function releaseStamp(version) {
+  const changelog = readFileSync(new URL("CHANGELOG.md", root), "utf8");
+  const released = new RegExp(
+    `^## \\[${version.replace(/\./g, "\\.")}\\] — (\\d{4}-\\d{2}-\\d{2})`,
+    "m",
+  ).exec(changelog);
+  // Noon rather than midnight: a zip entry dated the start of the day reads as a mistake.
+  return released ? new Date(`${released[1]}T12:00:00Z`) : new Date(0);
 }
 
 const sha256 = (path) =>
